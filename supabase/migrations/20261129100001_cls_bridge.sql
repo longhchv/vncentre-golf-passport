@@ -160,9 +160,12 @@ begin
   -- (đã xác thực qua Supabase Auth) và chưa có dòng người giám hộ → nhận hồ sơ đó, giữ nguyên mã VNC, không tạo mã mới.
   if v_student is null and public.my_guardian_id() is null then
     select g.id, sg.student_id into v_guardian, v_student
+    -- Chỉ tin liên hệ Supabase Auth đã xác nhận: dự án cho đăng ký bằng email chưa xác nhận mà vẫn vào bước Chào mừng
     from public.profiles pr
+    join auth.users au on au.id = pr.user_id
     join public.guardians g on g.user_id is null and g.deleted_at is null
-      and ((pr.phone is not null and g.phone = pr.phone) or (pr.email is not null and lower(g.email) = lower(pr.email)))
+      and ((pr.phone is not null and au.phone_confirmed_at is not null and g.phone = pr.phone)
+           or (pr.email is not null and au.email_confirmed_at is not null and lower(g.email) = lower(pr.email)))
     join public.student_guardians sg on sg.guardian_id = g.id and sg.relationship = 'self' and sg.deleted_at is null
     join public.students s on s.id = sg.student_id and s.deleted_at is null and s.merged_into_student_id is null
     where pr.user_id = auth.uid()

@@ -5,6 +5,8 @@ do $$
 declare
   r jsonb; r2 jsonb; code1 text; st1 uuid;
   u uuid := gen_random_uuid();
+  u2 uuid := gen_random_uuid();
+  code2 text;
 begin
   -- 1. Cấp mới theo email
   r := public.cls_issue_person(jsonb_build_object('cls_person_id', 'test-cls-1', 'full_name', 'Test Cls Nguyen Van A',
@@ -35,6 +37,19 @@ begin
   -- 6. Liên hệ sai → lỗi
   r2 := public.cls_issue_person(jsonb_build_object('cls_person_id', 'test-cls-5', 'full_name', 'X Y', 'contact', 'abc'));
   if r2 ->> 'error' <> 'contact_invalid' then raise exception 'FAIL: liên hệ sai %', r2; end if;
+
+  -- 7a. Tài khoản có email CHƯA xác nhận trùng hồ sơ lập sẵn → không được nhận, tạo hồ sơ mới
+  r2 := public.cls_issue_person(jsonb_build_object('cls_person_id', 'test-cls-6', 'full_name', 'Test Cls Le Van C',
+          'contact', 'test-cls-c@example.test'));
+  code2 := r2 ->> 'student_code';
+  insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at)
+  values (u2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'test-cls-c@example.test', null);
+  perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', u2::text, true);
+  execute 'set local role authenticated';
+  r2 := public.auth_onboard('Test Cls Le Van C', 1950, 'adult');
+  execute 'reset role';
+  if (r2 ->> 'claimed')::boolean or r2 ->> 'student_code' = code2 then raise exception 'FAIL: email chưa xác nhận vẫn nhận hồ sơ %', r2; end if;
 
   -- 7. Đăng ký tài khoản bằng email đó → auth_onboard nhận hồ sơ lập sẵn, giữ mã cũ
   insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at)
