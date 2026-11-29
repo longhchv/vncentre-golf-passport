@@ -87,7 +87,8 @@
   "auth": {
     "tab": {
       "parent": "Phụ huynh",
-      "staff": "Nhân viên",
+      "player": "Người chơi",
+      "staff": "Thành viên/HLV",
       "student": "Học viên"
     },
     "email": "Email",
@@ -95,7 +96,7 @@
     "confirmPassword": "Nhập lại mật khẩu",
     "invalidCredentials": "Email hoặc mật khẩu không đúng.",
     "forgotLink": "Quên mật khẩu?",
-    "forgotStaffHint": "Dành cho tài khoản nhân viên. Nhập email, chúng tôi sẽ gửi link đặt lại mật khẩu.",
+    "forgotStaffHint": "Dành cho tài khoản thành viên/HLV. Nhập email, chúng tôi sẽ gửi link đặt lại mật khẩu.",
     "sendResetLink": "Gửi link đặt lại mật khẩu",
     "resetSent": "Nếu email có trong hệ thống, bạn sẽ nhận được link đặt lại mật khẩu trong vài phút. Hãy kiểm tra cả hộp thư rác.",
     "newPassword": "Đặt mật khẩu mới",
@@ -653,11 +654,20 @@
     "language": "Ngôn ngữ",
     "finish": "Hoàn tất đăng ký",
     "accountIntro": "Đây là tài khoản của bạn — phụ huynh/người giám hộ. Thông tin của con sẽ nhập ở bước kích hoạt sổ.",
+    "accountIntroPlayer": "Đây là tài khoản golf của chính bạn: mã VNC, Handicap, tập luyện và thi đấu. Sau này có thể thêm con vào cùng tài khoản.",
     "parentPhone": "Số điện thoại của phụ huynh/người giám hộ",
+    "playerPhone": "Số điện thoại của bạn",
     "parentEmail": "Email của phụ huynh/người giám hộ",
+    "playerEmail": "Email của bạn",
     "parentName": "Họ và tên phụ huynh/người giám hộ",
+    "playerName": "Họ và tên của bạn",
     "parentNameHint": "Ví dụ: Trần Thu Hà. Không nhập tên của con ở đây.",
+    "playerNameHint": "Ví dụ: Trần Thu Hà.",
     "title": "Đăng ký tài khoản phụ huynh",
+    "titlePlayer": "Đăng ký tài khoản người chơi",
+    "as": "Bạn đăng ký là",
+    "asParent": "Phụ huynh",
+    "asPlayer": "Người chơi",
     "vnEmailHint": "Mã xác thực sẽ được gửi tới email này. Hãy dùng email bạn mở được ngay trên điện thoại.",
     "passwordHintEmail": "Tối thiểu 8 ký tự. Các lần sau đăng nhập bằng email + mật khẩu."
   },
@@ -4942,13 +4952,13 @@
     "kind": "Bạn là",
     "kinds": {
       "student": "Học viên",
-      "adult": "Phụ huynh / người lớn"
+      "adult": "Người chơi / phụ huynh"
     },
     "kindsHint": {
       "student": "Tôi tự học golf, dùng hồ sơ của chính mình",
-      "adult": "Phụ huynh của các con, HLV, nhân sự, golfer người lớn"
+      "adult": "Golfer người lớn chơi cho chính mình, phụ huynh của các con, thành viên/HLV"
     },
-    "kindRequired": "Chọn bạn là học viên hay phụ huynh / người lớn.",
+    "kindRequired": "Chọn bạn là học viên hay người chơi / phụ huynh.",
     "submit": "Tạo hồ sơ",
     "doneTitle": "Đã tạo hồ sơ",
     "yourCode": "Mã VNC của bạn",
