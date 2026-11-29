@@ -5093,5 +5093,31 @@
       "price_invalid": "Giá chưa đúng.",
       "tier_invalid": "Hạng chưa đúng."
     }
+  },
+  "golfer": {
+    "view": {
+      "me": "Của tôi",
+      "kids": "Các con"
+    },
+    "hi": "Handicap Index",
+    "rounds": "Vòng đã tính",
+    "recent": "Các vòng gần đây",
+    "noRounds": "Chưa có vòng nào trên app Handicap.",
+    "hiPending": "Chưa đủ điểm để có Handicap Index: đã nộp {{holes}} / {{min}} hố.",
+    "noMember": "Bạn chưa tham gia hệ thống handicap.",
+    "openHandicap": "Mở app Handicap để nộp điểm",
+    "joinHandicap": "Tham gia app Handicap",
+    "holes": {
+      "18": "18 hố",
+      "F": "9 hố đầu",
+      "B": "9 hố sau"
+    },
+    "competition": "Giải",
+    "status": {
+      "submitted": "Chờ xác nhận",
+      "attested": "Đã xác nhận",
+      "disputed": "Đang xem lại"
+    },
+    "fullProfile": "Hồ sơ golfer đầy đủ"
   }
 }

@@ -5093,5 +5093,31 @@
       "price_invalid": "Invalid price.",
       "tier_invalid": "Invalid tier."
     }
+  },
+  "golfer": {
+    "view": {
+      "me": "Me",
+      "kids": "My children"
+    },
+    "hi": "Handicap Index",
+    "rounds": "Rounds counted",
+    "recent": "Recent rounds",
+    "noRounds": "No rounds in the Handicap app yet.",
+    "hiPending": "Not enough scores for a Handicap Index yet: {{holes}} / {{min}} holes posted.",
+    "noMember": "You have not joined the handicap system yet.",
+    "openHandicap": "Open the Handicap app to post scores",
+    "joinHandicap": "Join the Handicap app",
+    "holes": {
+      "18": "18 holes",
+      "F": "Front 9",
+      "B": "Back 9"
+    },
+    "competition": "Competition",
+    "status": {
+      "submitted": "Awaiting attest",
+      "attested": "Attested",
+      "disputed": "Under review"
+    },
+    "fullProfile": "Full golfer profile"
   }
 }
