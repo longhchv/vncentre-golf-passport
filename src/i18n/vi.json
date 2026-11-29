@@ -5093,5 +5093,56 @@
       "price_invalid": "Giá chưa đúng.",
       "tier_invalid": "Hạng chưa đúng."
     }
+  },
+  "golfer": {
+    "view": {
+      "me": "Của tôi",
+      "kids": "Các con"
+    },
+    "hi": "Handicap Index",
+    "rounds": "Vòng đã tính",
+    "recent": "Các vòng gần đây",
+    "noRounds": "Chưa có vòng nào trên app Handicap.",
+    "hiPending": "Chưa đủ điểm để có Handicap Index: đã nộp {{holes}} / {{min}} hố.",
+    "noMember": "Bạn chưa tham gia hệ thống handicap.",
+    "openHandicap": "Mở app Handicap để nộp điểm",
+    "joinHandicap": "Tham gia app Handicap",
+    "holes": {
+      "18": "18 hố",
+      "F": "9 hố đầu",
+      "B": "9 hố sau"
+    },
+    "status": {
+      "submitted": "Chờ xác nhận",
+      "attested": "Đã xác nhận",
+      "disputed": "Đang xem lại"
+    },
+    "fullProfile": "Hồ sơ golfer đầy đủ",
+    "competitionRound": "Giải",
+    "training": {
+      "title": "Tập luyện",
+      "level": "Level {{n}}",
+      "target": "Mục tiêu handicap {{from}} → {{to}} trong {{months}} tháng",
+      "cursor": "Tuần {{week}} / {{weeks}} · {{pct}}% giáo án",
+      "noGoal": "Chưa chọn mục tiêu tập luyện.",
+      "sessions": "buổi tập",
+      "minutes": "phút",
+      "cards": "thẻ đã đạt",
+      "done": "{{done}} / {{planned}} phút",
+      "recentCards": "Thẻ đạt gần đây",
+      "open": "Mở Tập luyện"
+    },
+    "competition": {
+      "title": "Thi đấu",
+      "seasonPoints": "Điểm mùa",
+      "none": "Chưa có kết quả giải nào.",
+      "stage": "Chặng {{n}}",
+      "kind": {
+        "parent": "phụ huynh",
+        "teacher": "thầy cô"
+      },
+      "toPar": "{{n}} so với par",
+      "whs": "{{n}} vòng giải trên app Handicap"
+    }
   }
 }

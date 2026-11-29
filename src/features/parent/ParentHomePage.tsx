@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -10,6 +11,8 @@ import { Mascot } from '@/components/Mascot'
 import { useTable } from '@/lib/db'
 import { useLocalized } from '@/lib/i18nField'
 import type { PassportStage } from '@/lib/types'
+import { cn } from '@/lib/utils'
+import { MyGolferHome, useGolferHome } from '@/features/golfer/MyGolferHome'
 
 export interface ChildCardData {
   student_id: string
@@ -75,6 +78,43 @@ export function ParentHomePage() {
   const { profile, session } = useAuth()
   const children = useMyChildren()
   const hasEmail = Boolean(session?.user.email)
+  // Golfer người lớn (giai đoạn 1): có hồ sơ của chính mình → trang "Của tôi"; có cả con → nút chuyển "Của tôi" / "Các con"
+  const golfer = useGolferHome(session?.user.id)
+  const hasSelf = Boolean(golfer.data?.self)
+  const hasKids = golfer.data ? golfer.data.has_children : true
+  const [view, setView] = useState<'me' | 'kids'>(() => {
+    try {
+      return localStorage.getItem('vnc-home-view') === 'kids' ? 'kids' : 'me'
+    } catch {
+      return 'me'
+    }
+  })
+  const choose = (v: 'me' | 'kids') => {
+    setView(v)
+    try {
+      localStorage.setItem('vnc-home-view', v)
+    } catch {
+      // bộ nhớ trình duyệt bị chặn: chỉ không nhớ lựa chọn
+    }
+  }
+  const showMe = hasSelf && (view === 'me' || !hasKids)
+  // Hồ sơ của chính mình đã có ở "Của tôi": danh sách "Các con" không lặp lại
+  const kids = hasSelf ? children.data?.filter((c) => c.relationship !== 'self') : children.data
+  const addChild = (
+    <Card className="space-y-3 p-4">
+      <p className="font-semibold">{t('parent.addChild')}</p>
+      <Button asChild size="full">
+        <Link to="/activate">
+          <QrCode className="h-5 w-5" /> {t('parent.activateAnother')}
+        </Link>
+      </Button>
+      <Button asChild variant="outline" size="full">
+        <Link to="/app/find">
+          <Search className="h-5 w-5" /> {t('parent.noCode')}
+        </Link>
+      </Button>
+    </Card>
+  )
 
   return (
     <div className="mx-auto max-w-lg space-y-5">
@@ -97,16 +137,33 @@ export function ParentHomePage() {
         </Card>
       )}
 
-      {children.isPending ? (
+      {hasSelf && hasKids && (
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-navy/5 p-1" role="tablist">
+          {(['me', 'kids'] as const).map((v) => (
+            <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => choose(v)}
+              className={cn('min-h-11 rounded-lg text-sm font-semibold', view === v ? 'bg-white shadow-sm' : 'text-navy/60')}>
+              {t(`golfer.view.${v}`)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {showMe ? (
+        <>
+          <MyGolferHome home={golfer.data!} />
+          {!hasKids && addChild}
+        </>
+      ) : <>
+      {children.isPending || golfer.isPending ? (
         <p className="text-navy/60">{t('common.loading')}</p>
-      ) : children.data?.length === 0 ? (
+      ) : kids?.length === 0 ? (
         <Card className="space-y-2 p-5 text-center">
           <p className="font-semibold">{t('parent.noChildren')}</p>
           <p className="text-sm text-navy/65">{t('parent.noChildrenHint')}</p>
         </Card>
       ) : (
         <ul className="space-y-3">
-          {children.data?.map((c) => (
+          {kids?.map((c) => (
             <li key={c.student_id}>
               <Link to={`/app/children/${c.student_id}`} className="block">
               <Card className="space-y-3 p-4 hover:border-bronze">
@@ -163,19 +220,8 @@ export function ParentHomePage() {
         </ul>
       )}
 
-      <Card className="space-y-3 p-4">
-        <p className="font-semibold">{t('parent.addChild')}</p>
-        <Button asChild size="full">
-          <Link to="/activate">
-            <QrCode className="h-5 w-5" /> {t('parent.activateAnother')}
-          </Link>
-        </Button>
-        <Button asChild variant="outline" size="full">
-          <Link to="/app/find">
-            <Search className="h-5 w-5" /> {t('parent.noCode')}
-          </Link>
-        </Button>
-      </Card>
+      {addChild}
+      </>}
     </div>
   )
 }
