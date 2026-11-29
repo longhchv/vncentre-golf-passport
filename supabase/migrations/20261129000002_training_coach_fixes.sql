@@ -12,7 +12,7 @@ alter table public.training_boost_plans add column if not exists starts_on date;
 
 -- Kế hoạch đang có: bắt đầu = ngày thi trừ độ dài gói, nhưng không sớm hơn ngày lập kế hoạch
 update public.training_boost_plans bp
-set starts_on = greatest(bp.event_date - coalesce((select sum(value::int) from public.training_boost_packages p, jsonb_each_text(p.phases)
+set starts_on = greatest(bp.event_date - coalesce((select sum(value::int)::int from public.training_boost_packages p, jsonb_each_text(p.phases)
                                                      where p.code = bp.package_code), 0),
                          (bp.created_at at time zone 'Asia/Ho_Chi_Minh')::date)
 where bp.starts_on is null;
