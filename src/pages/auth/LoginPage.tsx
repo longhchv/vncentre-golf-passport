@@ -12,13 +12,15 @@ import { formatDateTime } from '@/lib/i18nField'
 import { QuickSignIn } from '@/features/auth/QuickSignIn'
 import { useMyIdentity } from '@/features/auth/providers'
 
-type Tab = 'parent' | 'staff' | 'student'
+type Tab = 'parent' | 'player' | 'staff' | 'student'
+const TABS: Tab[] = ['parent', 'player', 'staff', 'student']
 
 export function LoginPage() {
   const { t } = useTranslation()
   const { session, loading, workspaces } = useAuth()
   const [params] = useSearchParams()
-  const [tab, setTab] = useState<Tab>((params.get('tab') as Tab) || 'parent')
+  const asked = params.get('tab') as Tab
+  const [tab, setTab] = useState<Tab>(TABS.includes(asked) ? asked : 'parent')
   const identity = useMyIdentity(session?.user.id)
 
   if (loading || (session && identity.isPending)) return <FullPageSpinner />
@@ -31,12 +33,11 @@ export function LoginPage() {
     return <Navigate to="/choose" replace />
   }
 
-  const tabs: Tab[] = ['parent', 'staff', 'student']
   return (
     <div className="mx-auto max-w-md space-y-5">
       <h1 className="text-2xl font-bold">{t('pages.login')}</h1>
-      <div role="tablist" className="grid grid-cols-3 gap-1 rounded-xl bg-navy/5 p-1">
-        {tabs.map((k) => (
+      <div role="tablist" className="grid grid-cols-2 gap-1 rounded-xl bg-navy/5 p-1 sm:grid-cols-4">
+        {TABS.map((k) => (
           <button
             key={k}
             role="tab"
@@ -50,7 +51,7 @@ export function LoginPage() {
         ))}
       </div>
       {tab !== 'student' && <QuickSignIn />}
-      {tab === 'parent' && <PasswordLogin mode="parent" />}
+      {(tab === 'parent' || tab === 'player') && <PasswordLogin key={tab} mode="parent" as={tab} />}
       {tab === 'staff' && <PasswordLogin mode="staff" />}
       {tab === 'student' && <StudentLogin />}
     </div>
@@ -58,10 +59,10 @@ export function LoginPage() {
 }
 
 /**
- * Phụ huynh: SĐT hoặc email + mật khẩu (F1 bước 4 — không gửi OTP mỗi lần đăng nhập để tiết kiệm).
- * Nhân viên: email + mật khẩu.
+ * Phụ huynh và người chơi (golfer người lớn, cùng một loại tài khoản): SĐT hoặc email + mật khẩu
+ * (F1 bước 4 — không gửi OTP mỗi lần đăng nhập để tiết kiệm). Thành viên/HLV: email + mật khẩu.
  */
-function PasswordLogin({ mode }: { mode: 'parent' | 'staff' }) {
+function PasswordLogin({ mode, as = 'parent' }: { mode: 'parent' | 'staff'; as?: 'parent' | 'player' }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [params] = useSearchParams()
@@ -125,7 +126,7 @@ function PasswordLogin({ mode }: { mode: 'parent' | 'staff' }) {
         </Link>
         {mode === 'parent' && (
           <Link
-            to={`/signup${params.get('next') ? `?next=${encodeURIComponent(params.get('next')!)}` : ''}`}
+            to={`/signup?as=${as}${params.get('next') ? `&next=${encodeURIComponent(params.get('next')!)}` : ''}`}
             className="font-semibold text-bronze underline-offset-4 hover:underline"
           >
             {t('auth.noAccountSignup')}

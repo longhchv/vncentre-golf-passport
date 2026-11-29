@@ -87,7 +87,8 @@
   "auth": {
     "tab": {
       "parent": "Parent",
-      "staff": "Staff",
+      "player": "Player",
+      "staff": "Staff/Coach",
       "student": "Student"
     },
     "email": "Email",
@@ -95,7 +96,7 @@
     "confirmPassword": "Confirm password",
     "invalidCredentials": "Incorrect email or password.",
     "forgotLink": "Forgot password?",
-    "forgotStaffHint": "For staff accounts. Enter your email and we will send you a password reset link.",
+    "forgotStaffHint": "For staff and coach accounts. Enter your email and we will send you a password reset link.",
     "sendResetLink": "Send reset link",
     "resetSent": "If the email is registered, you will receive a reset link within a few minutes. Please also check your spam folder.",
     "newPassword": "Set a new password",
@@ -653,11 +654,20 @@
     "language": "Language",
     "finish": "Complete sign-up",
     "accountIntro": "This is your account as the parent/guardian. Your child's details are entered later, when activating the passport.",
+    "accountIntroPlayer": "This is your own golf account: VNC code, Handicap, training and competitions. You can add your children to the same account later.",
     "parentPhone": "Parent/guardian phone number",
+    "playerPhone": "Your phone number",
     "parentEmail": "Parent/guardian email",
+    "playerEmail": "Your email",
     "parentName": "Parent/guardian full name",
+    "playerName": "Your full name",
     "parentNameHint": "E.g. Jane Smith. Do not enter your child's name here.",
+    "playerNameHint": "E.g. Jane Smith.",
     "title": "Parent/guardian sign-up",
+    "titlePlayer": "Player sign-up",
+    "as": "Sign up as",
+    "asParent": "Parent",
+    "asPlayer": "Player",
     "vnEmailHint": "Your verification code will be sent to this email. Use an email you can open right away on your phone.",
     "passwordHintEmail": "At least 8 characters. Next time, sign in with your email and password."
   },
@@ -4942,13 +4952,13 @@
     "kind": "You are",
     "kinds": {
       "student": "Student",
-      "adult": "Parent / adult"
+      "adult": "Player / parent"
     },
     "kindsHint": {
       "student": "I learn golf myself and use my own profile",
-      "adult": "Parent, coach, staff, adult golfer"
+      "adult": "Adult golfers playing for themselves, parents, staff and coaches"
     },
-    "kindRequired": "Choose student or parent / adult.",
+    "kindRequired": "Choose student or player / parent.",
     "submit": "Create profile",
     "doneTitle": "Profile created",
     "yourCode": "Your VNC code",

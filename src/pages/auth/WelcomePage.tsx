@@ -11,6 +11,16 @@ import { Field, FormError, Input } from '@/components/ui/form'
 import { Mascot } from '@/components/Mascot'
 import { cn } from '@/lib/utils'
 import { useMyIdentity } from '@/features/auth/providers'
+import { SIGNUP_AS_KEY } from '@/pages/auth/SignupPage'
+
+/** Vừa đăng ký là người chơi → chọn sẵn "Người chơi / phụ huynh". */
+function initialKind(): 'student' | 'adult' | null {
+  try {
+    return localStorage.getItem(SIGNUP_AS_KEY) === 'player' ? 'adult' : null
+  } catch {
+    return null
+  }
+}
 
 const ERRORS = ['name_required', 'birth_year_invalid', 'kind_invalid']
 
@@ -26,7 +36,7 @@ export function WelcomePage() {
   const identity = useMyIdentity(session?.user.id)
   const [name, setName] = useState(profile?.full_name ?? '')
   const [year, setYear] = useState('')
-  const [kind, setKind] = useState<'student' | 'adult' | null>(null)
+  const [kind, setKind] = useState<'student' | 'adult' | null>(initialKind)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
@@ -47,6 +57,9 @@ export function WelcomePage() {
     })
     setBusy(false)
     if (err) return setError(ERRORS.includes(err.message) ? t(`welcome.errors.${err.message}`) : t('errors.generic'))
+    try {
+      localStorage.removeItem(SIGNUP_AS_KEY)
+    } catch { /* bỏ qua */ }
     setDone((data as { student_code: string }).student_code)
     await refreshAccount()
     await qc.invalidateQueries({ queryKey: ['auth-identity'] })
