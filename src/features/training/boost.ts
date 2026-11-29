@@ -27,6 +27,8 @@ export interface BoostPlan {
   weak_areas: string[]
   hole_notes: Record<string, string>
   status: 'active' | 'cancelled'
+  /** Ngày kế hoạch bắt đầu (migration 20261129000002); trống ở kế hoạch cũ */
+  starts_on?: string | null
 }
 
 export interface BoostItem { key: string; area: string; minutes: number; drill: KeepDrill | null }
@@ -44,14 +46,47 @@ const round5 = (n: number) => Math.max(0, Math.round(n / 5) * 5)
 
 export const packageDays = (p: BoostPackage) => PHASE_ORDER.reduce((a, k) => a + Number(p.phases[k] ?? 0), 0)
 
-/** Các chặng của gói, ngày bắt đầu và kết thúc (ngày thi ngay sau ngày cuối). */
-export function phaseRanges(p: BoostPackage, eventDate: string): { phase: Phase; from: string; to: string; days: number }[] {
-  let cur = addDays(eventDate, -packageDays(p))
+/**
+ * Số ngày từng chặng khi chỉ còn `available` ngày trước giải (HLV nước ngoài, anh Long chốt 29/11/2026: không để chặng nằm
+ * trong quá khứ). Co các chặng theo đúng tỉ lệ của gói, mỗi chặng ít nhất 1 ngày; ít ngày hơn số chặng thì bỏ các chặng đầu,
+ * giữ mô phỏng và giảm tải.
+ */
+export function fitPhases(p: BoostPackage, available: number): { phase: Phase; days: number }[] {
+  const lens = PHASE_ORDER.map((k) => ({ phase: k, days: Number(p.phases[k] ?? 0) })).filter((x) => x.days > 0)
+  const total = lens.reduce((a, x) => a + x.days, 0)
+  const avail = Math.max(0, Math.floor(available))
+  if (avail >= total) return lens
+  if (avail <= lens.length) return lens.slice(lens.length - avail).map((x) => ({ phase: x.phase, days: 1 }))
+  // Chia theo tỉ lệ của gói, mỗi chặng ít nhất 1 ngày; ngày dư chia cho phần lẻ lớn nhất
+  const exact = lens.map((x) => (x.days * avail) / total)
+  const out = lens.map((x, i) => ({ phase: x.phase, days: Math.max(1, Math.floor(exact[i])) }))
+  let left = avail - out.reduce((a, x) => a + x.days, 0)
+  const byFrac = exact.map((_, i) => i).sort((a, b) => (exact[b] % 1) - (exact[a] % 1))
+  for (const i of byFrac) {
+    if (left <= 0) break
+    out[i].days += 1
+    left -= 1
+  }
+  // Thừa do làm tròn lên 1 ngày: bớt ở chặng dài nhất
+  while (left < 0) {
+    const i = out.reduce((m, x, j) => (x.days > out[m].days ? j : m), 0)
+    out[i].days -= 1
+    left += 1
+  }
+  return out
+}
+
+/**
+ * Các chặng của gói, ngày bắt đầu và kết thúc (ngày thi ngay sau ngày cuối).
+ * `startsOn`: ngày kế hoạch bắt đầu (lưu lúc đặt kế hoạch). Gói dài hơn số ngày còn lại thì các chặng được co theo tỉ lệ,
+ * không chặng nào bắt đầu trước ngày này.
+ */
+export function phaseRanges(p: BoostPackage, eventDate: string, startsOn?: string | null): { phase: Phase; from: string; to: string; days: number }[] {
+  const lens = startsOn ? fitPhases(p, daysBetween(startsOn, eventDate)) : fitPhases(p, packageDays(p))
+  let cur = addDays(eventDate, -lens.reduce((a, x) => a + x.days, 0))
   const out: { phase: Phase; from: string; to: string; days: number }[] = []
-  for (const k of PHASE_ORDER) {
-    const n = Number(p.phases[k] ?? 0)
-    if (!n) continue
-    out.push({ phase: k, from: cur, to: addDays(cur, n - 1), days: n })
+  for (const { phase, days: n } of lens) {
+    out.push({ phase, from: cur, to: addDays(cur, n - 1), days: n })
     cur = addDays(cur, n)
   }
   return out
@@ -108,7 +143,7 @@ function weightsFor(phase: Phase, plan: BoostPlan, split: KeepSplit[]): { code: 
 export function boostDay(date: string, plan: BoostPlan, pkg: BoostPackage, split: KeepSplit[], drills: KeepDrill[], level: number): BoostDay {
   if (date === plan.event_date) return { kind: 'event', date }
   if (date > plan.event_date) return { kind: daysBetween(plan.event_date, date) <= 7 ? 'after' : 'before', date }
-  const r = phaseRanges(pkg, plan.event_date).find((x) => date >= x.from && date <= x.to)
+  const r = phaseRanges(pkg, plan.event_date, plan.starts_on).find((x) => date >= x.from && date <= x.to)
   if (!r) return { kind: 'before', date }
   const eve = addDays(date, 1) === plan.event_date
   if (!plan.days.includes(dowOf(date)) && !eve) return { kind: 'rest', date }

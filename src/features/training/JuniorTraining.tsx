@@ -622,7 +622,7 @@ function Library({ back }: { back: string }) {
               <p className="text-sm text-navy/60">
                 {t(`training.jr.skill.${d.skill}`)}
                 {d.minutes && ` · ${t('training.fmt.min', { n: d.minutes })}`}
-                {d.attempts != null && d.target != null && ` · ${d.target}/${d.attempts} ${d.unit_vi ?? ''}`}
+                {d.attempts != null && d.target != null && ` · ${t('training.jr.drillGoal', { target: d.target, attempts: d.attempts, unit: d.unit_vi ?? '' }).trim()}`}
               </p>
             </div>
             {d.contexts.includes('home') && <Badge>{t('training.jr.atHome')}</Badge>}
@@ -700,13 +700,31 @@ function CoachProgress({ classId }: { classId: string }) {
   if (q.isPending) return <Loading />
   if (q.isError) return <p className="text-red-700">{t('errors.loadFailed')}</p>
   return (
-    <TableWrap>
+    <>
+    {/* Điện thoại: thẻ từng bạn thay cho bảng (bảng tràn ngang, 29/11/2026) */}
+    <ul className="space-y-2 sm:hidden">
+      {q.data.map((r) => (
+        <li key={r.student_id}>
+          <Link to={`/coach/students/${r.student_id}/training`} className="block rounded-2xl border border-navy/10 bg-white p-3 hover:border-bronze">
+            <p className="font-semibold">{r.full_name}</p>
+            <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-navy/70">
+              <span>{t('training.coach.level')} {r.level}</span>
+              <span>{t('training.jr.cardsDone')}: {r.total ? `${r.done}/${r.total}` : '—'}</span>
+              {r.pending > 0 && <span>{t('training.coach.pendingCol')}: {r.pending}</span>}
+            </p>
+            {r.proposed && <Badge className="mt-2">{t('training.coach.proposed')}</Badge>}
+          </Link>
+        </li>
+      ))}
+      {q.data.length === 0 && <li className="p-4 text-navy/60">{t('training.coach.empty')}</li>}
+    </ul>
+    <TableWrap className="hidden sm:block">
       <table className="w-full">
         <thead><tr><th className={th}>{t('fields.fullName')}</th><th className={th}>{t('training.coach.level')}</th><th className={th}>{t('training.jr.cardsDone')}</th><th className={th}>{t('training.coach.pendingCol')}</th><th className={th}></th></tr></thead>
         <tbody>
           {q.data.map((r) => (
             <tr key={r.student_id}>
-              <td className={td}><Link to={`/coach/students/${r.student_id}`} className="font-semibold">{r.full_name}</Link></td>
+              <td className={td}><Link to={`/coach/students/${r.student_id}/training`} className="font-semibold">{r.full_name}</Link></td>
               <td className={td}>{r.level}</td>
               <td className={td}>{r.total ? `${r.done}/${r.total}` : '—'}</td>
               <td className={td}>{r.pending || ''}</td>
@@ -717,6 +735,7 @@ function CoachProgress({ classId }: { classId: string }) {
       </table>
       {q.data.length === 0 && <p className="p-4 text-navy/60">{t('training.coach.empty')}</p>}
     </TableWrap>
+    </>
   )
 }
 

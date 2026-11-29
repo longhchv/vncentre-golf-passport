@@ -27,10 +27,10 @@ import { AthleteAwards, AthleteCardView, useAthleteCard } from './AthleteCard'
 import { ScholarshipChecklist } from './ScholarshipChecklist'
 import { EventExperience } from '@/features/events/EventExperience'
 
-type Tab = 'overview' | 'roadmap' | 'courses' | 'certificates' | 'passport' | 'guardians' | 'info' | 'experience'
+type Tab = 'overview' | 'roadmap' | 'courses' | 'certificates' | 'passport' | 'guardians' | 'info' | 'experience' | 'training'
 
 /** Hồ sơ học viên (F8). Phụ huynh: đủ 7 mục; nhân viên (HLV, trường) và chính học viên (F7, chỉ xem): Tổng quan, Lộ trình, Khoá học, Chứng nhận, Passport. */
-export function StudentProfileView({ profile }: { profile: StudentProfile }) {
+export function StudentProfileView({ profile, trainingTab }: { profile: StudentProfile; /** HLV: tab Tập luyện (29/11/2026) */ trainingTab?: ReactNode }) {
   const { t } = useTranslation()
   // Người trải nghiệm sự kiện (E6): chưa có lộ trình, khoá học, level, sổ — chỉ hồ sơ trải nghiệm và chứng nhận
   const guest = profile.student.verification_status === 'event_guest'
@@ -38,7 +38,7 @@ export function StudentProfileView({ profile }: { profile: StudentProfile }) {
     ? profile.viewer === 'guardian' ? ['experience', 'certificates', 'guardians', 'info'] : ['experience', 'certificates']
     : profile.viewer === 'guardian'
       ? ['overview', 'roadmap', 'courses', 'certificates', 'passport', 'guardians', 'info']
-      : ['overview', 'roadmap', 'courses', 'certificates', 'passport']
+      : ['overview', ...(trainingTab ? (['training'] as Tab[]) : []), 'roadmap', 'courses', 'certificates', 'passport']
   // Mở đúng mục từ thông báo, vd. ?tab=certificates
   const [params] = useSearchParams()
   const initial = params.get('tab') as Tab | null
@@ -67,6 +67,7 @@ export function StudentProfileView({ profile }: { profile: StudentProfile }) {
       </div>
       {tab === 'experience' && <EventExperience studentId={profile.student.id} />}
       {tab === 'overview' && <Overview profile={profile} />}
+      {tab === 'training' && trainingTab}
       {tab === 'roadmap' && <Roadmap profile={profile} />}
       {tab === 'courses' && <Courses profile={profile} />}
       {tab === 'certificates' && <Certificates profile={profile} />}

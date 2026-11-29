@@ -20,6 +20,7 @@ import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useTrainingEnabled } from './api'
 import { FeedbackButton } from './Feedback'
+import { shortDate } from './format'
 import { Stepper, useChallenges, useResults } from './JuniorTraining'
 import {
   OPTION_PRESET, PLACES, WEEK_ORDER, ageLimitFor, buildWeek, checkDue, dateOfWeekday, planWarnings, weekHoursLimit,
@@ -96,7 +97,7 @@ function Chip({ on, disabled, onClick, children }: { on: boolean; disabled?: boo
   )
 }
 
-function KeepForm({ studentId, base }: { studentId: string; base: string }) {
+export function KeepForm({ studentId, base }: { studentId: string; base: string }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const toast = useToast()
@@ -253,7 +254,7 @@ function KeepForm({ studentId, base }: { studentId: string; base: string }) {
             <p key={i} className="flex gap-2 rounded-lg bg-gold/15 p-2 text-sm"><AlertTriangle className="h-4 w-4 shrink-0 text-bronze" />
               {w.kind === 'week' ? t('training.keep.warn.week', { hours: w.hours.toLocaleString(lang), limit: w.limit })
                 : w.kind === 'session' ? t('training.keep.warn.session', { minutes: w.minutes, limit: w.limit })
-                  : t('training.keep.warn.rest', { rest: w.rest, need: w.need })}
+                  : t('training.keep.warn.rest', { count: w.rest, rest: w.rest, need: w.need })}
             </p>
           ))}
           {d.age != null && d.age < 9 && <p className="text-sm text-navy/70">{t('training.keep.under9')}</p>}
@@ -294,7 +295,7 @@ function KeepForm({ studentId, base }: { studentId: string; base: string }) {
             return (
               <Card key={day.dow} className={cn('space-y-2 p-3', date === d.today && 'border-2 border-bronze')}>
                 <div className="flex items-center justify-between">
-                  <p className="font-semibold">{dayName(day.dow)} <span className="text-sm font-normal text-navy/55">{date.slice(8)}/{date.slice(5, 7)}</span></p>
+                  <p className="font-semibold">{dayName(day.dow)} <span className="text-sm font-normal text-navy/55">{shortDate(date, lang)}</span></p>
                   <span className="text-sm text-navy/60">{day.minutes} {t('training.keep.min')}</span>
                 </div>
                 <ul className="space-y-1.5">
@@ -327,14 +328,14 @@ function KeepForm({ studentId, base }: { studentId: string; base: string }) {
         <Card className="space-y-3 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-bold">{t('training.keep.checkTitle')}</h2>
-            {due ? <Badge tone="warn">{t('training.keep.checkDue')}</Badge> : <Badge>{t('training.keep.checkNext', { date: lastCheck ? `${lastCheck.checked_on.slice(8)}/${lastCheck.checked_on.slice(5, 7)}` : '' })}</Badge>}
+            {due ? <Badge tone="warn">{t('training.keep.checkDue')}</Badge> : <Badge>{t('training.keep.checkNext', { date: lastCheck ? shortDate(lastCheck.checked_on, lang) : '' })}</Badge>}
           </div>
           <p className="text-sm text-navy/70">{t('training.keep.checkHint')}</p>
           {d.checks.length > 0 && (
             <ul className="space-y-1 text-sm">
               {d.checks.map((c) => (
                 <li key={c.id} className="flex justify-between gap-2">
-                  <span>{c.checked_on.slice(8)}/{c.checked_on.slice(5, 7)}/{c.checked_on.slice(0, 4)} · {c.test_putt + c.test_chip + c.test_long}/15{c.nine_to_par != null ? ` · ${t('training.keep.nineHoles', { n: `${c.nine_to_par >= 0 ? '+' : ''}${c.nine_to_par}` })}` : ''}</span>
+                  <span>{shortDate(c.checked_on, lang)} {c.checked_on.slice(0, 4)} · {c.test_putt + c.test_chip + c.test_long}/15{c.nine_to_par != null ? ` · ${t('training.keep.nineHoles', { n: `${c.nine_to_par >= 0 ? '+' : ''}${c.nine_to_par}` })}` : ''}</span>
                   <Badge tone={c.result === 'up' ? 'good' : c.result === 'down' ? 'bad' : 'neutral'}>{t(`training.keep.result.${c.result}`)}</Badge>
                 </li>
               ))}
@@ -384,7 +385,7 @@ function KeepForm({ studentId, base }: { studentId: string; base: string }) {
         </div>
       </Dialog>
 
-      {limit && <p className="text-xs text-navy/50">{t('training.keep.limitNote', { rest: limit.rest_days, sleep: loc(limit, 'sleep') })}</p>}
+      {limit && <p className="text-xs text-navy/50">{t('training.keep.limitNote', { count: limit.rest_days, rest: limit.rest_days, sleep: loc(limit, 'sleep') })}</p>}
       <FeedbackButton studentId={studentId} />
     </div>
   )

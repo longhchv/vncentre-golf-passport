@@ -18,14 +18,18 @@ import { LeagueAchievements } from '@/features/league/LeagueAchievements'
 import { PartnerQrCard } from '@/features/partners/CustomerOffers'
 import { ClassReportCard } from '@/features/coach/live/ClassReportCard'
 import { RewardWallet } from '@/features/rewards/RewardWallet'
+import { CoachTrainingLinks } from '@/features/training/CoachTrainingLinks'
 
 function ProfileLoader({
   studentId,
   back,
   top,
+  trainingTab,
 }: {
   studentId: string
   back: { to: string; label: string }
+  /** HLV: tab Tập luyện trong hồ sơ (29/11/2026) */
+  trainingTab?: ReactNode
   /** Khối chèn trên đầu hồ sơ khi đã tải xong (vd. mã ưu đãi đối tác cho phụ huynh, spec 18) */
   top?: (profile: StudentProfile) => ReactNode
 }) {
@@ -46,7 +50,7 @@ function ProfileLoader({
       ) : (
         <>
           {top?.(q.data)}
-          <ProfileBody profile={q.data} />
+          <ProfileBody profile={q.data} trainingTab={trainingTab} />
         </>
       )}
     </div>
@@ -57,12 +61,12 @@ function ProfileLoader({
  * Phụ huynh đã xác nhận và chính học viên: hồ sơ VĐV xếp dọc (spec 15). Khách sự kiện, phụ huynh chờ xác nhận và nhân sự
  * (HLV, nhà trường): giữ hồ sơ dạng tab như cũ, kèm mục Thành tích SNAG (spec 14 mục 1.2, ẩn nếu chưa thi).
  */
-function ProfileBody({ profile }: { profile: StudentProfile }) {
+function ProfileBody({ profile, trainingTab }: { profile: StudentProfile; trainingTab?: ReactNode }) {
   const athlete = (profile.viewer === 'guardian' || profile.viewer === 'student') && profile.student.verification_status !== 'event_guest'
   if (athlete) return <AthleteProfileView profile={profile} />
   return (
     <>
-      <StudentProfileView profile={profile} />
+      <StudentProfileView profile={profile} trainingTab={trainingTab} />
       {profile.viewer !== 'pending' && <LeagueAchievements studentId={profile.student.id} className="w-full" />}
     </>
   )
@@ -109,7 +113,13 @@ export function StudentMePage() {
 export function CoachStudentPage() {
   const { studentId = '' } = useParams()
   const { t } = useTranslation()
-  return <ProfileLoader studentId={studentId} back={{ to: '/coach', label: t('coach.myClasses') }} />
+  return (
+    <ProfileLoader
+      studentId={studentId}
+      back={{ to: '/coach', label: t('coach.myClasses') }}
+      trainingTab={<CoachTrainingLinks studentId={studentId} />}
+    />
+  )
 }
 
 /** HLV · Quét QR sổ → mở hồ sơ học viên nếu thuộc lớp mình; lớp khác → "Bạn không có quyền xem học viên này" (F14). */

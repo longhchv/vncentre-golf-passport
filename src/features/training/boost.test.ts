@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, allocate, boostDay, packageDays, phaseRanges, suggestPackage, type BoostPackage, type BoostPlan } from './boost'
+import { addDays, allocate, boostDay, fitPhases, packageDays, phaseRanges, suggestPackage, type BoostPackage, type BoostPlan } from './boost'
 import type { KeepSplit } from './keep'
 
 const pk = (code: string, phases: BoostPackage['phases'], min: number, max = 25): BoostPackage =>
@@ -25,6 +25,33 @@ describe('Tăng tốc trước giải', () => {
     expect(r.map((x) => x.phase)).toEqual(['test', 'weak', 'sim', 'taper'])
     expect(r.at(0)!.from).toBe('2026-12-01')
     expect(r.at(-1)!.to).toBe('2026-12-14')
+  })
+
+  it('gói dài hơn số ngày còn lại: co các chặng theo tỉ lệ, không chặng nào nằm trước ngày bắt đầu (29/11/2026)', () => {
+    // w2 = 14 ngày (2/5/4/3), chỉ còn 10 ngày: co theo tỉ lệ
+    expect(fitPhases(pkgs.at(2)!, 10)).toEqual([{ phase: 'test', days: 1 }, { phase: 'weak', days: 4 }, { phase: 'sim', days: 3 }, { phase: 'taper', days: 2 }])
+    // 1 tháng (3/11/7/7) còn 10 ngày: giảm tải không chiếm phần lớn thời gian
+    const m1 = fitPhases(pkgs.at(3)!, 10)
+    expect(m1.reduce((a, x) => a + x.days, 0)).toBe(10)
+    expect(m1.find((x) => x.phase === 'taper')!.days).toBeLessThanOrEqual(3)
+    expect(m1.find((x) => x.phase === 'weak')!.days).toBeGreaterThanOrEqual(3)
+    const r = phaseRanges(pkgs.at(2)!, '2026-12-15', '2026-12-05')
+    expect(r.at(0)!.from).toBe('2026-12-05')
+    expect(r.at(-1)!.to).toBe('2026-12-14')
+    expect(r.reduce((a, x) => a + x.days, 0)).toBe(10)
+    // Chỉ còn 2 ngày: các chặng đầu bị bỏ, giữ mô phỏng + giảm tải
+    const short = phaseRanges(pkgs.at(2)!, '2026-12-15', '2026-12-13')
+    expect(short.map((x) => x.phase)).toEqual(['sim', 'taper'])
+    expect(short.at(0)!.from >= '2026-12-13').toBe(true)
+    // Đủ ngày: giữ nguyên gói
+    expect(phaseRanges(pkgs.at(2)!, '2026-12-15', '2026-11-20').at(0)!.from).toBe('2026-12-01')
+  })
+
+  it('ngày trong kế hoạch rút ngắn không rơi vào chặng đã bỏ', () => {
+    const p = plan({ starts_on: '2026-12-05' })
+    expect(boostDay('2026-12-04', p, pkgs.at(2)!, split, [], 5).kind).toBe('before')
+    const d = boostDay('2026-12-05', p, pkgs.at(2)!, split, [], 5)
+    expect(d.kind === 'train' && d.phase).toBe('test')
   })
 
   it('gợi ý gói theo tuổi và số ngày còn lại', () => {
