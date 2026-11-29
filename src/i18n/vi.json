@@ -5112,12 +5112,37 @@
       "F": "9 hố đầu",
       "B": "9 hố sau"
     },
-    "competition": "Giải",
     "status": {
       "submitted": "Chờ xác nhận",
       "attested": "Đã xác nhận",
       "disputed": "Đang xem lại"
     },
-    "fullProfile": "Hồ sơ golfer đầy đủ"
+    "fullProfile": "Hồ sơ golfer đầy đủ",
+    "competitionRound": "Giải",
+    "training": {
+      "title": "Tập luyện",
+      "level": "Level {{n}}",
+      "target": "Mục tiêu handicap {{from}} → {{to}} trong {{months}} tháng",
+      "cursor": "Tuần {{week}} / {{weeks}} · {{pct}}% giáo án",
+      "noGoal": "Chưa chọn mục tiêu tập luyện.",
+      "sessions": "buổi tập",
+      "minutes": "phút",
+      "cards": "thẻ đã đạt",
+      "done": "{{done}} / {{planned}} phút",
+      "recentCards": "Thẻ đạt gần đây",
+      "open": "Mở Tập luyện"
+    },
+    "competition": {
+      "title": "Thi đấu",
+      "seasonPoints": "Điểm mùa",
+      "none": "Chưa có kết quả giải nào.",
+      "stage": "Chặng {{n}}",
+      "kind": {
+        "parent": "phụ huynh",
+        "teacher": "thầy cô"
+      },
+      "toPar": "{{n}} so với par",
+      "whs": "{{n}} vòng giải trên app Handicap"
+    }
   }
 }

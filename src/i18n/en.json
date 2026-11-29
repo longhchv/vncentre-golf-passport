@@ -5112,12 +5112,37 @@
       "F": "Front 9",
       "B": "Back 9"
     },
-    "competition": "Competition",
     "status": {
       "submitted": "Awaiting attest",
       "attested": "Attested",
       "disputed": "Under review"
     },
-    "fullProfile": "Full golfer profile"
+    "fullProfile": "Full golfer profile",
+    "competitionRound": "Competition",
+    "training": {
+      "title": "Training",
+      "level": "Level {{n}}",
+      "target": "Handicap goal {{from}} → {{to}} in {{months}} months",
+      "cursor": "Week {{week}} / {{weeks}} · {{pct}}% of plan",
+      "noGoal": "No training goal yet.",
+      "sessions": "sessions",
+      "minutes": "minutes",
+      "cards": "cards passed",
+      "done": "{{done}} / {{planned}} min",
+      "recentCards": "Recent cards",
+      "open": "Open Training"
+    },
+    "competition": {
+      "title": "Competitions",
+      "seasonPoints": "Season points",
+      "none": "No competition results yet.",
+      "stage": "Stage {{n}}",
+      "kind": {
+        "parent": "parent",
+        "teacher": "teacher"
+      },
+      "toPar": "{{n}} to par",
+      "whs": "{{n}} competition rounds in the Handicap app"
+    }
   }
 }

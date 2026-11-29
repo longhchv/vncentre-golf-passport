@@ -5,7 +5,7 @@ do $$
 declare
   u uuid := gen_random_uuid();
   solo uuid := gen_random_uuid();
-  me uuid; kid uuid; g uuid; g2 uuid; mem uuid; club uuid;
+  me uuid; kid uuid; g uuid; g2 uuid; mem uuid; club uuid; goal uuid; tour uuid;
   j jsonb;
 begin
   insert into auth.users (id, instance_id, aud, role, email, email_confirmed_at) values
@@ -28,6 +28,20 @@ begin
     (mem, 'zt-home', 'zt-home-course', 'w', current_date - 1, '18', 'submitted', array_fill(4, array[18]), now() - interval '1 day'),
     (mem, 'zt-home', 'zt-home-course', 'w', current_date, '18', 'cancelled', null, null);
 
+  -- Tập luyện: một mục tiêu đang theo + 2 buổi; thi đấu: một chặng đã đi với tư cách phụ huynh
+  insert into public.training_goals (student_id, hcp_start, hcp_start_source, hcp_target, months, program_id, program_version,
+                                     schedule_mode, days_of_week, cursor_week, cursor_day)
+  select me, 30, 'self_declared', 20, 6, p.id, 1, 'flexible', '{1,3,5}', 2, 1 from public.training_programs p order by p.sort_order limit 1
+  returning id into goal;
+  insert into public.training_session_logs (student_id, goal_id, practiced_on, planned_minutes, done_minutes) values
+    (me, goal, current_date - 5, 60, 55), (me, goal, current_date - 1, 60, 60);
+  insert into public.tournaments (series_id, season_id, stage_no, played_on, venue)
+  values ((select id from public.tournament_series where code = 'snag_league'), (select id from public.seasons limit 1), 77, current_date - 10, 'Sân Test')
+  returning id into tour;
+  insert into public.tournament_results (tournament_id, student_id, participant_kind, raw_name, raw_name_normalized, rank_title_code,
+                                         points_participation, points_rank, source)
+  values (tour, me, 'parent', 'Test Golfer Adult', 'test golfer adult', 'winner', 50, 300, 'import');
+
   -- Golfer có con: hồ sơ self, hội viên, 2 vòng (bỏ vòng huỷ), mới nhất trước, có con
   perform set_config('request.jwt.claims', json_build_object('sub', u, 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', u::text, true);
@@ -39,6 +53,18 @@ begin
     raise exception 'FAIL: vòng gần đây %', j -> 'rounds';
   end if;
   if not (j ->> 'has_children')::boolean then raise exception 'FAIL: có con'; end if;
+  -- Giai đoạn 2: tập luyện
+  if (j -> 'training' ->> 'sessions')::int <> 2 or (j -> 'training' ->> 'minutes')::int <> 115 or (j -> 'training' -> 'goal' ->> 'week')::int <> 2
+     or (j -> 'training' -> 'goal' ->> 'hcp_target')::numeric <> 20 or jsonb_array_length(j -> 'training' -> 'recent') <> 2
+     or (j -> 'training' -> 'level' ->> 'number')::int <> 1 then
+    raise exception 'FAIL: tập luyện %', j -> 'training';
+  end if;
+  -- Giai đoạn 3: thi đấu (kết quả với tư cách phụ huynh vẫn hiện)
+  if jsonb_array_length(j -> 'competition' -> 'results') <> 1 or (j -> 'competition' -> 'results' -> 0 ->> 'stage_no')::int <> 77
+     or j -> 'competition' -> 'results' -> 0 ->> 'kind' <> 'parent' or j -> 'competition' -> 'results' -> 0 ->> 'title_vi' is null
+     or (j -> 'competition' -> 'results' -> 0 ->> 'points')::int <> 350 then
+    raise exception 'FAIL: thi đấu %', j -> 'competition';
+  end if;
 
   -- Tài khoản chưa có hồ sơ self: self trống, không có con
   perform set_config('request.jwt.claims', json_build_object('sub', solo, 'role', 'authenticated')::text, true);

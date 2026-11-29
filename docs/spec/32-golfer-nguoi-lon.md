@@ -21,7 +21,19 @@ Migration `supabase/migrations/20261129000001_golfer_home.sql` (một hàm đọ
 - Chỉ là golfer (chưa có con): "Của tôi" + thẻ "Thêm con". Không có hồ sơ self: trang chủ như cũ.
 - Máy chủ chưa có hàm (chưa chạy migration): trang chủ giữ nguyên giao diện cũ.
 
-## Giai đoạn 2, 3 — chưa làm
+## Giai đoạn 2 — Tập luyện của chính mình (đã làm 29/11/2026)
 
-- Giai đoạn 2: tập luyện của chính mình (bài tập, level, lịch sử buổi tập) trên "Của tôi".
-- Giai đoạn 3: thi đấu (các giải đã đi, kết quả, điểm).
+`my_golfer_home()` thêm khoá `training`; thẻ **Tập luyện** trên "Của tôi":
+- Level hiện tại của hồ sơ (`students.current_level_id`).
+- Mục tiêu đang theo (`training_goals` active): chương trình, handicap từ → đến, số tháng, tiến độ giáo án (tuần x / y, %).
+- Số buổi tập, tổng phút, buổi trong 30 ngày; 5 buổi gần đây (ngày, phút làm / phút dự kiến, ghi chú).
+- Số thẻ thử thách đã đạt, 3 thẻ đạt gần đây. Lối sang `/app/training` (khi Tập luyện đang bật).
+
+## Giai đoạn 3 — Thi đấu (đã làm 29/11/2026)
+
+`my_golfer_home()` thêm khoá `competition`; thẻ **Thi đấu** trên "Của tôi":
+- Các giải đã đi (`tournament_results` của hồ sơ, **mọi tư cách**: học viên, phụ huynh, thầy cô — trang hồ sơ học viên cũ chỉ tính học viên): giải, chặng, ngày, sân, bảng, danh hiệu, giải văn hoá, gậy so với par, điểm.
+- Thứ hạng mùa SNAG Golf League (`league_standings`, khi có).
+- Số vòng giải trên app Handicap (`whs_rounds.type = 'competition'`).
+
+Kiểm thử `supabase/tests/072_golfer_home.sql` gồm cả giai đoạn 2, 3.
