@@ -425,6 +425,10 @@ verify_jwt = false
 [functions.league-bridge]
 verify_jwt = false
 
+# Cổng web Lãnh sự – Hành trình ký ức (spec 33): Worker cls-api gọi bằng header X-CLS-Key, không dùng JWT
+[functions.cls-bridge]
+verify_jwt = false
+
 # Gửi thông báo đẩy app Handicap: pg_cron gọi bằng header X-Push-Key (khoá trong whs_push_keys), không dùng JWT
 [functions.whs-push]
 verify_jwt = false
