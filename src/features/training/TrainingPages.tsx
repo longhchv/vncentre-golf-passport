@@ -24,6 +24,7 @@ import {
 import { ChallengeEntry, PersonSwitcher, useChallenges, useResults } from './JuniorTraining'
 import { cardState } from './junior'
 import { FeedbackButton } from './Feedback'
+import { shortDate } from './format'
 import { averageStats, benchmark, estimateFromIntake, roundStats, weakestArea, type Area, type HoleRow } from './stats'
 
 const BASE = '/app/training'
@@ -722,7 +723,7 @@ export function TrainingPlanPage() {
 }
 
 function Plan({ me }: { me: Me }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const fmt = useFmt()
   const loc = useLocalized()
   const toast = useToast()
@@ -748,7 +749,7 @@ function Plan({ me }: { me: Me }) {
         {week.map((d) => (
           <div key={d.date} className={cn('space-y-1 p-3', d.date === today && 'bg-gold/10')}>
             <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold">{t(`training.dow.${dow(d.date)}`)} {d.date.slice(8)}/{d.date.slice(5, 7)}</span>
+              <span className="font-semibold">{t(`training.dow.${dow(d.date)}`)} {shortDate(d.date, i18n.language)}</span>
               {d.done ? <Badge tone="good">{t('training.plan.done')}</Badge>
                 : d.chunks ? <Badge>{fmt(d.minutes)}</Badge>
                 : d.scheduled && d.date < today ? <span className="text-sm text-navy/50">{t('training.plan.past')}</span>

@@ -1,9 +1,11 @@
 /** Spec 24 · HLV xem phong độ cả lớp: chế độ đang dùng (Giữ phong độ / Tăng tốc trước giải), phút đã làm 7 ngày, kiểm tra gần nhất, dấu hiệu quá sức. */
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router'
 import { AlertTriangle } from 'lucide-react'
 import { Badge, Card } from '@/components/ui/card'
 import { supabase } from '@/lib/supabase'
+import { shortDate } from './format'
 
 interface FormRow {
   student_id: string
@@ -16,10 +18,9 @@ interface FormRow {
   overload: boolean
 }
 
-const dm = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`
-
 export function CoachClassForm({ classId }: { classId: string }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
+  const dm = (d: string) => shortDate(d, i18n.language)
   const q = useQuery({
     queryKey: ['training_class_form', classId],
     queryFn: async () => {
@@ -38,7 +39,9 @@ export function CoachClassForm({ classId }: { classId: string }) {
       {rows.map((r) => (
         <Card key={r.student_id} className="space-y-1 p-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-semibold">{r.full_name}{r.age != null ? <span className="font-normal text-navy/55"> · {t('training.keep.age', { n: r.age })}</span> : null}</p>
+            <p className="font-semibold">
+              {/* Bấm tên → trang tập luyện của bạn đó: Giữ phong độ, Tăng tốc, Lộ trình, duyệt giờ (29/11/2026) */}
+              <Link to={`/coach/students/${r.student_id}/training`} className="text-navy underline decoration-bronze/40 underline-offset-2 hover:text-bronze">{r.full_name}</Link>{r.age != null ? <span className="font-normal text-navy/55"> · {t('training.keep.age', { n: r.age })}</span> : null}</p>
             <div className="flex flex-wrap gap-1">
               {r.overload && <Badge tone="bad"><AlertTriangle className="h-3 w-3" /> {t('training.classForm.overload')}</Badge>}
               {r.last_check && <Badge tone={r.last_check.result === 'up' ? 'good' : r.last_check.result === 'down' ? 'bad' : 'neutral'}>{t(`training.keep.result.${r.last_check.result}`)} {dm(r.last_check.checked_on)}</Badge>}

@@ -19,6 +19,7 @@ import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useTrainingEnabled } from './api'
 import { FeedbackButton } from './Feedback'
+import { pluralUnit } from './format'
 import {
   PHASE_INDEX, SNAG_PLACES, applyPlace, formatMonths, formatRange, goalIndex, hasPending, monthlyCost, pathMonths, planLines, stepIndexForLevel,
   type CostItem, type FinancePlan, type Need, type PathStep, type PlanCode, type SnagPlace,
@@ -88,7 +89,7 @@ function Chip({ on, disabled, onClick, children }: { on: boolean; disabled?: boo
   )
 }
 
-function JuniorPath({ studentId, back, guardian }: { studentId: string; back: string; guardian?: boolean }) {
+export function JuniorPath({ studentId, back, guardian }: { studentId: string; back: string; guardian?: boolean }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const toast = useToast()
@@ -269,7 +270,7 @@ function JuniorPath({ studentId, back, guardian }: { studentId: string; back: st
                 <p className="font-semibold">{t('training.path.gets')}</p>
                 <ul className="mt-1 list-disc space-y-0.5 pl-5">
                   {recurring.filter((l) => l.cost?.gain_vi).map((l, k) => (
-                    <li key={k}><span className="font-semibold">{loc(l.cost!, 'name')}</span> ({t(`training.path.per.${l.per}`, { n: l.qty, unit: loc(l.cost!, 'unit') })}): {loc(l.cost!, 'gain')}</li>
+                    <li key={k}><span className="font-semibold">{loc(l.cost!, 'name')}</span> ({t(`training.path.per.${l.per}`, { n: l.qty, unit: pluralUnit(loc(l.cost!, 'unit'), l.qty, lang) })}): {loc(l.cost!, 'gain')}</li>
                   ))}
                 </ul>
               </div>
@@ -301,7 +302,7 @@ function JuniorPath({ studentId, back, guardian }: { studentId: string; back: st
                       <div className="flex justify-between gap-3">
                         <span>
                           {loc(l.cost!, 'name')}
-                          <span className="text-navy/60"> · {t(`training.path.per.${l.per}`, { n: l.qty, unit: loc(l.cost!, 'unit') })}</span>
+                          <span className="text-navy/60"> · {t(`training.path.per.${l.per}`, { n: l.qty, unit: pluralUnit(loc(l.cost!, 'unit'), l.qty, lang) })}</span>
                         </span>
                         <span className="shrink-0 tabular-nums">{price(l)}</span>
                       </div>

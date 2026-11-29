@@ -47,20 +47,20 @@ export function FeedbackButton({ studentId, className }: { studentId?: string | 
         <MessageSquarePlus className="h-4 w-4" /> {t('training.feedback.button')}
       </Button>
       <Dialog open={open} onClose={() => setOpen(false)} title={t('training.feedback.title')}>
-        <div className="space-y-4 p-4">
+        {/* Hộp góp ý gọn hơn (29/11/2026): bớt chữ, ô nhập 3 dòng; vẫn gửi kèm trang đang xem */}
+        <div className="space-y-3 p-4">
           <p className="text-sm text-navy/70">{t('training.feedback.intro')}</p>
           <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('training.feedback.category')}>
             {CATS.map((c) => (
               <button key={c} type="button" role="radio" aria-checked={cat === c} onClick={() => setCat(c)}
-                className={cn('min-h-10 rounded-full border-2 px-3 text-sm font-semibold', cat === c ? 'border-bronze bg-gold/25' : 'border-navy/15 bg-white text-navy/70')}>
+                className={cn('min-h-9 rounded-full border-2 px-3 text-sm font-semibold', cat === c ? 'border-bronze bg-gold/25' : 'border-navy/15 bg-white text-navy/70')}>
                 {t(`training.feedback.cat.${c}`)}
               </button>
             ))}
           </div>
           <Field label={t('training.feedback.message')}>
-            <Textarea rows={5} maxLength={2000} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={t('training.feedback.placeholder')} />
+            <Textarea rows={3} maxLength={2000} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={t('training.feedback.placeholder')} />
           </Field>
-          <p className="text-xs text-navy/50">{t('training.feedback.pageNote', { page: location.pathname })}</p>
           <FormError message={err} />
           <Button size="full" disabled={msg.trim().length < 3 || send.isPending} onClick={() => { setErr(null); send.mutate() }}>
             {t('training.feedback.send')}

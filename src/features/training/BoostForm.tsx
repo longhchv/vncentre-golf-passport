@@ -21,10 +21,10 @@ import { useTrainingEnabled } from './api'
 import { FeedbackButton } from './Feedback'
 import { PLACES, WEEK_ORDER, ageLimitFor, dateOfWeekday, planWarnings, type AgeLimit, type KeepDrill, type KeepSplit, type Place } from './keep'
 import { addDays, boostDay, daysBetween, packageDays, phaseRanges, suggestPackage, type BoostPackage, type BoostPlan, type Phase } from './boost'
+import { shortDate } from './format'
 
 const db = () => supabase!
 const vnToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' })
-const dm = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`
 const PHASE_COLOR: Record<Phase, string> = {
   fun: 'bg-emerald-200 border-emerald-500', test: 'bg-sky-200 border-sky-500', weak: 'bg-orange-200 border-orange-500',
   sim: 'bg-teal-200 border-teal-500', taper: 'bg-slate-300 border-slate-500',
@@ -40,7 +40,7 @@ function useBoostData(studentId: string) {
       const [st, lv, plan, pkgs, split, drills, limits, done, flags, keep, edit] = await Promise.all([
         db().from('students').select('full_name, date_of_birth, birth_year').eq('id', studentId).single(),
         db().rpc('training_current_level', { p_student_id: studentId }),
-        db().from('training_boost_plans').select('package_code, event_name, event_date, course_name, holes, days, minutes_per_day, places, weak_areas, hole_notes, status').eq('student_id', studentId).maybeSingle(),
+        db().from('training_boost_plans').select('*').eq('student_id', studentId).maybeSingle(),
         db().from('training_boost_packages').select('*').eq('is_active', true).order('sort_order'),
         db().from('training_keep_split').select('*').eq('is_active', true).order('sort_order'),
         db().from('training_drills').select('id, code, title_vi, title_en, skill, contexts, minutes, level_from, level_to').eq('is_active', true).in('audience', ['all', 'junior']),
@@ -93,7 +93,7 @@ function Chip({ on, disabled, onClick, children }: { on: boolean; disabled?: boo
   )
 }
 
-function BoostForm({ studentId, base }: { studentId: string; base: string }) {
+export function BoostForm({ studentId, base }: { studentId: string; base: string }) {
   const { t, i18n } = useTranslation()
   const lang = i18n.language
   const toast = useToast()
@@ -167,8 +167,10 @@ function BoostForm({ studentId, base }: { studentId: string; base: string }) {
   const effPlan = plan && d.overload ? { ...plan, minutes_per_day: Math.max(10, Math.round(plan.minutes_per_day / 10) * 5) } : plan
   const days = plan && pkg && effPlan ? Array.from({ length: 8 }, (_, i) => boostDay(addDays(d.today, i), effPlan, pkg, d.split, d.drills, d.level)) : []
   const today = days.at(0)
-  const ranges = plan && pkg ? phaseRanges(pkg, plan.event_date) : []
-  const total = pkg ? packageDays(pkg) : 0
+  // Chặng tính từ ngày kế hoạch bắt đầu: gói dài hơn số ngày còn lại thì các chặng đầu đã được rút ngắn (29/11/2026)
+  const ranges = plan && pkg ? phaseRanges(pkg, plan.event_date, plan.starts_on) : []
+  const total = ranges.reduce((a, r) => a + r.days, 0)
+  const dm = (x: string) => shortDate(x, lang)
   const inSim = Boolean(today && today.kind === 'train' && today.phase === 'sim')
   const showNotes = notesOpen ?? inSim
   const areaName = (code: string) => {
@@ -204,11 +206,23 @@ function BoostForm({ studentId, base }: { studentId: string; base: string }) {
               <div className="flex flex-wrap gap-2">
                 {eligible.map((p) => (
                   <Chip key={p.code} on={f.pkg === p.code} onClick={() => setF({ ...f, pkg: p.code })}>
-                    {loc(p, 'name')}{suggested?.code === p.code ? ` · ${t('training.boost.suggested')}` : ''}
+                    {loc(p, 'name')} · {t('training.boost.pkgDays', { count: packageDays(p) })}{suggested?.code === p.code ? ` · ${t('training.boost.suggested')}` : ''}
                   </Chip>
                 ))}
               </div>
-              {selectedPkg && packageDays(selectedPkg) > daysLeft && <p className="text-sm text-navy/70">{t('training.boost.lateStart', { n: packageDays(selectedPkg) - daysLeft })}</p>}
+              {selectedPkg && packageDays(selectedPkg) > daysLeft && (
+                <div className="flex gap-2 rounded-lg bg-gold/15 p-2 text-sm">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-bronze" />
+                  <div className="space-y-2">
+                    <p>{t('training.boost.lateStart', { need: packageDays(selectedPkg), count: daysLeft })}</p>
+                    {suggested && suggested.code !== selectedPkg.code && packageDays(suggested) < packageDays(selectedPkg) && (
+                      <Button size="sm" variant="outline" onClick={() => setF({ ...f, pkg: suggested.code })}>
+                        {t('training.boost.useShorter', { name: loc(suggested, 'name'), count: packageDays(suggested) })}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              )}
               {d.age != null && d.age < 9 && <p className="text-sm text-navy/70">{t('training.boost.funOnly')}</p>}
             </div>
           )}
@@ -241,7 +255,7 @@ function BoostForm({ studentId, base }: { studentId: string; base: string }) {
             <p key={i} className="flex gap-2 rounded-lg bg-gold/15 p-2 text-sm"><AlertTriangle className="h-4 w-4 shrink-0 text-bronze" />
               {w.kind === 'week' ? t('training.keep.warn.week', { hours: w.hours.toLocaleString(lang), limit: w.limit })
                 : w.kind === 'session' ? t('training.keep.warn.session', { minutes: w.minutes, limit: w.limit })
-                  : t('training.keep.warn.rest', { rest: w.rest, need: w.need })}
+                  : t('training.keep.warn.rest', { count: w.rest, rest: w.rest, need: w.need })}
             </p>
           ))}
           <FormError message={err} />
@@ -358,7 +372,7 @@ function BoostForm({ studentId, base }: { studentId: string; base: string }) {
         </>
       )}
       {!editing && !plan && d.canEdit && <Button onClick={() => setEditing(true)}>{t('training.boost.start')}</Button>}
-      {limit && <p className="text-xs text-navy/50">{t('training.keep.limitNote', { rest: limit.rest_days, sleep: loc(limit, 'sleep') })}</p>}
+      {limit && <p className="text-xs text-navy/50">{t('training.keep.limitNote', { count: limit.rest_days, rest: limit.rest_days, sleep: loc(limit, 'sleep') })}</p>}
       <FeedbackButton studentId={studentId} />
     </div>
   )

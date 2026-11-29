@@ -262,6 +262,12 @@ export const router = createBrowserRouter([
     { path: 'classes/:classId/training', lazy: page(() => import('@/features/training/JuniorTraining'), (m) => m.CoachClassTrainingPage) },
     { path: 'students/:studentId', lazy: page(() => import('@/features/profile/ProfilePages'), (m) => m.CoachStudentPage) },
     { path: 'scan', lazy: page(() => import('@/features/profile/ProfilePages'), (m) => m.CoachScanPage) },
+    // Tập luyện của từng học viên cho HLV: Giữ phong độ, Tăng tốc, Lộ trình, duyệt giờ (29/11/2026)
+    { path: 'students/:studentId/training', lazy: page(() => import('@/features/training/CoachStudentTraining'), (m) => m.CoachStudentTrainingPage) },
+    { path: 'students/:studentId/training/keep', lazy: page(() => import('@/features/training/CoachStudentTraining'), (m) => m.CoachStudentKeepPage) },
+    { path: 'students/:studentId/training/boost', lazy: page(() => import('@/features/training/CoachStudentTraining'), (m) => m.CoachStudentBoostPage) },
+    { path: 'students/:studentId/training/path', lazy: page(() => import('@/features/training/CoachStudentTraining'), (m) => m.CoachStudentPathPage) },
+    { path: 'students/:studentId/training/c/:challengeId', lazy: page(() => import('@/features/training/CoachStudentTraining'), (m) => m.CoachStudentChallengePage) },
     { path: 'rewards', lazy: page(() => import('@/features/rewards/RewardRecordPage'), (m) => m.CoachRewardsPage) },
     { path: 'queue', lazy: page(() => import('@/features/review/ReviewQueuePage'), (m) => m.ReviewQueuePage) },
     { path: 'history', lazy: page(() => import('@/features/school/SchoolPages'), (m) => m.CenterHistoryImportPage) },

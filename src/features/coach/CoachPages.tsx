@@ -1,7 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, ChevronRight, Play, QrCode, Users } from 'lucide-react'
+import { ArrowLeft, ChevronRight, Dumbbell, Play, QrCode, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
 import { useTable } from '@/lib/db'
@@ -146,9 +146,16 @@ export function CoachClassPage() {
           <p className="text-sm text-navy/60">{t('classLive.openHint')}</p>
         </div>
       )}
-      <Link to={`/coach/classes/${cls.id}/training`} className="inline-flex items-center gap-2 font-semibold text-bronze">
-        {t('training.coach.openClass')}
-      </Link>
+      {/* Nút rõ ràng thay cho dòng chữ (HLV nước ngoài không nhận ra là bấm được, 29/11/2026) */}
+      <div className="space-y-1">
+        <Button asChild variant="outline" size="full" className="min-h-14 justify-between">
+          <Link to={`/coach/classes/${cls.id}/training`}>
+            <span className="flex items-center gap-2"><Dumbbell className="h-5 w-5 text-bronze" /> {t('training.coach.openClass')}</span>
+            <ChevronRight className="h-5 w-5 text-bronze" />
+          </Link>
+        </Button>
+        <p className="text-sm text-navy/60">{t('training.coach.openClassHint')}</p>
+      </div>
       <ClassCode classId={cls.id} code={cls.class_join_code} canChange={myRole === 'coach' || myRole === 'head_coach'} />
       {roster.isPending ? (
         <p className="text-navy/60">{t('common.loading')}</p>

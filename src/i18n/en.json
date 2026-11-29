@@ -308,7 +308,7 @@
   },
   "classes": {
     "joinCode": "Class code",
-    "joinCodeHint": "Share this code in the class Zalo group so parents can find their child.",
+    "joinCodeHint": "Share this code in the class group chat so parents can find their child.",
     "changeCode": "Change code",
     "codeChanged": "Class code changed",
     "confirmChangeCode": "Change the class code? The old code will stop working.",
@@ -880,6 +880,7 @@
   "profile": {
     "tab": {
       "overview": "Overview",
+      "training": "Training",
       "roadmap": "Pathway",
       "courses": "Courses",
       "certificates": "Certificates",
@@ -1099,7 +1100,7 @@
     "haveCode": "I have a class code",
     "noClassCode": "No class code",
     "classCode": "Class code",
-    "classCodeHint": "The coach shares the class code in the class's Zalo group.",
+    "classCodeHint": "The coach shares the class code in the class group chat.",
     "noClassCodeHint": "VN Centre or the class coach will check and link you to your child's record. You'll be notified of the result.",
     "submitCode": "Find and link my child",
     "submitRequest": "Send request to VN Centre",
@@ -2767,7 +2768,7 @@
   "training": {
     "title": "Training",
     "back": "Back",
-    "sourceNote": "Break 90/80/70 plans come from training material licensed by VN Centre. Distances are in feet (ft) and yards (y).",
+    "sourceNote": "Break 90/80/70 plans come from training material licensed by VN Centre. Distances are in feet (ft) and yards (yd).",
     "pendingProfile": "Being verified",
     "goalLine": "handicap {{from}} → {{to}} in {{months}} months",
     "progress": "{{n}}% done",
@@ -2872,7 +2873,7 @@
       "mode": "Scheduling",
       "fixed_12_weeks": "Keep to {{weeks}} weeks",
       "flexible": "Fit my free time",
-      "fixed_12_weeksHint": "Every ball, finished in {{weeks}} weeks. The app works out each session's length from the days you choose.",
+      "fixed_12_weeksHint": "All drills, done in {{weeks}} weeks. The app works out each session's length from the days you choose.",
       "flexibleHint": "You choose each session's length. All drills stay; it just takes longer to finish.",
       "days": "Training days",
       "minutes": "Session length",
@@ -2888,8 +2889,8 @@
     "test": {
       "intro": "3 drills, 5 balls each. Do them at the range, then pick how many you made.",
       "putt": "Putt 5 balls from 6 ft. How many went in?",
-      "chip": "Chip 5 balls from 10 y. How many stopped within 6 ft of the flag?",
-      "long": "Hit 5 tee shots. How many found the fairway (within 30 y of line) and went 130 y or more?",
+      "chip": "Chip 5 balls from 10 yd. How many stopped within 6 ft of the flag?",
+      "long": "Hit 5 tee shots. How many found the fairway (within 30 yd of line) and went 130 yd or more?",
       "submit": "See result",
       "result": "Estimated handicap",
       "hcp": "About {{n}}",
@@ -2956,8 +2957,8 @@
     },
     "clubs": {
       "club": "Club",
-      "carry": "Carry (y)",
-      "total": "Total (y)",
+      "carry": "Carry (yd)",
+      "total": "Total (yd)",
       "measured": "Measured",
       "hint": "Measure at the range or with a launch monitor. Every measurement is kept; the table shows the latest.",
       "save": "Save distance",
@@ -3256,7 +3257,8 @@
       "pointsLine": "Pass: {{n}} points",
       "coachOnly": "The coach marks this card in class.",
       "askParent": "A parent enters results for this card.",
-      "partGoal": "Need {{target}}/{{attempts}}",
+      "partGoal": "Need {{target}} of {{attempts}}",
+      "drillGoal": "pass {{target}} of {{attempts}} {{unit}}",
       "metYes": "Target met",
       "metNo": "Target not met (still saved for tracking)",
       "video": "YouTube video link (optional)",
@@ -3327,7 +3329,8 @@
       }
     },
     "coach": {
-      "openClass": "Class training: challenge cards, homework",
+      "openClass": "Class training",
+      "openClassHint": "Challenge cards, homework, progress and form for the whole class",
       "level": "Level",
       "pendingCol": "Pending",
       "proposed": "Level-up proposed",
@@ -3395,7 +3398,7 @@
     "feedback": {
       "button": "Feedback",
       "title": "Training feedback",
-      "intro": "Bugs, confusing parts, drills that do not fit, or new ideas are all welcome. The VN Centre team reads every note.",
+      "intro": "Bugs, unclear parts or ideas: the VN Centre team reads every note.",
       "category": "Type",
       "cat": {
         "bug": "Bug",
@@ -3405,7 +3408,6 @@
       },
       "message": "Message",
       "placeholder": "e.g. tapping Save on the Chip card does nothing",
-      "pageNote": "Sent with the current page: {{page}}",
       "send": "Send",
       "thanks": "Thank you, your feedback was sent.",
       "err": {
@@ -3512,7 +3514,8 @@
       "warn": {
         "week": "Above the suggestion: {{hours}} hours/week, suggested max {{limit}}. Consider less, or ask the coach.",
         "session": "A {{minutes}}-minute session is longer than the {{limit}} minutes suggested for this age.",
-        "rest": "Only {{rest}} rest days a week; at least {{need}} suggested."
+        "rest_one": "Only {{rest}} rest day a week; at least {{need}} suggested.",
+        "rest_other": "Only {{rest}} rest days a week; at least {{need}} suggested."
       },
       "under9": "Under 9s should mostly practise through games and level cards, 3–4 short sessions a week.",
       "save": "Save and build plan",
@@ -3571,7 +3574,8 @@
       "painNote": "Lasting pain: see a doctor before training again.",
       "flagSend": "Send",
       "flagged": "Noted; this week's load is halved.",
-      "limitNote": "Suggested for this age: at least {{rest}} rest days a week, {{sleep}} of sleep a night, 2–3 months off golf a year."
+      "limitNote_one": "Suggested for this age: at least {{rest}} rest day a week, {{sleep}} of sleep a night, 2–3 months off golf a year.",
+      "limitNote_other": "Suggested for this age: at least {{rest}} rest days a week, {{sleep}} of sleep a night, 2–3 months off golf a year."
     },
     "boost": {
       "title": "Pre-event boost",
@@ -3586,7 +3590,12 @@
       "holesShort": "holes",
       "package": "Package ({{n}} days left)",
       "suggested": "suggested",
-      "lateStart": "This package is {{n}} days longer than the time left: the first days count as past; the app starts from the matching phase.",
+      "lateStart_one": "This package needs {{need}} days but only {{count}} day is left. The app shortens every phase in proportion so nothing is scheduled in the past.",
+      "lateStart_other": "This package needs {{need}} days but only {{count}} days are left. The app shortens every phase in proportion so nothing is scheduled in the past.",
+      "pkgDays_one": "{{count}} day",
+      "pkgDays_other": "{{count}} days",
+      "useShorter_one": "Use {{name}} ({{count}} day) instead",
+      "useShorter_other": "Use {{name}} ({{count}} days) instead",
       "funOnly": "Under 9s get a \"fun week before a SNAG event\": putting and chipping games, movement, up to 1 hour a day.",
       "weakTitle": "2 weakest areas",
       "weakHint": "Not sure? Keep putting and short game; you or the coach can change them after the test phase.",
@@ -3648,6 +3657,11 @@
       "keep": "Keep form: {{days}} days × {{minutes}} min",
       "none": "No mode chosen",
       "done7": "{{n}} min done in the last 7 days"
+    },
+    "coachStudent": {
+      "intro": "This student's own plans. You can set up or adjust Keep form and Pre-event boost, approve weekly hours, and view the family's pathway.",
+      "keepHint": "Weekly plan, sessions done, form check, approve weekly hours",
+      "pathHint": "The family's pathway, scholarship steps and cost options (view only)"
     }
   },
   "rewards": {

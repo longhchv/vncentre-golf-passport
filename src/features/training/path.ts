@@ -160,8 +160,8 @@ export function pathMonths(plan: FinancePlan, steps: PathStep[], from: number, t
 /** Khoản chưa có giá trong danh sách (để hiện "chờ cập nhật giá"). */
 export const hasPending = (lines: { cost?: CostItem }[]) => lines.some((l) => l.cost?.price_pending)
 
-/** "200 nghìn", "1,5 triệu" / "200k", "1.5M". */
-export function formatVnd(n: number, lang: string): string {
+/** Số tiền gọn, không đơn vị: "200 nghìn", "1,5 triệu" / "200k", "1.5M". */
+function shortVnd(n: number, lang: string): string {
   const en = lang === 'en'
   if (n === 0) return en ? 'free' : 'miễn phí'
   if (n < 1_000_000) {
@@ -173,10 +173,18 @@ export function formatVnd(n: number, lang: string): string {
   return en ? `${s}M` : `${s} triệu`
 }
 
+/** "200 nghìn", "1,5 triệu" / tiếng Anh ghi rõ tiền Việt: "200k VND", "1.5M VND" (HLV nước ngoài, 29/11/2026). */
+export function formatVnd(n: number, lang: string): string {
+  const s = shortVnd(n, lang)
+  return lang === 'en' && n !== 0 ? `${s} VND` : s
+}
+
 export function formatRange(v: Money, lang: string): string {
   const a = Math.round(v.min / 10_000) * 10_000
   const b = Math.round(v.max / 10_000) * 10_000
-  return a === b ? formatVnd(a, lang) : `${formatVnd(a, lang)} – ${formatVnd(b, lang)}`
+  if (a === b) return formatVnd(a, lang)
+  // Tiếng Anh: ghi "VND" một lần ở cuối khoảng: "700k – 800k VND"
+  return lang === 'en' ? `${shortVnd(a, lang)} – ${formatVnd(b, lang)}` : `${formatVnd(a, lang)} – ${formatVnd(b, lang)}`
 }
 
 /** "2 năm 6 tháng" / "2 yr 6 mo" */

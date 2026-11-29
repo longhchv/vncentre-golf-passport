@@ -880,6 +880,7 @@
   "profile": {
     "tab": {
       "overview": "Tổng quan",
+      "training": "Tập luyện",
       "roadmap": "Lộ trình",
       "courses": "Các khoá đã học",
       "certificates": "Chứng nhận",
@@ -3257,6 +3258,7 @@
       "coachOnly": "Thẻ này HLV chấm tại lớp.",
       "askParent": "Phụ huynh nhập kết quả thẻ này cho bạn.",
       "partGoal": "Cần đạt {{target}}/{{attempts}}",
+      "drillGoal": "đạt {{target}}/{{attempts}} {{unit}}",
       "metYes": "Đạt chỉ tiêu",
       "metNo": "Chưa đạt chỉ tiêu (vẫn lưu để theo dõi)",
       "video": "Link video YouTube (không bắt buộc)",
@@ -3327,7 +3329,8 @@
       }
     },
     "coach": {
-      "openClass": "Tập luyện của lớp: thẻ thử thách, bài về nhà",
+      "openClass": "Tập luyện của lớp",
+      "openClassHint": "Thẻ thử thách, bài về nhà, tiến độ và phong độ của cả lớp",
       "level": "Level",
       "pendingCol": "Chờ duyệt",
       "proposed": "Đề xuất lên level",
@@ -3395,7 +3398,7 @@
     "feedback": {
       "button": "Góp ý",
       "title": "Góp ý cho mục Tập luyện",
-      "intro": "Lỗi, chỗ khó hiểu, bài tập chưa hợp lý hay ý tưởng mới đều được. Đội VN Centre đọc hết và sửa dần.",
+      "intro": "Lỗi, chỗ khó hiểu hay ý tưởng mới: đội VN Centre đọc hết.",
       "category": "Loại góp ý",
       "cat": {
         "bug": "Lỗi",
@@ -3405,7 +3408,6 @@
       },
       "message": "Nội dung",
       "placeholder": "Ví dụ: bấm Lưu kết quả ở thẻ Chip thì không thấy gì xảy ra",
-      "pageNote": "Góp ý gửi kèm trang đang xem: {{page}}",
       "send": "Gửi góp ý",
       "thanks": "Cảm ơn anh chị, góp ý đã được gửi.",
       "err": {
@@ -3512,7 +3514,8 @@
       "warn": {
         "week": "Vượt mức gợi ý: {{hours}} giờ/tuần, gợi ý tối đa {{limit}} giờ. Bố mẹ cân nhắc giảm hoặc hỏi HLV.",
         "session": "Buổi {{minutes}} phút dài hơn mức gợi ý {{limit}} phút cho tuổi này.",
-        "rest": "Chỉ còn {{rest}} ngày nghỉ/tuần, gợi ý ít nhất {{need}} ngày."
+        "rest_one": "Chỉ còn {{rest}} ngày nghỉ/tuần, gợi ý ít nhất {{need}} ngày.",
+        "rest_other": "Chỉ còn {{rest}} ngày nghỉ/tuần, gợi ý ít nhất {{need}} ngày."
       },
       "under9": "Các bạn dưới 9 tuổi nên tập chủ yếu bằng trò chơi và thẻ level, 3–4 buổi ngắn mỗi tuần.",
       "save": "Lưu và xếp lịch",
@@ -3571,7 +3574,8 @@
       "painNote": "Đau kéo dài: nên cho các con đi khám trước khi tập tiếp.",
       "flagSend": "Gửi",
       "flagged": "Đã ghi nhận, tuần này giảm một nửa khối lượng.",
-      "limitNote": "Gợi ý theo tuổi: nghỉ ít nhất {{rest}} ngày/tuần, ngủ {{sleep}} mỗi đêm, nghỉ golf tổng cộng 2–3 tháng mỗi năm."
+      "limitNote_one": "Gợi ý theo tuổi: nghỉ ít nhất {{rest}} ngày/tuần, ngủ {{sleep}} mỗi đêm, nghỉ golf tổng cộng 2–3 tháng mỗi năm.",
+      "limitNote_other": "Gợi ý theo tuổi: nghỉ ít nhất {{rest}} ngày/tuần, ngủ {{sleep}} mỗi đêm, nghỉ golf tổng cộng 2–3 tháng mỗi năm."
     },
     "boost": {
       "title": "Tăng tốc trước giải",
@@ -3586,7 +3590,12 @@
       "holesShort": "hố",
       "package": "Gói tập (còn {{n}} ngày)",
       "suggested": "gợi ý",
-      "lateStart": "Gói này dài hơn số ngày còn lại {{n}} ngày: các ngày đầu coi như đã qua, app bắt đầu từ chặng tương ứng.",
+      "lateStart_one": "Gói này cần {{need}} ngày nhưng chỉ còn {{count}} ngày. App co ngắn các chặng theo tỉ lệ để không chặng nào nằm trong quá khứ.",
+      "lateStart_other": "Gói này cần {{need}} ngày nhưng chỉ còn {{count}} ngày. App co ngắn các chặng theo tỉ lệ để không chặng nào nằm trong quá khứ.",
+      "pkgDays_one": "{{count}} ngày",
+      "pkgDays_other": "{{count}} ngày",
+      "useShorter_one": "Chọn gói ngắn hơn: {{name}} ({{count}} ngày)",
+      "useShorter_other": "Chọn gói ngắn hơn: {{name}} ({{count}} ngày)",
       "funOnly": "Các bạn dưới 9 tuổi có \"tuần vui trước giải SNAG\": trò chơi putting, chip, vận động, tối đa 1 giờ/ngày.",
       "weakTitle": "2 phần yếu cần tập nhiều nhất",
       "weakHint": "Chưa rõ thì giữ putting và short game; sau chặng đo trình độ bố mẹ hoặc HLV có thể đổi.",
@@ -3648,6 +3657,11 @@
       "keep": "Giữ phong độ: {{days}} ngày × {{minutes}} phút",
       "none": "Chưa chọn chế độ",
       "done7": "{{n}} phút đã làm 7 ngày qua"
+    },
+    "coachStudent": {
+      "intro": "Kế hoạch riêng của bạn này. HLV lập hoặc chỉnh Giữ phong độ, Tăng tốc trước giải, duyệt giờ mỗi tuần và xem lộ trình của gia đình.",
+      "keepHint": "Lịch tuần, buổi đã tập, kiểm tra phong độ, duyệt giờ mỗi tuần",
+      "pathHint": "Lộ trình, các bước học bổng và phương án chi phí của gia đình (chỉ xem)"
     }
   },
   "rewards": {
