@@ -87,9 +87,9 @@
     youth_confirmed: 'Vòng đã được xác nhận', youth_rejected: 'Vòng bị từ chối', sim_confirmed: 'Vòng đã được xác nhận', sim_rejected: 'Vòng bị từ chối', sim_void: 'Vòng bị huỷ',
     peer_disputed: 'Bạn chơi không đồng ý điểm', index_first: 'Đã có chỉ số', index_change: 'Chỉ số thay đổi',
   };
-  const TYPE = { whs: 'Handicap Quốc gia', junior: 'Junior Handicap', snag: 'SNAG Handicap', youth: 'Junior / SNAG Handicap', sim: 'Simulator Handicap' };
+  const TYPE = { whs: 'National Handicap', junior: 'Junior Handicap', snag: 'SNAG Handicap', youth: 'Junior / SNAG Handicap', sim: 'Simulator Handicap' };
   // Tên chỉ số bằng lời thường (bảng thuật ngữ đã duyệt 27/11/2026)
-  const idxLabel = d => { const k = String(d.key || ''); return k === 'whs' ? 'Handicap Quốc gia' : k === 'junior' ? 'Junior Handicap' : k === 'snag' ? 'SNAG Handicap' : k.indexOf('sim') === 0 ? 'Simulator Handicap' + (d.brand ? ' · ' + d.brand : '') : (d.label || ''); };
+  const idxLabel = d => { const k = String(d.key || ''); return k === 'whs' ? 'National Handicap' : k === 'junior' ? 'Junior Handicap' : k === 'snag' ? 'SNAG Handicap' : k.indexOf('sim') === 0 ? 'Simulator Handicap' + (d.brand ? ' · ' + d.brand : '') : (d.label || ''); };
   function noteHtml(n) {
     const d = n.data || {}, k = n.kind;
     let main;
@@ -339,7 +339,7 @@
     }
     const p = P.prog.p || {};
     const series = [];
-    if ((p.whs || []).length) series.push({ label: 'Handicap Quốc gia', pts: p.whs });
+    if ((p.whs || []).length) series.push({ label: 'National Handicap', pts: p.whs });
     if ((p.junior || []).length) series.push({ label: 'Junior', pts: p.junior });
     if ((p.snag || []).length) series.push({ label: 'SNAG', pts: p.snag });
     Object.entries(p.sim || {}).forEach(([b, pts]) => pts.length && series.push({ label: 'Simulator Handicap · ' + b, pts }));
@@ -373,7 +373,7 @@
     const R = P.lk.res;
     const res = R == null ? '' : !R.length ? '<div class="empty">Không tìm thấy golfer nào. Trẻ em chỉ tra được bằng đúng mã VNC.</div>'
       : `<div class="pl-list">${R.map(x => {
-        const idx = [['Handicap Quốc gia', x.hi], ['Junior Handicap', x.junior], ['SNAG Handicap', x.snag]].filter(i => i[1] != null)
+        const idx = [['National Handicap', x.hi], ['Junior Handicap', x.junior], ['SNAG Handicap', x.snag]].filter(i => i[1] != null)
           .concat((x.sims || []).map(s => ['Simulator Handicap · ' + s.brand, s.idx])).map(([l, v]) => `<div><small>${esc(l)}</small><b class="n">${fx(+v)}</b></div>`).join('');
         const rec = (x.recent || []).map(r => `<li>${dmy(r.date)} · ${esc(r.course || '')} · <span>điểm vòng</span> <b class="n">${fx(+r.diff)}</b></li>`).join('');
         return `<div class="svitem pl-lk"><div><b>${esc(x.full_name)}</b><span>${esc(x.vnc_code)}${x.club ? ' · ' + esc(x.club) : ''}${x.is_minor ? ' · <span>Trẻ em</span>' : ''}</span>
@@ -447,7 +447,7 @@
     return `<div class="card"><h2>Nhập điểm giải</h2><p class="sub">Ban tổ chức dán bảng điểm sau giải: mỗi dòng một golfer. Vòng nhập ở đây được xác nhận luôn và tính vào chỉ số của mọi bạn tham gia.</p>
       <div class="pl-fg">
         <div class="f"><label for="plImpF">Liên đoàn</label><select id="plImpF" data-plc="fed">${I.feds.map(f => `<option value="${f.id}"${f.id === I.fed ? ' selected' : ''}>${esc(f.short || f.name)}</option>`).join('')}</select></div>
-        <div class="f"><label>Loại điểm</label><div class="seg">${[['junior', 'Junior Handicap'], ['snag', 'SNAG Handicap'], ['whs', 'Handicap Quốc gia']].map(([k, l]) => `<button type="button" data-pl="impk" data-v="${k}" class="${I.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+        <div class="f"><label>Loại điểm</label><div class="seg">${[['junior', 'Junior Handicap'], ['snag', 'SNAG Handicap'], ['whs', 'National Handicap']].map(([k, l]) => `<button type="button" data-pl="impk" data-v="${k}" class="${I.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
         <div class="f"><label for="plImpE">Tên giải</label><input id="plImpE" value="${esc(I.event || '')}" placeholder="Ví dụ: SNAG Golf League – Chặng 3"></div>
         <div class="f"><label for="plImpD">Ngày thi đấu</label><input id="plImpD" type="date" value="${esc(I.date || today())}" max="${today()}"></div>
         <div class="f"><label for="plImpR">${I.kind === 'snag' ? 'Layout SNAG' : I.kind === 'junior' ? 'Tee junior mặc định' : 'Sân · tee'}</label><select id="plImpR">${refOpts()}</select></div>

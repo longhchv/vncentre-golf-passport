@@ -22,7 +22,7 @@
   const isMember = () => { const c = ctx(); return !!(c && c.me && c.me.status === 'active'); };
   const tr = () => { if (window.applyLang) { try { window.applyLang(); } catch (e) { } } };
   // Tên hiển thị 4 hệ thống handicap (anh Long chốt 30/11/2026)
-  const KIND = { whs: 'Handicap Quốc gia', junior: 'Junior Handicap', snag: 'SNAG Handicap', sim: 'Simulator Handicap' };
+  const KIND = { whs: 'National Handicap', junior: 'Junior Handicap', snag: 'SNAG Handicap', sim: 'Simulator Handicap' };
   const PAGES = { 'trang-chu': 'home', 'nhap-diem': 'post', 'tien-bo': 'prog', 'toi': 'me', 'quan-tri': 'admin' };
   const HASH = Object.fromEntries(Object.entries(PAGES).map(([k, v]) => [v, k]));
   const A = window.APP2 = { page: 'home', kind: null, meSub: 'rounds', meKind: null, admTab: null, home: null, full: !!store.get('hdcp-full-card'), wz: {} };
@@ -152,7 +152,7 @@
   const shortName = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 2 ? p.slice(-2).join(' ') : p.join(' '); };
   function loggedOut() {
     return `<div class="card v2wel"><div class="v2wel-h"><div class="v2wel-i">${svg('prog')}</div><div><h1>Chỉ số golf của bạn, ở một nơi</h1>
-      <p class="sub">Handicap Quốc gia, Junior Handicap, SNAG Handicap và Simulator Handicap. Bạn chơi cùng xác nhận điểm, máy chủ tính chỉ số, phụ huynh theo dõi tiến bộ của các con.</p></div></div>
+      <p class="sub">National Handicap, Junior Handicap, SNAG Handicap và Simulator Handicap. Bạn chơi cùng xác nhận điểm, máy chủ tính chỉ số, phụ huynh theo dõi tiến bộ của các con.</p></div></div>
       <div class="acts"><button class="btn ghost" data-v2="demo">Xem thử với dữ liệu mẫu</button></div></div>`;
   }
   function drawTop() {
@@ -183,7 +183,7 @@
       T.innerHTML = `<div class="card v2prof"><div class="v2prof-a">${esc(($('v2av') || {}).textContent || '')}</div><div><b>${esc(m ? m.full_name : g ? g.full_name : (u.email || u.phone || ''))}</b>
         <span>${g ? '<span>Mã VNC</span> ' + esc(g.student_code) : ''}${m ? ' · ' + esc((m.fed && m.fed.short) || '') + (m.club ? ' · ' + esc(m.club.name) : '') : ''}</span></div></div>${golferChips()}
         <div class="seg v2seg" role="tablist">${subs.map(([k, l]) => `<button role="tab" data-v2s="${k}" class="${A.meSub === k ? 'on' : ''}">${l}${k === 'att' && nAtt ? ` <i class="nb">${nAtt}</i>` : ''}${k === 'notes' && PL().unread ? ` <i class="nb">${PL().unread}</i>` : ''}</button>`).join('')}</div>
-        ${A.meSub === 'rounds' && isMember() ? `<div class="v2chips">${[['whs', 'Handicap Quốc gia'], ['youth', 'Junior · SNAG Handicap'], ['sim', 'Simulator Handicap']].map(([k, l]) => `<button class="v2chip${A.meKind === k ? ' on' : ''}" data-v2mk="${k}">${l}</button>`).join('')}</div>` : ''}`;
+        ${A.meSub === 'rounds' && isMember() ? `<div class="v2chips">${[['whs', 'National Handicap'], ['youth', 'Junior · SNAG Handicap'], ['sim', 'Simulator Handicap']].map(([k, l]) => `<button class="v2chip${A.meKind === k ? ' on' : ''}" data-v2mk="${k}">${l}</button>`).join('')}</div>` : ''}`;
       B.innerHTML = A.meSub === 'notes' ? (PL().bellPanel ? PL().bellPanel() : '') : A.meSub === 'account' ? accountCard() : '';
       tr(); return;
     }
