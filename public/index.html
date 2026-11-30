@@ -252,7 +252,7 @@ nav button{position:relative}.nb{font-style:normal;background:var(--bad,#b42318)
   <div class="ph"><h1 id="hName">Tổng quan</h1><p>Chỉ số handicap và các vòng đấu gần nhất.</p></div>
   <div class="top2">
     <div class="hero">
-      <div><div class="l">Handicap Index</div><div class="v n" id="hiBig">–</div><div class="d" id="hiDesc"></div></div>
+      <div><div class="l">Handicap Quốc gia</div><div class="v n" id="hiBig">–</div><div class="d" id="hiDesc"></div></div>
       <div class="t" id="hiTen"></div>
     </div>
     <div class="card chartc"><h2>Diễn biến handicap</h2><p class="sub">Mỗi điểm là chỉ số sau một vòng đấu</p><div class="fig"><svg id="chart" role="img" aria-label="Biểu đồ Handicap Index theo thời gian"></svg></div></div>
@@ -1992,7 +1992,7 @@ fillAllow();render();$('cH').value=R.H===null?'':R.H;calc();buildHoles();tests()
     const tabs = [['me', 'Của tôi'], ['play', 'Đánh vòng'], ['att', 'Xác nhận' + (SV.ctx.inbox && SV.ctx.inbox.length ? ` <i class="nb">${SV.ctx.inbox.length}</i>` : '')]];
     if ((m && m.status === 'active') || isStaff()) tabs.push(['kid', 'Trẻ em' + (SV.ctx.youthPend ? ` <i class="nb">${SV.ctx.youthPend}</i>` : '')]);
     const roomAdmin = !!(SV.ctx.roomAdmin && SV.ctx.roomAdmin.length);
-    if ((m && m.status === 'active') || isStaff() || roomAdmin) tabs.push(['sim', 'Golf 3D' + (SV.ctx.simPend ? ` <i class="nb">${SV.ctx.simPend}</i>` : '')]);
+    if ((m && m.status === 'active') || isStaff() || roomAdmin) tabs.push(['sim', 'Simulator Handicap' + (SV.ctx.simPend ? ` <i class="nb">${SV.ctx.simPend}</i>` : '')]);
     if (isStaff()) tabs.push(['com', 'Hội đồng' + (SV.ctx.queue && (SV.ctx.queue.length + SV.ctx.pending.length) ? ` <i class="nb">${SV.ctx.queue.length + SV.ctx.pending.length}</i>` : '')]);
     // Tab bổ sung (plus.js): tra cứu, tiến bộ, nhập điểm giải… – hiện cho mọi tài khoản đã đăng nhập
     const xt = (window.srvExtraTabs || []).filter(t => t.show(SV.ctx));

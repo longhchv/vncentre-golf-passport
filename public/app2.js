@@ -21,7 +21,8 @@
   const canImport = () => { const c = ctx(); return !!(c && (c.admin || (c.staff || []).some(s => s.role !== 'club_admin'))); };
   const isMember = () => { const c = ctx(); return !!(c && c.me && c.me.status === 'active'); };
   const tr = () => { if (window.applyLang) { try { window.applyLang(); } catch (e) { } } };
-  const KIND = { whs: 'Sân thật', junior: 'Junior', snag: 'SNAG', sim: 'Golf 3D' };
+  // Tên hiển thị 4 hệ thống handicap (anh Long chốt 30/11/2026)
+  const KIND = { whs: 'Handicap Quốc gia', junior: 'Junior Handicap', snag: 'SNAG Handicap', sim: 'Simulator Handicap' };
   const PAGES = { 'trang-chu': 'home', 'nhap-diem': 'post', 'tien-bo': 'prog', 'toi': 'me', 'quan-tri': 'admin' };
   const HASH = Object.fromEntries(Object.entries(PAGES).map(([k, v]) => [v, k]));
   const A = window.APP2 = { page: 'home', kind: null, meSub: 'rounds', meKind: null, admTab: null, home: null, full: !!store.get('hdcp-full-card'), wz: {} };
@@ -151,7 +152,7 @@
   const shortName = n => { const p = String(n || '').trim().split(/\s+/); return p.length > 2 ? p.slice(-2).join(' ') : p.join(' '); };
   function loggedOut() {
     return `<div class="card v2wel"><div class="v2wel-h"><div class="v2wel-i">${svg('prog')}</div><div><h1>Chỉ số golf của bạn, ở một nơi</h1>
-      <p class="sub">Sân thật, Junior, SNAG và Golf 3D. Bạn chơi cùng xác nhận điểm, máy chủ tính chỉ số, phụ huynh theo dõi tiến bộ của các con.</p></div></div>
+      <p class="sub">Handicap Quốc gia, Junior Handicap, SNAG Handicap và Simulator Handicap. Bạn chơi cùng xác nhận điểm, máy chủ tính chỉ số, phụ huynh theo dõi tiến bộ của các con.</p></div></div>
       <div class="acts"><button class="btn ghost" data-v2="demo">Xem thử với dữ liệu mẫu</button></div></div>`;
   }
   function drawTop() {
@@ -182,7 +183,7 @@
       T.innerHTML = `<div class="card v2prof"><div class="v2prof-a">${esc(($('v2av') || {}).textContent || '')}</div><div><b>${esc(m ? m.full_name : g ? g.full_name : (u.email || u.phone || ''))}</b>
         <span>${g ? '<span>Mã VNC</span> ' + esc(g.student_code) : ''}${m ? ' · ' + esc((m.fed && m.fed.short) || '') + (m.club ? ' · ' + esc(m.club.name) : '') : ''}</span></div></div>${golferChips()}
         <div class="seg v2seg" role="tablist">${subs.map(([k, l]) => `<button role="tab" data-v2s="${k}" class="${A.meSub === k ? 'on' : ''}">${l}${k === 'att' && nAtt ? ` <i class="nb">${nAtt}</i>` : ''}${k === 'notes' && PL().unread ? ` <i class="nb">${PL().unread}</i>` : ''}</button>`).join('')}</div>
-        ${A.meSub === 'rounds' && isMember() ? `<div class="v2chips">${[['whs', 'Sân thật'], ['youth', 'Junior · SNAG'], ['sim', 'Golf 3D']].map(([k, l]) => `<button class="v2chip${A.meKind === k ? ' on' : ''}" data-v2mk="${k}">${l}</button>`).join('')}</div>` : ''}`;
+        ${A.meSub === 'rounds' && isMember() ? `<div class="v2chips">${[['whs', 'Handicap Quốc gia'], ['youth', 'Junior · SNAG Handicap'], ['sim', 'Simulator Handicap']].map(([k, l]) => `<button class="v2chip${A.meKind === k ? ' on' : ''}" data-v2mk="${k}">${l}</button>`).join('')}</div>` : ''}`;
       B.innerHTML = A.meSub === 'notes' ? (PL().bellPanel ? PL().bellPanel() : '') : A.meSub === 'account' ? accountCard() : '';
       tr(); return;
     }
@@ -199,7 +200,7 @@
     const T = [];
     if (isStaff()) T.push(['com', 'Hội đồng', (c.queue || []).length + (c.pending || []).length]);
     if (isStaff()) T.push(['kid', 'Điểm trẻ em', c.youthPend || 0]);
-    if (isStaff() || isRoomAdmin()) T.push(['sim', 'Golf 3D', c.simPend || 0]);
+    if (isStaff() || isRoomAdmin()) T.push(['sim', 'Simulator Handicap', c.simPend || 0]);
     if (canImport()) T.push(['imp', 'Nhập điểm giải', 0]);
     return T;
   }
@@ -212,7 +213,7 @@
       <div class="svitem"><div><b>Ngôn ngữ</b><span>Đổi ngôn ngữ hiển thị của app.</span></div><div class="svia"><select class="lang" data-v2lang aria-label="Ngôn ngữ">${($('langSel') || {}).innerHTML || ''}</select></div></div>
       <div class="svitem"><div><b>Thông báo trên máy</b><span>Báo khi vòng được xác nhận, có người nhờ xác nhận hoặc chỉ số thay đổi.</span></div><div class="svia">${push}</div></div>
       <div class="svitem"><div><b>Cài app lên điện thoại</b><span>Mở nhanh từ màn hình chính như một app.</span></div><div class="svia">${inst}</div></div>
-      ${staffy ? `<div class="svitem"><div><b>Trang quản trị</b><span>Hội đồng, duyệt điểm trẻ em và Golf 3D, nhập điểm giải.</span></div><div class="svia"><button class="btn sm" data-v2="admin">Mở trang quản trị</button></div></div>` : ''}
+      ${staffy ? `<div class="svitem"><div><b>Trang quản trị</b><span>Hội đồng, duyệt điểm trẻ em và Simulator Handicap, nhập điểm giải.</span></div><div class="svia"><button class="btn sm" data-v2="admin">Mở trang quản trị</button></div></div>` : ''}
       <div class="svitem"><div><b>Bản thử</b><span>Xem app với dữ liệu mẫu, không ảnh hưởng tài khoản.</span></div><div class="svia"><button class="btn ghost sm" data-v2="demo">Xem thử</button></div></div>
       <div class="svitem"><div><b>Đăng xuất</b><span>${esc((W.user() || {}).email || (W.user() || {}).phone || '')}</span></div><div class="svia"><button class="btn ghost sm" data-v2="logout">Đăng xuất</button></div></div></div>`;
   }
@@ -307,7 +308,7 @@
     else {
       const hero = heroKind(), order = [hero].concat(['junior', 'snag', 'sim', 'whs'].filter(k => k !== hero));
       h += `<div class="v2grid">${order.map(k => {
-        const x = H.cards[k], lab = k === 'sim' && x.brand ? 'Golf 3D · ' + x.brand : KIND[k];
+        const x = H.cards[k], lab = k === 'sim' && x.brand ? 'Simulator Handicap · ' + x.brand : KIND[k];
         return `<button class="v2tile${k === hero ? ' hero' : ''}${x.v == null ? ' empty' : ''}" data-v2="tile" data-v="${k}"><span class="k">${esc(lab)}</span>${x.v != null ? `<b class="v n">${fx(x.v)}</b>${trendHtml(x.tr)}` : `<span class="need">${esc(x.need)}</span>`}</button>`;
       }).join('')}</div><p class="v2hint">Bấm vào thẻ để xem diễn biến.</p>`;
     }

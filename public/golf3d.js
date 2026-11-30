@@ -79,7 +79,7 @@
 
   // ---------- Vẽ ----------
   function introCard() {
-    return `<div class="card"><h2>Golf 3D · ${NAME}</h2><p class="sub"><span>Chỉ số riêng cho golf mô phỏng (phòng 3D), mỗi hãng máy một chỉ số, không đổi qua lại với handicap sân thật.</span> <span>Đây là chỉ số nội bộ VN Centre. Nhãn Chính thức chỉ hiện khi hãng máy có giấy phép của The R&amp;A – USGA và đã ký với hiệp hội golf quốc gia.</span></p></div>`;
+    return `<div class="card"><h2>Simulator Handicap</h2><p class="sub"><span>Chỉ số riêng cho golf mô phỏng (phòng 3D), mỗi hãng máy một chỉ số, không đổi qua lại với handicap sân thật.</span> <span>Đây là chỉ số nội bộ VN Centre. Nhãn Chính thức chỉ hiện khi hãng máy có giấy phép của The R&amp;A – USGA và đã ký với hiệp hội golf quốc gia.</span></p></div>`;
   }
   function myCard() {
     const m = myMember(); if (!m) return '';
