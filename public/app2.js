@@ -168,7 +168,7 @@
     if (p === 'home') { T.innerHTML = ''; drawHome(); return; }
     if (p === 'post') {
       T.innerHTML = `<div class="ph v2ph"><h1>Nhập điểm</h1><p>Chọn loại vòng, rồi nhập điểm từng hố.</p></div>${golferChips()}
-        <div class="v2q">Bạn chơi gì?</div><div class="v2kinds">${['whs', 'junior', 'snag', 'sim'].map(k => `<button class="v2kind${A.kind === k ? ' on' : ''}" data-v2k="${k}" aria-pressed="${A.kind === k}"><b>${KIND[k]}</b><span>${{ whs: 'Chỉ số WHS', junior: 'Tee theo tuổi', snag: 'Bóng mềm, sân ngắn', sim: 'Phòng mô phỏng' }[k]}</span></button>`).join('')}</div>`;
+        <div class="v2q">Bạn chọn hệ thống handicap nào?</div><div class="v2kinds">${['whs', 'junior', 'snag', 'sim'].map(k => `<button class="v2kind${A.kind === k ? ' on' : ''}" data-v2k="${k}" aria-pressed="${A.kind === k}"><b>${KIND[k]}</b><span>${{ whs: 'Chỉ số WHS', junior: 'Tee theo tuổi', snag: 'Bóng mềm, sân ngắn', sim: 'Phòng mô phỏng' }[k]}</span></button>`).join('')}</div>`;
       B.innerHTML = ''; tr(); return;
     }
     if (p === 'prog') {

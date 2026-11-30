@@ -446,7 +446,7 @@
     const done = I.done ? `<p class="pl-ok"><span>Lần nhập gần nhất:</span> <b class="n">${I.done.ok}</b> <span>vòng đã ghi và được tính.</span></p>` : '';
     return `<div class="card"><h2>Nhập điểm giải</h2><p class="sub">Ban tổ chức dán bảng điểm sau giải: mỗi dòng một golfer. Vòng nhập ở đây được xác nhận luôn và tính vào chỉ số của mọi bạn tham gia.</p>
       <div class="pl-fg">
-        <div class="f"><label for="plImpF">Liên đoàn</label><select id="plImpF" data-plc="fed">${I.feds.map(f => `<option value="${f.id}"${f.id === I.fed ? ' selected' : ''}>${esc(f.short || f.name)}</option>`).join('')}</select></div>
+        <div class="f"><label for="plImpF">Liên đoàn / Hiệp hội</label><select id="plImpF" data-plc="fed">${I.feds.map(f => `<option value="${f.id}"${f.id === I.fed ? ' selected' : ''}>${esc(f.short || f.name)}</option>`).join('')}</select></div>
         <div class="f"><label>Loại điểm</label><div class="seg">${[['junior', 'Junior Handicap'], ['snag', 'SNAG Handicap'], ['whs', 'National Handicap']].map(([k, l]) => `<button type="button" data-pl="impk" data-v="${k}" class="${I.kind === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
         <div class="f"><label for="plImpE">Tên giải</label><input id="plImpE" value="${esc(I.event || '')}" placeholder="Ví dụ: SNAG Golf League – Chặng 3"></div>
         <div class="f"><label for="plImpD">Ngày thi đấu</label><input id="plImpD" type="date" value="${esc(I.date || today())}" max="${today()}"></div>
