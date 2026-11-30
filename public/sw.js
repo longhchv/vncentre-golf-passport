@@ -2,7 +2,7 @@
 // - Lưu sẵn khung app để mở nhanh và mở được khi mạng chập chờn (luôn ưu tiên bản mới trên mạng).
 // - Không chạm vào yêu cầu tới máy chủ dữ liệu (Supabase) hay font: chỉ file cùng tên miền.
 // - Nhận thông báo đẩy (Web Push) và mở app khi bấm vào thông báo.
-const CACHE = 'hdcp-v4';
+const CACHE = 'hdcp-v5';
 const SHELL = ['./', 'index.html', 'golf3d.js', 'i18n-more.js', 'plus-i18n.js', 'plus.js', 'app2-i18n.js', 'app2.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {

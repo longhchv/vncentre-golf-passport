@@ -2401,7 +2401,7 @@ Hole order 1..18 even if the card has OUT/IN subtotal columns (ignore subtotals,
       W.select('whs_youth_tee_state', 'select=*'),
       me ? W.select('whs_youth_rounds', 'select=*,res:whs_youth_results(ok,status_text,adj,rating,diff,idx_after,notes)&member_id=eq.' + me + '&order=played_on.desc,created_at.desc&limit=60') : [],
       me ? W.select('whs_youth_index', 'select=*&member_id=eq.' + me) : [],
-      isStaff() ? W.select('whs_youth_rounds', 'select=*,member:whs_members(full_name,birth_year)&status=eq.pending&federation_id=' + inList(staffFeds()) + '&order=created_at') : [],
+      isStaff() ? W.select('whs_youth_rounds', 'select=*,member:whs_members!whs_youth_rounds_member_id_fkey(full_name,birth_year)&status=eq.pending&federation_id=' + inList(staffFeds()) + '&order=created_at') : [],
       isStaff() ? W.select('whs_members', 'select=id,full_name,birth_year,federation_id&status=eq.active&federation_id=' + inList(staffFeds()) + '&order=full_name&limit=1000') : [],
     ];
     const [layouts, tees, ratings, teeState, mine, idx, pend, members] = await Promise.all(jobs);
