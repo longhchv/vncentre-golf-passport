@@ -1,0 +1,97 @@
+# Áp migration, triển khai Edge Function và mẫu email lên Supabase — chạy từ GitHub, không cần máy tính.
+# Chạy: GitHub → tab Actions → "Áp lên Supabase" → Run workflow (chạy được trên app GitHub trên điện thoại).
+# Cần 2 secret của repo (Settings → Secrets and variables → Actions):
+#   SUPABASE_ACCESS_TOKEN  — khoá cá nhân tạo ở https://supabase.com/dashboard/account/tokens
+#   SUPABASE_DB_PASSWORD   — mật khẩu CSDL của dự án (Project Settings → Database)
+name: Áp lên Supabase
+
+on:
+  workflow_dispatch:
+    inputs:
+      migrations:
+        description: 'Áp migration mới (supabase db push)'
+        type: boolean
+        default: true
+      max_migrations:
+        description: 'Dừng nếu số migration sắp áp nhiều hơn số này (chống áp nhầm lại từ đầu)'
+        default: '5'
+      functions:
+        description: 'Edge Function cần triển khai (cách nhau bằng dấu cách; để trống = không triển khai)'
+        default: 'login-link league-bridge auth-otp cls-bridge admin-users'
+      email_templates:
+        description: 'Cập nhật mẫu email đăng nhập / mời / đặt lại mật khẩu'
+        type: boolean
+        default: true
+
+concurrency:
+  group: supabase-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_REF: zrfipnqkjrhzrscaaeth
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Kiểm tra secret
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ]; then echo "::error::Chưa đặt secret SUPABASE_ACCESS_TOKEN"; exit 1; fi
+          if [ "${{ inputs.migrations }}" = "true" ] && [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::error::Chưa đặt secret SUPABASE_DB_PASSWORD (cần cho migration)"; exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Nối dự án
+        run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Xem trước migration
+        if: inputs.migrations
+        id: preview
+        run: |
+          supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD" 2>&1 | tee preview.txt
+          n=$(grep -cE '[0-9]{14}_.*\.sql' preview.txt || true)
+          echo "Số migration sắp áp: $n"
+          echo "count=$n" >> "$GITHUB_OUTPUT"
+          if [ "$n" -gt "${{ inputs.max_migrations }}" ]; then
+            echo "::error::Sắp áp $n migration, nhiều hơn giới hạn ${{ inputs.max_migrations }}. Kiểm tra lại lịch sử migration trên Supabase trước khi chạy."
+            exit 1
+          fi
+
+      - name: Áp migration
+        if: inputs.migrations && steps.preview.outputs.count != '0'
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Triển khai Edge Function
+        if: inputs.functions != ''
+        run: |
+          for f in ${{ inputs.functions }}; do
+            if [ ! -d "supabase/functions/$f" ]; then echo "::error::Không có function $f"; exit 1; fi
+            echo "== $f"
+            supabase functions deploy "$f" --project-ref "$PROJECT_REF"
+          done
+
+      - name: Mẫu email Supabase Auth
+        if: inputs.email_templates
+        run: node scripts/auth-email-templates.mjs
+
+      - name: Kết quả
+        if: always()
+        run: |
+          {
+            echo "### Áp lên Supabase"
+            echo "- Migration: ${{ inputs.migrations && steps.preview.outputs.count || 'bỏ qua' }}"
+            echo "- Function: ${{ inputs.functions || 'bỏ qua' }}"
+            echo "- Mẫu email: ${{ inputs.email_templates }}"
+          } >> "$GITHUB_STEP_SUMMARY"
