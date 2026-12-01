@@ -16,6 +16,7 @@ import { PhoneField } from '@/features/auth/PhoneField'
 import { OtpStep } from '@/features/auth/OtpStep'
 import { callOtp, otpErrorText, type OtpSent } from '@/features/auth/otp'
 import { LoginMethodsCard } from '@/features/auth/LoginMethodsCard'
+import { isHiddenEmail, visibleEmail } from '@/features/auth/loginLink'
 import { isVietnamese, toE164 } from '@/features/auth/phone'
 
 /**
@@ -64,7 +65,7 @@ export function AccountPage() {
       <ThemeCard />
 
       <PhoneCard current={user.phone ? `+${user.phone}` : null} verified={Boolean(user.phone_confirmed_at)} />
-      <EmailCard current={user.email ?? null} verified={Boolean(user.email_confirmed_at)} />
+      <EmailCard current={visibleEmail(user.email)} verified={Boolean(user.email_confirmed_at) && !isHiddenEmail(user.email)} />
       <PasswordCard />
 
       {guardianId && <MyOrders />}
@@ -205,7 +206,8 @@ function PhoneCard({ current, verified }: { current: string | null; verified: bo
   )
 }
 
-function EmailCard({ current, verified }: { current: string | null; verified: boolean }) {
+/** Thêm / đổi / xác nhận email bằng mã 6 số (auth-otp verify_email). Dùng lại ở trang /vao (spec 34). */
+export function EmailCard({ current, verified, onVerified }: { current: string | null; verified: boolean; onVerified?: () => void }) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
   const { refreshAccount } = useAuth()
@@ -271,6 +273,7 @@ function EmailCard({ current, verified }: { current: string | null; verified: bo
               await refreshAccount()
               toast(t('account.emailVerified'))
               reset()
+              onVerified?.()
             } catch (err) {
               setError(otpErrorText(t, err))
             }

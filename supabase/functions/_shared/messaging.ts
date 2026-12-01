@@ -51,12 +51,14 @@ const EMAIL_COPY = {
     intro: 'Mã xác thực của bạn là:',
     note: 'Mã có hiệu lực trong 5 phút. Không chia sẻ mã này với bất kỳ ai, kể cả người tự nhận là nhân viên VN Centre.',
     ignore: 'Nếu bạn không yêu cầu mã này, hãy bỏ qua email.',
+    noCode: 'Đăng nhập bằng email này, không cần nhớ mã VNC.',
   },
   en: {
     subject: (code: string) => `${code} is your VN Centre Golf Passport verification code`,
     intro: 'Your verification code is:',
     note: 'The code is valid for 5 minutes. Do not share it with anyone, including people claiming to be VN Centre staff.',
     ignore: 'If you did not request this code, you can ignore this email.',
+    noCode: 'Sign in with this email; no need to remember a VNC code.',
   },
 }
 
@@ -74,8 +76,9 @@ export function otpEmailContent(code: string, lang: Lang, ttlMinutes: number) {
   <p style="font-size:32px;font-weight:bold;letter-spacing:8px;margin:16px 0">${code}</p>
   <p style="color:#555;font-size:14px">${note}</p>
   <p style="color:#555;font-size:14px">${c.ignore}</p>
+  <p style="color:#555;font-size:14px">${c.noCode}</p>
 </div>`
-  const text = `VN Centre Golf Passport\n\n${c.intro} ${code}\n\n${note}\n${c.ignore}`
+  const text = `VN Centre Golf Passport\n\n${c.intro} ${code}\n\n${note}\n${c.ignore}\n${c.noCode}`
   return { subject: c.subject(code), html, text }
 }
 

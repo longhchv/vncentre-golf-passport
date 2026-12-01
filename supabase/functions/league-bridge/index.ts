@@ -6,6 +6,8 @@
 //   { action: 'issue',   child, guardian, consents, league_ref } → 4.2
 //   { action: 'results', event, rows }                           → 4.3
 //   { action: 'staff_history', event, rows }                     → spec 17 mục 4: lịch sử BTC của chặng (chờ admin xác nhận)
+//   { action: 'login_link', vnc }                                → spec 34 mục 2.3: đường dẫn đăng nhập /vao/… để BTC gửi qua Zalo
+//   { action: 'sso_exchange', code }                             → spec 34 mục 2.4: đổi mã một lần (từ /sso?app=league) lấy phụ huynh + các con
 //
 // Sai / thiếu khoá → 401. Logic và nhật ký nằm trong các hàm SQL league_* (chỉ service_role gọi được).
 
@@ -78,6 +80,18 @@ Deno.serve(async (req) => {
       case 'staff_history': {
         const { data, error } = await db.rpc('league_staff_history', { p: body })
         if (error) return json({ error: errorCode(error.message) }, 400)
+        return json(data)
+      }
+      case 'login_link': {
+        const { data, error } = await db.rpc('league_login_link', { p: { vnc: String(body.vnc ?? '') } })
+        if (error) return json({ error: errorCode(error.message) }, 400)
+        if ((data as { error?: string })?.error) return json(data, 404)
+        return json(data)
+      }
+      case 'sso_exchange': {
+        const { data, error } = await db.rpc('sso_exchange', { p_code: String(body.code ?? ''), p_app: 'league' })
+        if (error) return json({ error: errorCode(error.message) }, 400)
+        if ((data as { error?: string })?.error) return json(data, 400)
         return json(data)
       }
       default:

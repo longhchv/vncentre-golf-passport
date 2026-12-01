@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router'
+import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '@/lib/supabase'
@@ -11,6 +11,7 @@ import { Field, FormError, Input } from '@/components/ui/form'
 import { Mascot } from '@/components/Mascot'
 import { cn } from '@/lib/utils'
 import { useMyIdentity } from '@/features/auth/providers'
+import { safeNext } from '@/features/auth/loginLink'
 import { SIGNUP_AS_KEY } from '@/pages/auth/SignupPage'
 
 /** Vừa đăng ký là người chơi → chọn sẵn "Người chơi / phụ huynh". */
@@ -40,10 +41,14 @@ export function WelcomePage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
+  // Giữ đường dẫn quay về (ví dụ /sso của app giải, spec 34) qua bước Chào mừng
+  const [params] = useSearchParams()
+  const next = safeNext(params.get('next'))
+  const back = next ? `/login?next=${encodeURIComponent(next)}` : '/login'
 
   if (loading || identity.isPending) return <FullPageSpinner />
   if (!session) return <Navigate to="/login" replace />
-  if (identity.data && !identity.data.needs_onboarding && !done) return <Navigate to="/login" replace />
+  if (identity.data && !identity.data.needs_onboarding && !done) return <Navigate to={back} replace />
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -74,7 +79,7 @@ export function WelcomePage() {
           <p className="text-navy/70">{t('welcome.yourCode')}</p>
           <p className="font-mono text-3xl font-bold tracking-wider">{done}</p>
           <p className="text-sm text-navy/60">{t('welcome.codeHint')}</p>
-          <Button size="full" onClick={() => navigate('/login', { replace: true })}>
+          <Button size="full" onClick={() => navigate(back, { replace: true })}>
             {t('welcome.continue')}
           </Button>
         </Card>

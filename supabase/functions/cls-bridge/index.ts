@@ -75,8 +75,8 @@ Deno.serve(async (req) => {
       viBody: `Hồ sơ của ${name} đã được đăng trên trang "Lãnh sự – Hành trình ký ức"` +
         (profile ? ` tại <a href="${profile}">${profile}</a>` : '') +
         `. Mã VNC là mã định danh trọn đời, dùng chung cho các dịch vụ của VN Centre.<br><br>` +
-        `Để đăng nhập, vào ${APP_URL} và đăng ký bằng chính email này; hồ sơ và mã VNC sẽ tự nhận về tài khoản.`,
-      enBody: `Your VNC ID is ${esc(res.student_code ?? '')}. Sign up at ${APP_URL} with this email to claim it.`,
+        `Để đăng nhập, vào ${APP_URL} và đăng nhập bằng chính email này (nhận mã 6 số), không cần nhớ mã VNC; hồ sơ và mã VNC sẽ tự nhận về tài khoản.`,
+      enBody: `Your VNC ID is ${esc(res.student_code ?? '')}. Sign in at ${APP_URL} with this email (6-digit code) to claim it; no need to remember the code.`,
       button: profile ? 'Xem hồ sơ' : 'Đăng nhập Golf Passport',
       link: profile || APP_URL,
     })

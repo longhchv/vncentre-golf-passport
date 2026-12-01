@@ -31,9 +31,10 @@ hay máy quét email mở trước link để làm ô xem trước cũng không 
   <p style="font-size:32px;font-weight:bold;letter-spacing:8px;margin:16px 0">{{ .Token }}</p>
   <p style="color:#555;font-size:14px">Mã có hiệu lực trong 10 phút. Không chia sẻ mã này với bất kỳ ai, kể cả người tự nhận là nhân viên VN Centre.
   Nếu bạn không yêu cầu mã này, hãy bỏ qua email.</p>
+  <p style="color:#555;font-size:14px">Đăng nhập bằng email này, không cần nhớ mã VNC.</p>
   <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
   <p>Hello,</p>
-  <p>Your sign-in code is <b>{{ .Token }}</b>. It is valid for 10 minutes. Do not share it with anyone. If you did not request it, ignore this email.</p>
+  <p>Your sign-in code is <b>{{ .Token }}</b>. It is valid for 10 minutes. Do not share it with anyone. If you did not request it, ignore this email. Sign in with this email; no need to remember a VNC code.</p>
 </div>
 ```
 

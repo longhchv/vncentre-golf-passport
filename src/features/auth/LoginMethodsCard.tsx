@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { FormError } from '@/components/ui/form'
+import { visibleEmail } from './loginLink'
 import { OAUTH_PROVIDERS, canUnlink, oauthScopes, useAuthProviders, type OAuthProvider } from './providers'
 
 /**
@@ -53,7 +54,8 @@ export function LoginMethodsCard() {
   }
 
   const label = (p: string) => t(`loginMethods.provider.${p}`, { defaultValue: p })
-  const detail = (i: UserIdentity) => (i.identity_data?.email as string | undefined) ?? (i.identity_data?.phone as string | undefined) ?? ''
+  // Email nội bộ ẩn (tài khoản tạo từ đường dẫn /vao, spec 34) không hiện ra
+  const detail = (i: UserIdentity) => visibleEmail(i.identity_data?.email as string | undefined) ?? (i.identity_data?.phone as string | undefined) ?? ''
 
   return (
     <Card className="space-y-3 p-4" id="login-methods">

@@ -19,12 +19,13 @@ const head = `<img src="${LOGO}" width="96" height="96" alt="VN Centre Golf Pass
   <h2 style="margin:0 0 16px">VN Centre Golf Passport</h2>`
 const small = 'color:#555;font-size:14px'
 
-/** Email có nút link (mời, đặt lại mật khẩu). */
-const linkLayout = (viIntro, button, viNote, enText) => `<div style="${style}">
+/** Email có nút link (mời, đặt lại mật khẩu). Link về trang của app kèm token_hash, chỉ xác minh khi người dùng bấm
+ *  "Tiếp tục" — Zalo/Messenger/máy quét email mở trước link không làm hết hạn (PR #56). */
+const linkLayout = (type, viIntro, button, viNote, enText) => `<div style="${style}">
   ${head}
   <p>Xin chào,</p>
   <p>${viIntro}</p>
-  <p style="margin:24px 0"><a href="{{ .ConfirmationURL }}" style="${btn}">${button}</a></p>
+  <p style="margin:24px 0"><a href="https://app.vncentre.net/reset-password?token_hash={{ .TokenHash }}&amp;type=${type}" style="${btn}">${button}</a></p>
   <p style="${small}">${viNote}</p>
   <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
   <p>Hello,</p>
@@ -39,9 +40,10 @@ const otpLayout = (viIntro, enIntro) => `<div style="${style}">
   <p style="font-size:32px;font-weight:bold;letter-spacing:8px;margin:16px 0">{{ .Token }}</p>
   <p style="${small}">Mã có hiệu lực trong ${OTP_MINUTES} phút. Không chia sẻ mã này với bất kỳ ai, kể cả người tự nhận là nhân viên VN Centre.
   Nếu bạn không yêu cầu mã này, hãy bỏ qua email.</p>
+  <p style="${small}">Đăng nhập bằng email này, không cần nhớ mã VNC.</p>
   <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
   <p>Hello,</p>
-  <p>${enIntro} <b>{{ .Token }}</b>. It is valid for ${OTP_MINUTES} minutes. Do not share it with anyone. If you did not request it, ignore this email.</p>
+  <p>${enIntro} <b>{{ .Token }}</b>. It is valid for ${OTP_MINUTES} minutes. Do not share it with anyone. If you did not request it, ignore this email. Sign in with this email; no need to remember a VNC code.</p>
 </div>`
 
 const body = {
@@ -68,6 +70,7 @@ const body = {
 
   mailer_subjects_invite: 'Lời mời tham gia VN Centre Golf Passport / Invitation',
   mailer_templates_invite_content: linkLayout(
+    'invite',
     'Bạn được mời sử dụng <b>VN Centre Golf Passport</b> với vai trò nhân viên. Bấm nút dưới đây để đặt mật khẩu và đăng nhập.',
     'Đặt mật khẩu / Set password',
     'Link chỉ dùng được một lần. Nếu bạn không chờ lời mời này, hãy bỏ qua email.',
@@ -75,6 +78,7 @@ const body = {
   ),
   mailer_subjects_recovery: 'Đặt lại mật khẩu VN Centre Golf Passport / Reset your password',
   mailer_templates_recovery_content: linkLayout(
+    'recovery',
     'Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Bấm nút dưới đây để đặt mật khẩu mới.',
     'Đặt lại mật khẩu / Reset password',
     'Nếu bạn không yêu cầu, hãy bỏ qua email này; mật khẩu hiện tại vẫn giữ nguyên.',

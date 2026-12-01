@@ -859,7 +859,9 @@
       "invite_expired": "The invitation has expired.",
       "invite_other_target": "This link is for a different phone number.",
       "child_name_required": "Enter your child's full name.",
-      "too_many_requests": "You have too many pending requests. Please wait for VN Centre to review them."
+      "too_many_requests": "You have too many pending requests. Please wait for VN Centre to review them.",
+      "invalid_phone": "Invalid phone number.",
+      "birth_year_invalid": "Invalid birth year."
     },
     "mode": {
       "scan": "Scan QR",
@@ -5171,5 +5173,69 @@
       "toPar": "{{n}} to par",
       "whs": "{{n}} competition rounds in the Handicap app"
     }
+  },
+  "vao": {
+    "title": "Open your child's golf record",
+    "body": "VN Centre sent you this link to open your child's record — no password, no code to remember.",
+    "enter": "Open my child's record",
+    "once": "This link works once. Next time, sign in with your email at app.vncentre.net.",
+    "failedTitle": "This link can no longer be used",
+    "failed": {
+      "used": "This link has already been used. Sign in with your email (6-digit code); no VNC code needed.",
+      "expired": "This link has expired. Sign in with your email (6-digit code), or ask VN Centre for a new link.",
+      "invalid": "This link is not valid. Sign in with your email (6-digit code), or ask VN Centre for a new link.",
+      "network": "Could not sign in. Please check your connection and tap again."
+    },
+    "loginWithEmail": "Sign in with email",
+    "addEmailTitle": "Add your email to sign in next time",
+    "addEmailBody": "Next time just enter this email at app.vncentre.net to get a 6-digit code; no VNC code needed.",
+    "later": "Later"
+  },
+  "sso": {
+    "notAllowedTitle": "Cannot sign in",
+    "notAllowed": "This site is not allowed to use Sign in with VN Centre.",
+    "failed": "Could not sign in. Please try again."
+  },
+  "claimKids": {
+    "title": "Are these your children?",
+    "intro": "These children were registered with your email. Confirm to see their records.",
+    "born": "born {{year}}",
+    "uncheckHint": "Untick anyone who is not your child. We will not ask about them again.",
+    "confirm": "Confirm",
+    "later": "Later",
+    "banner_one": "{{count}} record was registered with your email",
+    "banner_other": "{{count}} records were registered with your email",
+    "review": "Review",
+    "source": {
+      "league": "SNAG league registration",
+      "event_card": "event registration",
+      "import": "school list",
+      "admin": "added by VN Centre",
+      "training": "training",
+      "other": "other registration"
+    }
+  },
+  "findPhone": {
+    "title": "Find my child's record",
+    "intro": "Enter your child's name, birth year and the phone number used when registering. VN Centre will check and link you.",
+    "loginHint": "Registered your child with another email or a phone number? Sign in with your email first, then find your child's record.",
+    "birthYear": "Child's birth year",
+    "phone": "Phone number used to register",
+    "phoneHint": "The number you wrote on the registration form (league, event, camp…).",
+    "pendingBody": "Request sent and waiting for VN Centre to confirm. You will be notified when it is done.",
+    "alreadyTitle": "Already linked",
+    "alreadyBody": "This record is already linked to your account.",
+    "notFound_one": "No matching record yet. Please check the name, birth year and phone ({{count}} try left today).",
+    "notFound_other": "No matching record yet. Please check the name, birth year and phone ({{count}} tries left today).",
+    "locked": "Too many attempts. Please try again later or contact VN Centre.",
+    "otherWay": "Have a class code, or want to add school and class?"
+  },
+  "loginLink": {
+    "create": "Create login link",
+    "forGuardian": "For parent: {{name}} · {{phone}}",
+    "expires": "Single use, expires {{at}}",
+    "copyMessage": "Copy Zalo message",
+    "copyUrl": "Copy link",
+    "noGuardian": "This record has no parent to send a link to."
   }
 }

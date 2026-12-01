@@ -164,6 +164,10 @@ export const router = createBrowserRouter([
       { path: '/choose', element: <ChooseWorkspacePage /> },
       // Spec 12 mục 7b: sau lần đăng nhập đầu — họ tên, năm sinh, loại tài khoản, sinh mã VNC
       { path: '/welcome', element: <WelcomePage /> },
+      // Spec 34: đăng nhập không cần nhớ mã VNC
+      { path: '/vao/:token', lazy: page(() => import('@/pages/auth/VaoPage'), (m) => m.VaoPage) },
+      { path: '/sso', lazy: page(() => import('@/pages/auth/SsoPage'), (m) => m.SsoPage) },
+      { path: '/claim-children', lazy: page(() => import('@/features/findchild/ClaimChildrenPage'), (m) => m.ClaimChildrenPage) },
       // Spec 12 mục 5–6: Mã VNC của tôi (mọi tài khoản đăng nhập)
       { path: '/vnc', lazy: page(() => import('@/features/vnc/VncPage'), (m) => m.VncPage) },
       { path: '/account', element: <AccountPage /> },
@@ -191,6 +195,7 @@ export const router = createBrowserRouter([
     { index: true, lazy: page(() => import('@/features/parent/ParentHomePage'), (m) => m.ParentHomePage) },
     { path: 'orders/:orderId', lazy: page(() => import('@/features/orders/OrderPage'), (m) => m.OrderPage) },
     { path: 'find', lazy: page(() => import('@/features/findchild/FindChildPage'), (m) => m.FindChildPage) },
+    { path: 'find-phone', lazy: page(() => import('@/features/findchild/FindByPhonePage'), (m) => m.FindByPhonePage) },
     { path: 'children/:studentId', lazy: page(() => import('@/features/profile/ProfilePages'), (m) => m.ParentChildPage) },
     { path: 'children/:studentId/gifts', lazy: page(() => import('@/features/rewards/GiftPages'), (m) => m.GiftShopPage) },
     { path: 'notifications', lazy: page(() => import('@/features/profile/ProfilePages'), (m) => m.NotificationsPage) },

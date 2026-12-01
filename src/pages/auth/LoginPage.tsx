@@ -10,6 +10,9 @@ import { parseIdentifier } from '@/features/auth/phone'
 import { cn } from '@/lib/utils'
 import { formatDateTime } from '@/lib/i18nField'
 import { QuickSignIn } from '@/features/auth/QuickSignIn'
+import { Card } from '@/components/ui/card'
+import { useGuardianClaims } from '@/features/findchild/ClaimChildrenPage'
+import { claimsSkipped, safeNext } from '@/features/auth/loginLink'
 import { useMyIdentity } from '@/features/auth/providers'
 
 type Tab = 'parent' | 'player' | 'staff' | 'student'
@@ -22,12 +25,16 @@ export function LoginPage() {
   const asked = params.get('tab') as Tab
   const [tab, setTab] = useState<Tab>(TABS.includes(asked) ? asked : 'parent')
   const identity = useMyIdentity(session?.user.id)
+  // Spec 34 mục 2.1: các con đăng ký bằng email (đã xác thực) của tài khoản → hỏi "Đây có phải các con của anh/chị?"
+  const claims = useGuardianClaims(session?.user.id, Boolean(identity.data) && !identity.data?.needs_onboarding && !claimsSkipped())
 
-  if (loading || (session && identity.isPending)) return <FullPageSpinner />
+  if (loading || (session && (identity.isPending || claims.isFetching))) return <FullPageSpinner />
   if (session) {
+    const next = safeNext(params.get('next'))
+    const withNext = (path: string) => (next ? `${path}?next=${encodeURIComponent(next)}` : path)
     // Tài khoản mới (đăng nhập Google / email lần đầu…): hỏi họ tên, năm sinh, loại tài khoản và sinh mã VNC
-    if (identity.data?.needs_onboarding) return <Navigate to="/welcome" replace />
-    const next = params.get('next')
+    if (identity.data?.needs_onboarding) return <Navigate to={withNext('/welcome')} replace />
+    if ((claims.data?.length ?? 0) > 0 && !claimsSkipped()) return <Navigate to={withNext('/claim-children')} replace />
     if (next) return <Navigate to={next} replace />
     if (workspaces.length === 1) return <Navigate to={WORKSPACE_PATH[workspaces[0]]} replace />
     return <Navigate to="/choose" replace />
@@ -54,6 +61,14 @@ export function LoginPage() {
       {(tab === 'parent' || tab === 'player') && <PasswordLogin key={tab} mode="parent" as={tab} />}
       {tab === 'staff' && <PasswordLogin mode="staff" />}
       {tab === 'student' && <StudentLogin />}
+      {tab === 'parent' && (
+        <Card className="space-y-2 p-4">
+          <p className="text-sm text-navy/70">{t('findPhone.loginHint')}</p>
+          <Button asChild variant="outline" size="full">
+            <Link to="/app/find-phone">{t('findPhone.title')}</Link>
+          </Button>
+        </Card>
+      )}
     </div>
   )
 }
