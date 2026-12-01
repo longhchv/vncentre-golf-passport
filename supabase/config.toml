@@ -425,6 +425,10 @@ verify_jwt = false
 [functions.league-bridge]
 verify_jwt = false
 
+# Spec 34: trang /vao (bấm nút mới dùng mã) và app Handicap đổi mã /sso lấy phiên — gọi từ trình duyệt, chưa có JWT
+[functions.login-link]
+verify_jwt = false
+
 # Cổng web Lãnh sự – Hành trình ký ức (spec 33): Worker cls-api gọi bằng header X-CLS-Key, không dùng JWT
 [functions.cls-bridge]
 verify_jwt = false

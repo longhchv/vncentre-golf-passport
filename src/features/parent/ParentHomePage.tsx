@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Mail, QrCode, Search } from 'lucide-react'
+import { ChevronRight, Mail, Phone, QrCode, Search } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,9 @@ import { useTable } from '@/lib/db'
 import { useLocalized } from '@/lib/i18nField'
 import type { PassportStage } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { visibleEmail } from '@/features/auth/loginLink'
+import QRCode from 'qrcode'
+import { useGuardianClaims } from '@/features/findchild/ClaimChildrenPage'
 import { MyGolferHome, useGolferHome } from '@/features/golfer/MyGolferHome'
 
 export interface ChildCardData {
@@ -77,7 +80,8 @@ export function ParentHomePage() {
   const loc = useLocalized()
   const { profile, session } = useAuth()
   const children = useMyChildren()
-  const hasEmail = Boolean(session?.user.email)
+  const claims = useGuardianClaims(session?.user.id)
+  const hasEmail = Boolean(visibleEmail(session?.user.email))
   // Golfer người lớn (giai đoạn 1): có hồ sơ của chính mình → trang "Của tôi"; có cả con → nút chuyển "Của tôi" / "Các con"
   const golfer = useGolferHome(session?.user.id)
   const hasSelf = Boolean(golfer.data?.self)
@@ -109,6 +113,11 @@ export function ParentHomePage() {
         </Link>
       </Button>
       <Button asChild variant="outline" size="full">
+        <Link to="/app/find-phone">
+          <Phone className="h-5 w-5" /> {t('findPhone.title')}
+        </Link>
+      </Button>
+      <Button asChild variant="outline" size="full">
         <Link to="/app/find">
           <Search className="h-5 w-5" /> {t('parent.noCode')}
         </Link>
@@ -125,6 +134,15 @@ export function ParentHomePage() {
           <h1 className="text-2xl font-bold">{profile?.full_name}</h1>
         </div>
       </div>
+
+      {(claims.data?.length ?? 0) > 0 && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 border-bronze bg-bronze/5 p-4">
+          <p className="font-semibold">{t('claimKids.banner', { count: claims.data!.length })}</p>
+          <Button asChild size="sm">
+            <Link to="/claim-children?next=/app">{t('claimKids.review')}</Link>
+          </Button>
+        </Card>
+      )}
 
       {!hasEmail && (
         <Card className="flex flex-wrap items-center justify-between gap-3 border-gold bg-gold/10 p-4">
@@ -175,7 +193,7 @@ export function ParentHomePage() {
                       <Mascot className="h-12 w-12" />
                     </span>
                   )}
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="truncate text-lg font-bold">{c.full_name}</p>
                     {c.link_status === 'pending_confirmation' ? (
                       <Badge tone="warn">{t('parent.pendingLink')}</Badge>
@@ -185,6 +203,7 @@ export function ParentHomePage() {
                       </p>
                     )}
                   </div>
+                  {c.student_code && c.link_status === 'active' && <KidQr code={c.student_code} />}
                 </div>
                 {c.is_event_guest ? (
                   <div>
@@ -224,4 +243,15 @@ export function ParentHomePage() {
       </>}
     </div>
   )
+}
+
+/** QR mã VNC của con (spec 34 mục 2.5): chỉ để quét, không dùng để đăng nhập */
+function KidQr({ code }: { code: string }) {
+  const qr = useQuery({
+    queryKey: ['kid-qr', code],
+    staleTime: Infinity,
+    queryFn: () => QRCode.toDataURL(code, { margin: 1, width: 160 }),
+  })
+  if (!qr.data) return null
+  return <img src={qr.data} alt={code} className="h-16 w-16 shrink-0 rounded-lg bg-white" />
 }

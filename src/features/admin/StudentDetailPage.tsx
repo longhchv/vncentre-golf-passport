@@ -21,6 +21,7 @@ import { type School, type Student } from '@/lib/types'
 import { useAuth } from '@/auth/AuthProvider'
 import { MergeStudentsDialog } from './MergeStudents'
 import { StudentCodeRedirect, isStudentCode } from '@/features/league/studentCode'
+import { LoginLinkButton } from './LoginLinkCard'
 import { useStudentFields } from './StudentsPage'
 
 interface GuardianLink {
@@ -209,6 +210,7 @@ function StudentDetail({ studentId }: { studentId: string }) {
           <Button size="sm" variant="outline" onClick={() => copyCode(st.student_code)}>
             <Copy className="h-4 w-4" /> {t('students.detail.copyCode')}
           </Button>
+          <LoginLinkButton studentId={st.id} />
           {(queue.data ?? 0) > 0 && (
             <Button asChild size="sm" variant="outline">
               <Link to="/admin/league-queue">

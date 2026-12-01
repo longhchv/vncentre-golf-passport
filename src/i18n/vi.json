@@ -859,7 +859,9 @@
       "invite_expired": "Lời mời đã hết hạn.",
       "invite_other_target": "Link này dành cho số điện thoại khác.",
       "child_name_required": "Hãy nhập họ tên của con.",
-      "too_many_requests": "Bạn đang có quá nhiều yêu cầu chờ duyệt. Hãy chờ VN Centre xử lý."
+      "too_many_requests": "Bạn đang có quá nhiều yêu cầu chờ duyệt. Hãy chờ VN Centre xử lý.",
+      "invalid_phone": "Số điện thoại không hợp lệ.",
+      "birth_year_invalid": "Năm sinh không hợp lệ."
     },
     "mode": {
       "scan": "Quét QR",
@@ -5171,5 +5173,69 @@
       "toPar": "{{n}} so với par",
       "whs": "{{n}} vòng giải trên app Handicap"
     }
+  },
+  "vao": {
+    "title": "Vào hồ sơ golf của con",
+    "body": "VN Centre gửi anh/chị đường dẫn này để vào hồ sơ của con, không cần mật khẩu, không cần nhớ mã.",
+    "enter": "Vào hồ sơ của con",
+    "once": "Đường dẫn chỉ dùng được một lần. Lần sau anh/chị đăng nhập bằng email tại app.vncentre.net.",
+    "failedTitle": "Đường dẫn không dùng được nữa",
+    "failed": {
+      "used": "Đường dẫn này đã được dùng. Anh/chị đăng nhập bằng email (nhận mã 6 số), không cần nhớ mã VNC.",
+      "expired": "Đường dẫn đã hết hạn. Anh/chị đăng nhập bằng email (nhận mã 6 số), hoặc xin VN Centre gửi đường dẫn mới.",
+      "invalid": "Đường dẫn không đúng. Anh/chị đăng nhập bằng email (nhận mã 6 số), hoặc xin VN Centre gửi đường dẫn mới.",
+      "network": "Chưa vào được, anh/chị kiểm tra mạng rồi bấm lại."
+    },
+    "loginWithEmail": "Đăng nhập bằng email",
+    "addEmailTitle": "Thêm email để lần sau tự đăng nhập",
+    "addEmailBody": "Lần sau anh/chị chỉ cần nhập email này ở app.vncentre.net để nhận mã 6 số, không cần nhớ mã VNC.",
+    "later": "Để sau"
+  },
+  "sso": {
+    "notAllowedTitle": "Không đăng nhập được",
+    "notAllowed": "Trang này không nằm trong danh sách được đăng nhập bằng VN Centre.",
+    "failed": "Chưa đăng nhập được, anh/chị thử lại."
+  },
+  "claimKids": {
+    "title": "Đây có phải các con của anh/chị?",
+    "intro": "Các bạn dưới đây được đăng ký bằng email của anh/chị. Xác nhận để xem hồ sơ của con.",
+    "born": "sinh {{year}}",
+    "uncheckHint": "Bỏ chọn bạn không phải con của anh/chị. App sẽ không hỏi lại về bạn đó.",
+    "confirm": "Xác nhận",
+    "later": "Để sau",
+    "banner_one": "Có {{count}} hồ sơ đăng ký bằng email của anh/chị",
+    "banner_other": "Có {{count}} hồ sơ đăng ký bằng email của anh/chị",
+    "review": "Xem",
+    "source": {
+      "league": "đăng ký giải SNAG",
+      "event_card": "đăng ký sự kiện",
+      "import": "danh sách trường",
+      "admin": "VN Centre nhập",
+      "training": "tập luyện",
+      "other": "đăng ký khác"
+    }
+  },
+  "findPhone": {
+    "title": "Tìm lại hồ sơ của con",
+    "intro": "Nhập tên con, năm sinh và số điện thoại đã dùng khi đăng ký. VN Centre kiểm tra rồi nối anh/chị với hồ sơ của con.",
+    "loginHint": "Đăng ký cho con bằng email hoặc số điện thoại khác? Đăng nhập bằng email trước, rồi tìm lại hồ sơ của con.",
+    "birthYear": "Năm sinh của con",
+    "phone": "Số điện thoại đã đăng ký",
+    "phoneHint": "Số anh/chị ghi trong đơn đăng ký (giải, sự kiện, trại hè…).",
+    "pendingBody": "Yêu cầu đã gửi, đang chờ VN Centre xác nhận. Anh/chị sẽ nhận thông báo khi xong.",
+    "alreadyTitle": "Đã nối rồi",
+    "alreadyBody": "Hồ sơ này đã nối với tài khoản của anh/chị.",
+    "notFound_one": "Chưa tìm thấy hồ sơ khớp. Anh/chị kiểm tra lại tên, năm sinh, số điện thoại (còn {{count}} lần thử hôm nay).",
+    "notFound_other": "Chưa tìm thấy hồ sơ khớp. Anh/chị kiểm tra lại tên, năm sinh, số điện thoại (còn {{count}} lần thử hôm nay).",
+    "locked": "Anh/chị đã thử quá nhiều lần. Vui lòng thử lại sau hoặc liên hệ VN Centre.",
+    "otherWay": "Có mã lớp hoặc muốn khai thêm trường, lớp?"
+  },
+  "loginLink": {
+    "create": "Tạo đường dẫn đăng nhập",
+    "forGuardian": "Cho phụ huynh: {{name}} · {{phone}}",
+    "expires": "Dùng 1 lần, hết hạn {{at}}",
+    "copyMessage": "Chép lời nhắn Zalo",
+    "copyUrl": "Chép đường dẫn",
+    "noGuardian": "Hồ sơ chưa có phụ huynh nào để gửi đường dẫn."
   }
 }
