@@ -1,7 +1,7 @@
 // Đặt nội dung email của Supabase Auth: tiếng Việt trước, tiếng Anh sau, có logo VN Centre.
 //   · Đăng nhập (magic link), xác nhận đăng ký, đổi email, xác thực lại: MÃ OTP 6 SỐ ({{ .Token }}), không có link
 //     (spec 12 mục 7c — đăng nhập bằng email OTP, giai đoạn 3).
-//   · Mời nhân viên, đặt lại mật khẩu: giữ nút link vì luồng hiện tại đang dùng link.
+//   · Mời nhân viên, đặt lại mật khẩu: nút link về /reset-password?token_hash=… (PR #56: không bị Zalo/Messenger mở trước làm hết hạn).
 // Đồng thời đặt độ dài mã 6 số và hạn 10 phút.
 // Chạy: node scripts/auth-email-templates.mjs   (cần SUPABASE_ACCESS_TOKEN; --dry-run để chỉ in nội dung, không gửi)
 
@@ -107,3 +107,4 @@ const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/config/auth
 })
 const saved = await res.json()
 console.log(res.status, saved.mailer_otp_length, saved.mailer_otp_exp, '|', saved.mailer_subjects_magic_link, '|', saved.mailer_subjects_recovery)
+if (!res.ok) process.exit(1)
