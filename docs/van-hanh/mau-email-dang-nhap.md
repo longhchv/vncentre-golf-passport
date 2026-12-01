@@ -6,6 +6,12 @@ vào ô Message body (chế độ Source / HTML), bấm **Save**.
 
 Sau đó: Authentication → Sign In / Providers → **Email**: Email OTP Length = **6**, Email OTP Expiration = **600** giây (10 phút) → Save.
 
+Thời hạn này áp dụng cả cho link mời và link đặt lại mật khẩu: link chỉ dùng được **một lần, trong 10 phút**.
+
+**Link mời / đặt lại mật khẩu (01/12/2026):** hai mẫu cuối không dùng `{{ .ConfirmationURL }}` nữa mà trỏ về
+`app.vncentre.net/reset-password?token_hash=…`. Trang đó chỉ xác minh khi người dùng bấm **Tiếp tục**, nên Zalo, Messenger
+hay máy quét email mở trước link để làm ô xem trước cũng không làm link hết hạn. Nếu đã dán mẫu cũ, dán lại hai mẫu này.
+
 ## Magic link (đăng nhập bằng mã)
 
 **Subject**
@@ -122,11 +128,11 @@ Lời mời tham gia VN Centre Golf Passport / Invitation
   <h2 style="margin:0 0 16px">VN Centre Golf Passport</h2>
   <p>Xin chào,</p>
   <p>Bạn được mời sử dụng <b>VN Centre Golf Passport</b> với vai trò nhân viên. Bấm nút dưới đây để đặt mật khẩu và đăng nhập.</p>
-  <p style="margin:24px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#B06829;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:bold">Đặt mật khẩu / Set password</a></p>
-  <p style="color:#555;font-size:14px">Link chỉ dùng được một lần. Nếu bạn không chờ lời mời này, hãy bỏ qua email.</p>
+  <p style="margin:24px 0"><a href="https://app.vncentre.net/reset-password?token_hash={{ .TokenHash }}&amp;type=invite" style="display:inline-block;background:#B06829;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:bold">Đặt mật khẩu / Set password</a></p>
+  <p style="color:#555;font-size:14px">Link chỉ dùng được một lần, trong 10 phút. Nếu bạn không chờ lời mời này, hãy bỏ qua email.</p>
   <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
   <p>Hello,</p>
-  <p>You have been invited to use <b>VN Centre Golf Passport</b> as a staff member. Use the button above to set your password and sign in. The link can be used once; if you were not expecting it, please ignore this email.</p>
+  <p>You have been invited to use <b>VN Centre Golf Passport</b> as a staff member. Use the button above to set your password and sign in. The link can be used once, within 10 minutes; if you were not expecting it, please ignore this email.</p>
 </div>
 ```
 
@@ -146,7 +152,7 @@ Lời mời tham gia VN Centre Golf Passport / Invitation
   <h2 style="margin:0 0 16px">VN Centre Golf Passport</h2>
   <p>Xin chào,</p>
   <p>Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản của bạn. Bấm nút dưới đây để đặt mật khẩu mới.</p>
-  <p style="margin:24px 0"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#B06829;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:bold">Đặt lại mật khẩu / Reset password</a></p>
+  <p style="margin:24px 0"><a href="https://app.vncentre.net/reset-password?token_hash={{ .TokenHash }}&amp;type=recovery" style="display:inline-block;background:#B06829;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:bold">Đặt lại mật khẩu / Reset password</a></p>
   <p style="color:#555;font-size:14px">Nếu bạn không yêu cầu, hãy bỏ qua email này; mật khẩu hiện tại vẫn giữ nguyên.</p>
   <hr style="border:none;border-top:1px solid #ddd;margin:24px 0">
   <p>Hello,</p>

@@ -46,6 +46,12 @@ Deno.serve(async (req) => {
   const origin = req.headers.get('origin') ?? Deno.env.get('SITE_URL') ?? ''
   const redirectTo = `${origin}/reset-password`
 
+  // Link gửi cho người dùng trỏ về trang của app kèm token_hash; app chỉ xác minh khi người dùng bấm "Tiếp tục".
+  // Không đưa action_link (/auth/v1/verify): Zalo, Messenger, máy quét email mở trước link để làm ô xem trước
+  // → mã dùng một lần bị tiêu mất, người dùng bấm vào chỉ thấy "link đã hết hạn".
+  const appLink = (hashedToken: string, type: 'recovery' | 'invite') =>
+    `${redirectTo}?token_hash=${encodeURIComponent(hashedToken)}&type=${type}`
+
   async function auditLog(action: string, entityId: string, after: unknown) {
     await admin.from('audit_logs').insert({
       actor_user_id: callerId, action, entity_type: 'auth_users', entity_id: entityId, after,
@@ -83,7 +89,7 @@ Deno.serve(async (req) => {
           })
           if (error) return json({ error: 'auth_error', message: error.message }, 400)
           userId = data.user.id
-          link = data.properties.action_link
+          link = appLink(data.properties.hashed_token, 'invite')
         }
         await admin.from('profiles').update({ full_name: fullName }).eq('user_id', userId)
         await auditLog('invite_staff', userId, { email, full_name: fullName, email_sent: emailSent })
@@ -103,12 +109,11 @@ Deno.serve(async (req) => {
       const { data: u, error: getErr } = await admin.auth.admin.getUserById(userId)
       if (getErr || !u.user?.email) return json({ error: 'not_found' }, 404)
       const confirmed = Boolean(u.user.email_confirmed_at)
-      const { data, error } = await admin.auth.admin.generateLink({
-        type: confirmed ? 'recovery' : 'invite', email: u.user.email, options: { redirectTo },
-      })
+      const type = confirmed ? 'recovery' : 'invite'
+      const { data, error } = await admin.auth.admin.generateLink({ type, email: u.user.email, options: { redirectTo } })
       if (error) return json({ error: 'auth_error', message: error.message }, 400)
-      await auditLog('staff_login_link', userId, { type: confirmed ? 'recovery' : 'invite' })
-      return json({ link: data.properties.action_link })
+      await auditLog('staff_login_link', userId, { type })
+      return json({ link: appLink(data.properties.hashed_token, type) })
     }
 
     case 'set_status': {
