@@ -202,6 +202,7 @@
     if (isStaff()) T.push(['kid', 'Điểm trẻ em', c.youthPend || 0]);
     if (isStaff() || isRoomAdmin()) T.push(['sim', 'Simulator Handicap', c.simPend || 0]);
     if (canImport()) T.push(['imp', 'Nhập điểm giải', 0]);
+    if (window.whsCanConfig && window.whsCanConfig()) T.push(['cfg', 'Cấu hình', 0]);
     return T;
   }
   function accountCard() {
