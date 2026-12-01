@@ -34,7 +34,7 @@ Làm ngày 01/12/2026. Migration `20261201000002_login_without_vnc.sql`, Edge Fu
   3. đánh dấu đã dùng;
   4. trả `token_hash` để trình duyệt `verifyOtp` lấy phiên.
 - Tài khoản có email ẩn → màn "Thêm email để lần sau tự đăng nhập" (dùng lại thẻ Email của trang Tài khoản, mã 6 số qua `auth-otp`).
-- Phụ huynh đã có tài khoản chỉ có SĐT (chưa có email): được gán email ẩn để tạo phiên, rồi cũng được mời thêm email.
+- Phụ huynh đã có tài khoản nhưng chưa có email **đã xác thực** (chỉ SĐT, hoặc email gõ khi đăng ký mà chưa xác nhận): được gán email ẩn để tạo phiên, rồi cũng được mời thêm email. Không dùng email chưa xác thực để tạo phiên, vì mở phiên sẽ đánh dấu email đó là đã xác thực.
 
 ## 2.4 "Đăng nhập bằng VN Centre"
 

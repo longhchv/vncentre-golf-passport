@@ -17,11 +17,15 @@ const HIDDEN_DOMAIN = '@noemail.vncentre.net'
 const TOKEN_RE = /^[A-Za-z0-9_-]{20,80}$/
 const isHidden = (email?: string | null) => Boolean(email && email.toLowerCase().endsWith(HIDDEN_DOMAIN))
 
-/** Email để tạo phiên: email thật nếu có; không có thì gán email ẩn (đã xác thực) */
+/**
+ * Email để tạo phiên: email thật ĐÃ XÁC THỰC nếu có. Không có (hoặc email chưa xác thực) thì gán email ẩn:
+ * mở phiên bằng magic link sẽ đánh dấu email đã xác thực, nên không được dùng email chưa ai xác minh
+ * (nếu không, mục 2.1 có thể nhận con theo email gõ nhầm / của người khác). Người dùng được mời xác nhận email lại.
+ */
 async function sessionEmail(db: SupabaseClient, userId: string, seed: string): Promise<string> {
   const { data, error } = await db.auth.admin.getUserById(userId)
   if (error || !data.user) throw new Error('user_not_found')
-  if (data.user.email) return data.user.email
+  if (data.user.email && (data.user.email_confirmed_at || isHidden(data.user.email))) return data.user.email
   const email = `g-${seed}${HIDDEN_DOMAIN}`
   const { error: upErr } = await db.auth.admin.updateUserById(userId, { email, email_confirm: true })
   if (upErr) throw new Error(`update_failed: ${upErr.message}`)
@@ -55,7 +59,7 @@ async function redeem(db: SupabaseClient, token: string) {
       userId = created.user.id
     }
   }
-  const email = await sessionEmail(db, userId!, info.guardian_id)
+  const email = await sessionEmail(db, userId!, userId!)
   // Đánh dấu đã dùng NGAY trước khi trả phiên: bấm hai nơi cùng lúc thì nơi sau nhận 'used'
   const { data: fin, error: fErr } = await db.rpc('login_link_finish', { p_link: info.link_id, p_guardian: info.guardian_id, p_user: userId })
   if (fErr) throw fErr
