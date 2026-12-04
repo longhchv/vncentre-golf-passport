@@ -5,6 +5,8 @@
 //   { action: 'issue', cls_person_id, full_name, contact, birth_year?, decision?,
 //     notify?: { email?, profile_url?, display_name? } }
 //     → { result: 'ok', action, student_code, emailed? } | { result: 'suspect', reason, candidates } | { result: 'error', error }
+//   { action: 'timeline', people: [{ code, full_name }, …] }   (spec 34, tối đa 100 người)
+//     → { result: 'ok', people: [{ code, status, items: [{ ref, kind, title, year, date, place, detail }] }] }
 //
 // Sai / thiếu khoá → 401. Logic nằm trong hàm SQL cls_issue_person (chỉ service_role gọi được).
 // Email (Brevo) chỉ gửi khi cấp mới / nhận lại thành công và có notify.email.
@@ -49,9 +51,21 @@ Deno.serve(async (req) => {
     return json({ error: 'invalid_json' }, 400)
   }
   if (!body || typeof body !== 'object' || Array.isArray(body)) return json({ error: 'invalid_json' }, 400)
-  if (body.action !== 'issue') return json({ error: 'unknown_action' }, 400)
+  if (body.action !== 'issue' && body.action !== 'timeline') return json({ error: 'unknown_action' }, 400)
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
+
+  // Mốc golf cho "Dòng thời gian cuộc đời" bên web Lãnh sự (chỉ đọc; điều kiện nằm trong hàm SQL cls_timeline)
+  if (body.action === 'timeline') {
+    const people = Array.isArray(body.people) ? body.people.slice(0, 100).map((x) => ({
+      code: String((x as Record<string, unknown>)?.code ?? '').slice(0, 32),
+      full_name: String((x as Record<string, unknown>)?.full_name ?? '').slice(0, 120),
+    })) : null
+    if (!people) return json({ result: 'error', error: 'people_required' }, 400)
+    const { data, error } = await db.rpc('cls_timeline', { p: { people } })
+    if (error) return json({ result: 'error', error: error.message.split(':')[0].trim() }, 400)
+    return json(data)
+  }
   const { data, error } = await db.rpc('cls_issue_person', {
     p: {
       cls_person_id: String(body.cls_person_id ?? ''),
