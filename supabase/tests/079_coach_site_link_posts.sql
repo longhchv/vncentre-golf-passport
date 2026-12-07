@@ -1,4 +1,4 @@
--- Kiểm thử migration 20261208000004: bài gửi trước khi hồ sơ được duyệt nhận tự gắn vào hồ sơ khi duyệt
+-- Kiểm thử migration 20261208000005: bài gửi trước khi hồ sơ được duyệt nhận tự gắn vào hồ sơ khi duyệt
 --   1. HLV gửi lớp/sự kiện + bài học khi hồ sơ đang chờ → coach_slug null
 --   2. Admin duyệt nhận hồ sơ → các bài đó gắn coach_slug; public thấy coach_slug
 --   3. Bài của người khác không bị gắn; thanks/story không bị đụng
