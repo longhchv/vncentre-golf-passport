@@ -60,7 +60,12 @@ jobs:
         if: inputs.migrations
         id: preview
         run: |
-          supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD" 2>&1 | tee preview.txt
+          set -o pipefail
+          # CLI mới (v3+) bắt buộc --remote để làm việc với dự án đã nối; CLI cũ không có cờ này (mặc định là dự án đã nối)
+          REMOTE=""; if supabase db push --help 2>&1 | grep -q -- '--remote'; then REMOTE="--remote"; fi
+          echo "remote=$REMOTE" >> "$GITHUB_OUTPUT"
+          # Lệnh xem trước lỗi thì dừng luôn, không coi là "0 migration"
+          supabase db push $REMOTE --dry-run --password "$SUPABASE_DB_PASSWORD" 2>&1 | tee preview.txt
           n=$(grep -cE '[0-9]{14}_.*\.sql' preview.txt || true)
           echo "Số migration sắp áp: $n"
           echo "count=$n" >> "$GITHUB_OUTPUT"
@@ -71,7 +76,7 @@ jobs:
 
       - name: Áp migration
         if: inputs.migrations && steps.preview.outputs.count != '0'
-        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push ${{ steps.preview.outputs.remote }} --yes --password "$SUPABASE_DB_PASSWORD"
 
       - name: Triển khai Edge Function
         if: inputs.functions != ''
@@ -79,7 +84,7 @@ jobs:
           for f in ${{ inputs.functions }}; do
             if [ ! -d "supabase/functions/$f" ]; then echo "::error::Không có function $f"; exit 1; fi
             echo "== $f"
-            supabase functions deploy "$f" --project-ref "$PROJECT_REF"
+            supabase functions deploy "$f" --project-ref "$PROJECT_REF" --yes
           done
 
       - name: Mẫu email Supabase Auth
