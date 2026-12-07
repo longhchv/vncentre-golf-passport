@@ -51,7 +51,7 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.117.0  # cố định phiên bản: "latest" phải hỏi GitHub API và hay bị giới hạn lượt (rate limit). Cùng bản với package.json
 
       - name: Nối dự án
         run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
