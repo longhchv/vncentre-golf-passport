@@ -49,3 +49,14 @@ Trang **Vietnam Golf Coach** (coach.vncentre.net, Cloudflare Pages, trang tĩnh)
 - Trang `#duyet-hlv` (chỉ admin): duyệt nhận hồ sơ (kèm tên, mã VNC, email/SĐT để gọi xác minh), duyệt bài (sửa câu chữ trước khi đăng).
 - Khi tải trang: gọi `coach_site_public()`, ghép phần đã duyệt lên dữ liệu tĩnh; trang tĩnh `/hlv/<id>/` cập nhật ở lần dựng lại kế tiếp.
 - Mẫu "HLV cập nhật, góp bài" hiện tại (soạn rồi gửi qua Zalo) giữ làm cách phụ.
+
+## Bổ sung 07/12/2026: câu chuyện học viên và lời cảm ơn (anh Long duyệt)
+
+Migration `20261207000002_coach_site_story_thanks.sql`, kiểm thử `078_coach_site_story_thanks.sql`.
+
+| Loại | Ai gửi | Trường | Quy tắc |
+|---|---|---|---|
+| `story` (câu chuyện học viên "trước và sau") | HLV là chủ hồ sơ | title, student (mô tả ẩn danh), before, after, duration, body, video, consent | Bắt buộc `consent = true`: HLV xác nhận đã có đồng ý của học viên, với các con là của bố mẹ. Không ghi họ tên đầy đủ, không ảnh các con. |
+| `thanks` (lời cảm ơn, không chấm sao) | Tài khoản bất kỳ (học viên, phụ huynh) | message, from_label, relation | Gửi cho một hồ sơ HLV, kể cả hồ sơ chưa có chủ; không tự cảm ơn hồ sơ của mình (`own_profile`). |
+
+Cả hai chỉ hiện sau khi VN Centre duyệt. `coach_site_public` trả thêm hai loại này; lời cảm ơn hiện kể cả khi hồ sơ chưa có chủ.
