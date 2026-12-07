@@ -24,7 +24,8 @@ Anh Long chốt: toàn bộ nội dung trang golftre lưu trong Golf Passport, c
 | Chỗ | Nội dung |
 |---|---|
 | Migration `20261208000002_golftre_content.sql` | Bảng `golftre_items` (kind: event, face, golfer, news, video, sponsor, club, gallery, ranking; `data` jsonb giữ đúng cấu trúc trang; `sort`, `published`). Bảng `golftre_editors` (quyền biên tập riêng trang golftre, không đụng `user_roles`). Kho ảnh công khai `golftre`. Hàm: `golftre_public` (anon), `golftre_me`, `golftre_admin_all`, `golftre_save`, `golftre_delete`, `golftre_reorder` (admin hoặc biên tập), `golftre_editors_list`, `golftre_editor_grant` (theo email / SĐT), `golftre_editor_revoke` (chỉ admin). Nhật ký `audit_logs` (entity_type `golftre_item`). |
-| Edge Function `golftre-bridge` | Lịch tự động (tin tức, BXH) gọi bằng header `X-Golftre-Key`: `list`, `upsert` theo (kind, slug), `image` (tải ảnh vào `golftre/auto/`). Chỉ lưu mã băm khoá trong `app_settings` `golftre.bridge_key_sha256`. `verify_jwt = false`. |
+| Migration `20261208000003_golftre_seed.sql` | Nạp nội dung hiện có của trang (chỉ khi loại đó còn trống). |
+| Edge Function `golftre-bridge` | Lịch tự động (tin tức, BXH) gọi từ Chrome (có CORS) bằng header `X-Golftre-Key`: `list`, `upsert` theo (kind, slug), `image` (tải ảnh vào `golftre/auto/`). Chỉ lưu mã băm khoá trong `app_settings` `golftre.bridge_key_sha256`. `verify_jwt = false`. |
 
 Trang quản trị: `https://golftre.vncentre.net/quan-tri.html`, "Đăng nhập bằng VN Centre" (app `golftre`). Trang công khai đọc `golftre_public()`; lỗi mạng thì dùng bản dự phòng có sẵn trong trang.
 

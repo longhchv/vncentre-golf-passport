@@ -10,11 +10,19 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 const MAX_BODY = 6 * 1024 * 1024
 const KINDS = new Set(['event', 'face', 'golfer', 'news', 'video', 'sponsor', 'club', 'gallery', 'ranking'])
 
+// Lịch tự động gọi từ Chrome trên máy anh Long (javascript fetch), nên cần CORS; khoá vẫn bắt buộc.
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'content-type, x-golftre-key',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+
 function json(body: unknown, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+  return new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 }
 
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
   const raw = await req.text()
   if (raw.length > MAX_BODY) return json({ error: 'body_too_large' }, 413)
