@@ -3,8 +3,9 @@
 //   POST { action: 'redeem', token }      → trang /vao/<mã>: CHỈ gọi khi người dùng bấm "Vào hồ sơ của con"
 //        → { token_hash, type: 'magiclink', needs_email } — trình duyệt gọi supabase.auth.verifyOtp({ token_hash, type })
 //        | { error: 'invalid' | 'used' | 'expired' | ... }
-//   POST { action: 'sso_session', code } → app Handicap (hdcp.vncentre.net) đổi mã một lần từ /sso?app=hdcp lấy phiên riêng
-//        → { token_hash, type: 'magiclink' } | { error: 'invalid_code' | 'code_used' | 'code_expired' }
+//   POST { action: 'sso_session', code, app? } → trang web khác tên miền đổi mã một lần từ /sso?app=<app> lấy phiên riêng
+//        app: 'hdcp' (mặc định, app Handicap hdcp.vncentre.net) | 'coach' (coach.vncentre.net, spec 35)
+//        → { token_hash, type: 'magiclink' } | { error: 'invalid_code' | 'code_used' | 'code_expired' | 'invalid_app' }
 //
 // Mã /vao và mã đổi chỉ lưu dạng băm trong DB; hàm SQL login_link_* và sso_consume_user chỉ service_role gọi được.
 // Tài khoản chưa có email (tạo từ đường dẫn /vao, hoặc chỉ có SĐT) được gán email nội bộ ẩn g-<id>@noemail.vncentre.net
@@ -67,9 +68,13 @@ async function redeem(db: SupabaseClient, token: string) {
   return json({ token_hash: await magicLink(db, email), type: 'magiclink', needs_email: isHidden(email) })
 }
 
-async function ssoSession(db: SupabaseClient, code: string) {
+// Các app được đổi mã lấy phiên từ trình duyệt. 'league' không có ở đây: app giải đổi mã qua league-bridge (máy chủ).
+const SESSION_APPS = new Set(['hdcp', 'coach'])
+
+async function ssoSession(db: SupabaseClient, code: string, app: string) {
+  if (!SESSION_APPS.has(app)) return json({ error: 'invalid_app' }, 400)
   if (!TOKEN_RE.test(code)) return json({ error: 'invalid_code' }, 400)
-  const { data, error } = await db.rpc('sso_consume_user', { p_code: code, p_app: 'hdcp' })
+  const { data, error } = await db.rpc('sso_consume_user', { p_code: code, p_app: app })
   if (error) throw error
   if (data.error) return json({ error: data.error }, 400)
   const email = await sessionEmail(db, data.user_id, data.user_id)
@@ -88,7 +93,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } })
   try {
     if (body.action === 'redeem') return await redeem(db, String(body.token ?? ''))
-    if (body.action === 'sso_session') return await ssoSession(db, String(body.code ?? ''))
+    if (body.action === 'sso_session') return await ssoSession(db, String(body.code ?? ''), String(body.app ?? 'hdcp'))
     return json({ error: 'unknown_action' }, 400)
   } catch (e) {
     console.error(e)
