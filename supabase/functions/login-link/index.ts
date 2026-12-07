@@ -69,7 +69,7 @@ async function redeem(db: SupabaseClient, token: string) {
 }
 
 // Các app được đổi mã lấy phiên từ trình duyệt. 'league' không có ở đây: app giải đổi mã qua league-bridge (máy chủ).
-const SESSION_APPS = new Set(['hdcp', 'coach'])
+const SESSION_APPS = new Set(['hdcp', 'coach', 'golftre'])
 
 async function ssoSession(db: SupabaseClient, code: string, app: string) {
   if (!SESSION_APPS.has(app)) return json({ error: 'invalid_app' }, 400)
