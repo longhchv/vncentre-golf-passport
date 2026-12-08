@@ -1,11 +1,13 @@
 import { Link, Outlet } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { LanguageToggle } from '@/components/LanguageToggle'
+import { ResumeSso } from '@/features/auth/ResumeSso'
 
 export function PublicLayout() {
   const { t } = useTranslation()
   return (
     <div className="flex min-h-dvh flex-col">
+      <ResumeSso />
       <header
         className="sticky top-0 z-10 bg-navy text-white"
         style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}

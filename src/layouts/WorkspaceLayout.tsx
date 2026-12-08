@@ -8,6 +8,7 @@ import type { Role } from '@/lib/types'
 import { Dialog } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 import { useTrainingEnabled } from '@/features/training/api'
+import { ResumeSso } from '@/features/auth/ResumeSso'
 
 export interface NavItem {
   to: string
@@ -79,6 +80,7 @@ export function WorkspaceLayout({ workspace, nav }: { workspace: Workspace; nav?
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <ResumeSso />
       <header className="sticky top-0 z-10 bg-navy text-white" style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}>
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2">

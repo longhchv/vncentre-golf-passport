@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/AuthProvider'
 import { Card } from '@/components/ui/card'
 import { FullPageSpinner } from '@/auth/RequireWorkspace'
 import { Mascot } from '@/components/Mascot'
+import { clearSso, rememberSso } from '@/features/auth/loginLink'
 
 /**
  * Spec 34 mục 2.4 · "Đăng nhập bằng VN Centre": /sso?app=<tên>&return=<địa chỉ>.
@@ -36,6 +37,7 @@ export function SsoPage() {
     if (!session || allowed.data !== true || started.current) return
     started.current = true
     void supabase!.rpc('sso_issue', { p_app: app, p_return: ret }).then(({ data, error: err }) => {
+      clearSso()
       if (err || !data?.redirect) return setError(t('sso.failed'))
       window.location.replace(data.redirect as string)
     })
@@ -43,6 +45,7 @@ export function SsoPage() {
 
   if (loading || allowed.isPending) return <FullPageSpinner />
   if (allowed.isError || allowed.data === false) {
+    clearSso()
     return (
       <div className="mx-auto max-w-md">
         <Card className="flex flex-col items-center gap-3 p-6 text-center">
@@ -53,7 +56,10 @@ export function SsoPage() {
       </div>
     )
   }
-  if (!session) return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+  if (!session) {
+    rememberSso(location.pathname + location.search)
+    return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+  }
   if (error) return <p className="mx-auto max-w-md text-red-700">{error}</p>
   return <FullPageSpinner />
 }
