@@ -60,3 +60,13 @@ Migration `20261207000002_coach_site_story_thanks.sql`, kiểm thử `078_coach_
 | `thanks` (lời cảm ơn, không chấm sao) | Tài khoản bất kỳ (học viên, phụ huynh) | message, from_label, relation | Gửi cho một hồ sơ HLV, kể cả hồ sơ chưa có chủ; không tự cảm ơn hồ sơ của mình (`own_profile`). |
 
 Cả hai chỉ hiện sau khi VN Centre duyệt. `coach_site_public` trả thêm hai loại này; lời cảm ơn hiện kể cả khi hồ sơ chưa có chủ.
+
+## Bổ sung 08/12/2026: HLV mới tự tạo hồ sơ, tải ảnh bằng (anh Long duyệt)
+
+Migration `20261208000007_coach_site_new_profile.sql`, kiểm thử `081_coach_site_new_profile.sql`.
+
+- `coach_site_applications`: đơn tạo hồ sơ mới. Công khai sau duyệt: họ tên, tỉnh, ảnh chân dung, các trường hồ sơ (`coach_site_clean('profile')`). Chỉ admin xem: số điện thoại xác minh, ghi chú, khoá học (nếu chọn từ danh sách CGI). Bắt buộc tick đồng ý đăng công khai. Mỗi tài khoản một đơn đang mở.
+- `coach_site_certs`: bằng HLV tải lên (tên bằng, nơi cấp, năm, ảnh/PDF bản gốc). Gắn với đơn của mình hoặc hồ sơ mình là chủ. Ảnh bằng không bao giờ công khai; chỉ tên bằng đã xác minh hiện trên hồ sơ.
+- Kho `coach-site-photos` (công khai, 3 MB, ảnh) và `coach-site-certs` (riêng tư, 8 MB, ảnh/PDF). Đường dẫn `{user_id}/{tệp}`; chỉ được tải vào thư mục của mình; admin xem ảnh bằng qua link có hạn.
+- Admin: `coach_site_admin_apps`, `coach_site_review_app` (chọn nhóm pga/pga1/kor/cgi/spec, sửa câu chữ; duyệt xong tạo quyền chủ hồ sơ, gắn bài đã gửi trước đó), `coach_site_review_cert`.
+- `coach_site_public` trả thêm `new_profiles` và `certs` (đã xác minh), không có số điện thoại, email, đường dẫn ảnh bằng.
