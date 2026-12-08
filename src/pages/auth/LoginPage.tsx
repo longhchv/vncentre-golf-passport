@@ -12,7 +12,7 @@ import { formatDateTime } from '@/lib/i18nField'
 import { QuickSignIn } from '@/features/auth/QuickSignIn'
 import { Card } from '@/components/ui/card'
 import { useGuardianClaims } from '@/features/findchild/ClaimChildrenPage'
-import { claimsSkipped, safeNext } from '@/features/auth/loginLink'
+import { claimsSkipped, safeNext, pendingSso } from '@/features/auth/loginLink'
 import { useMyIdentity } from '@/features/auth/providers'
 
 type Tab = 'parent' | 'player' | 'staff' | 'student'
@@ -30,7 +30,8 @@ export function LoginPage() {
 
   if (loading || (session && (identity.isPending || claims.isFetching))) return <FullPageSpinner />
   if (session) {
-    const next = safeNext(params.get('next'))
+    // Không có ?next (ví dụ bị đưa về đây sau Google) mà còn yêu cầu SSO đang dở → đi tiếp yêu cầu đó
+    const next = safeNext(params.get('next')) ?? pendingSso()
     const withNext = (path: string) => (next ? `${path}?next=${encodeURIComponent(next)}` : path)
     // Tài khoản mới (đăng nhập Google / email lần đầu…): hỏi họ tên, năm sinh, loại tài khoản và sinh mã VNC
     if (identity.data?.needs_onboarding) return <Navigate to={withNext('/welcome')} replace />

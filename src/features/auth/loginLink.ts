@@ -56,3 +56,42 @@ export function skipClaims() {
     // trình duyệt chặn bộ nhớ: chỉ là sẽ hỏi lại
   }
 }
+
+// "Đăng nhập bằng VN Centre" từ trang ngoài (coach.vncentre.net…): ghi nhớ yêu cầu /sso đang dở trong trình duyệt,
+// để sau khi đăng nhập xong (Google/Apple/email mã 6 số, kể cả khi bị chuyển về trang chủ hay qua màn tạo hồ sơ)
+// app tự đưa người dùng quay lại trang đã gửi họ sang. Hết hạn sau 30 phút, dùng một lần.
+const SSO_KEY = 'vnc-sso-pending'
+const SSO_TTL_MS = 30 * 60 * 1000
+
+export function rememberSso(path: string, now = Date.now()): void {
+  if (!path.startsWith('/sso?')) return
+  try {
+    localStorage.setItem(SSO_KEY, JSON.stringify({ path, at: now }))
+  } catch {
+    /* trình duyệt chặn lưu trữ: bỏ qua */
+  }
+}
+
+/** Yêu cầu /sso còn hạn (không xoá) */
+export function pendingSso(now = Date.now()): string | null {
+  try {
+    const raw = localStorage.getItem(SSO_KEY)
+    if (!raw) return null
+    const v = JSON.parse(raw) as { path?: unknown; at?: unknown }
+    if (typeof v.path !== 'string' || !v.path.startsWith('/sso?') || typeof v.at !== 'number' || now - v.at > SSO_TTL_MS || v.at > now) {
+      localStorage.removeItem(SSO_KEY)
+      return null
+    }
+    return v.path
+  } catch {
+    return null
+  }
+}
+
+export function clearSso(): void {
+  try {
+    localStorage.removeItem(SSO_KEY)
+  } catch {
+    /* bỏ qua */
+  }
+}
