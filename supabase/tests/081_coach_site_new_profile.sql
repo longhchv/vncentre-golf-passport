@@ -1,4 +1,4 @@
--- Kiểm thử migration 20261208000007: HLV mới tự tạo hồ sơ, tải ảnh bằng; VN Centre duyệt
+-- Kiểm thử migration 20261208100000: HLV mới tự tạo hồ sơ, tải ảnh bằng; VN Centre duyệt
 --   1. Gửi đơn: thiếu đồng ý / thiếu số điện thoại → lỗi; đường dẫn ảnh phải trong thư mục của mình
 --   2. Một tài khoản chỉ một đơn đang mở; trùng địa chỉ hồ sơ → slug_taken
 --   3. Thêm bằng cho đơn của mình; người khác không thêm được
