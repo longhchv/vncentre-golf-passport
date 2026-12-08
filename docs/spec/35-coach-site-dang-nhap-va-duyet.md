@@ -63,7 +63,7 @@ Cả hai chỉ hiện sau khi VN Centre duyệt. `coach_site_public` trả thêm
 
 ## Bổ sung 08/12/2026: HLV mới tự tạo hồ sơ, tải ảnh bằng (anh Long duyệt)
 
-Migration `20261208000007_coach_site_new_profile.sql`, kiểm thử `081_coach_site_new_profile.sql`.
+Migration `20261208100000_coach_site_new_profile.sql`, kiểm thử `081_coach_site_new_profile.sql`.
 
 - `coach_site_applications`: đơn tạo hồ sơ mới. Công khai sau duyệt: họ tên, tỉnh, ảnh chân dung, các trường hồ sơ (`coach_site_clean('profile')`). Chỉ admin xem: số điện thoại xác minh, ghi chú, khoá học (nếu chọn từ danh sách CGI). Bắt buộc tick đồng ý đăng công khai. Mỗi tài khoản một đơn đang mở.
 - `coach_site_certs`: bằng HLV tải lên (tên bằng, nơi cấp, năm, ảnh/PDF bản gốc). Gắn với đơn của mình hoặc hồ sơ mình là chủ. Ảnh bằng không bao giờ công khai; chỉ tên bằng đã xác minh hiện trên hồ sơ.
