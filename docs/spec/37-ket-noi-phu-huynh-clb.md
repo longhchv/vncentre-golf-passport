@@ -197,6 +197,16 @@ Thêm vào màn Xem cùng con (KP6) và hồ sơ con một mục **"Hành trình
 - Ngay dưới là các phần **đã có sẵn** trong hồ sơ con, chỉ cần đưa lên dễ thấy: sổ Golf Passport (level, giai đoạn), chứng nhận, **lộ trình học bổng** (`ScholarshipChecklist`).
 - Mở thông báo `class_summary` thì cuộn thẳng tới buổi đó.
 
+### KP11. Báo cáo buổi học cho nhà trường — nhập một lần, ra hai bản (bổ sung 11/12/2026)
+
+Nhà trường yêu cầu **báo cáo từng buổi kèm ảnh** gửi cô phụ trách để chuyển về các gia đình. Thực tế ở Vinschool Harmony, nội dung nhiều buổi **đã điều chỉnh khác giáo án** vì lớp khó quản lý; báo cáo phải ghi đúng thực tế.
+
+- Mỗi buổi (`class_sessions`) thêm ba trường: `planned_topic` (chủ đề theo giáo án, tự điền theo số buổi), `actual_content` (thực tế đã dạy, 1–3 dòng), `adjust_note` (điều chỉnh vì sao, không bắt buộc). Chủ đề hiện có (`topic`) giữ nguyên làm tên buổi.
+- HLV nhập ngay trên màn lớp học, ô "Thực tế đã dạy" có sẵn nút nói thành chữ như ô ghi chú.
+- Nút **"Báo cáo cho nhà trường"** trên trang lớp: chọn một buổi hoặc một khoảng ngày → trang in / PDF gồm: thông tin lớp, từng buổi (ngày, giáo án, thực tế, điều chỉnh, chuyên cần x/y, nhận xét lớp, 4–6 ảnh đẹp nhất), không có điểm từng con và không có nhận xét riêng từng con.
+- Cùng dữ liệu đó hiện trong **Hành trình học của con** (KP10) cho phụ huynh, kèm phần riêng của con (điểm, nhận xét cá nhân).
+- Dữ liệu cũ từ 18/09: nhập qua KP9 (buổi cũ), có thể chỉ ghi `actual_content` ngắn.
+
 ### Ưu tiên khi không kịp
 
 Cho 18/12 cần chắc chắn có: **KP1, KP4, KP6, KP8, KP9, KP10**. Được phép lùi sang buổi 25/12: **KP5, KP7, KP3** (hướng dẫn cài app có thể in trên giấy thay thế).
