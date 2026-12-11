@@ -45,6 +45,7 @@ Ngoài ra còn hai điểm gây rối:
 | KP-D5 | Các con **chưa có tài khoản riêng**. Làm màn **"Xem cùng con"** trong tài khoản bố mẹ. Quyền tự đổi quà của tài khoản con vẫn tắt (`rewards.student_can_redeem = false`). |
 | KP-D6 | Thêm màn **"Kho quà"** cho cả lớp trên màn chấm điểm của HLV và màn trình chiếu. |
 | KP-D7 | **Ảnh buổi học làm sau mốc 18/12.** Nhưng **xin đồng ý ảnh buổi học ngay lúc kích hoạt** để khi có tính năng ảnh thì dùng được luôn. |
+| KP-D8 | (11/12/2026) Anh Long: ở Việt Nam gần như mọi phụ huynh đều muốn có ảnh của con; lớp Vinschool Harmony cả 5 bạn đều được bố mẹ cho chụp. **Không áp quy tắc ẩn ảnh chặt của BH15** cho CLB trường học. Vẫn giữ **một ô đồng ý `class_photo` lúc kích hoạt** để có bản ghi; phụ huynh tắt được trong Tài khoản, tắt thì ảnh có con không hiện với gia đình khác. |
 
 ## 3. Phạm vi
 
