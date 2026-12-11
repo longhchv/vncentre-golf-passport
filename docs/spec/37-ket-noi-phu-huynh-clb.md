@@ -164,6 +164,46 @@ Dùng lại: `class_live_student_report`, `gift_catalog`, ví điểm (`reward_a
 
 ---
 
+## 4b. Bổ sung 11/12/2026 — Hồ sơ học tập đầy đủ từ buổi đầu khoá
+
+Anh Long yêu cầu (11/12/2026): khoá học ở Vinschool Harmony **còn khoảng 3 tuần là kết thúc**. Buổi nào anh cũng đã chụp ảnh các con. **Từ buổi 18/12**, bố mẹ đăng nhập phải xem được **toàn bộ quá trình học của con từ buổi đầu**: mỗi buổi học gì, ảnh, điểm, nhận xét; cùng hồ sơ Golf Passport và lộ trình học bổng đã có.
+
+Hiện trạng: `class_sessions` chỉ có dữ liệu từ 27/11/2026 (ngày bắt đầu dùng màn lớp học). Các buổi từ 18/09 đến 20/11 chưa có trong app. Ảnh buổi học chưa có kho lưu (BH15 chưa build).
+
+### KP8. Ảnh buổi học — tải hàng loạt, tự xếp vào buổi theo ngày chụp
+
+- Kho **riêng tư** `session-media`, xem qua link có hạn. Bảng mới `class_session_media`: `id`, `class_id`, `session_id` (trống được), `storage_path`, `taken_at`, `width`, `height`, `uploaded_by`, `status` (`active` / `hidden`), `created_at`.
+- Màn **"Tải ảnh lên"** trên màn lớp học (HLV) và trang lớp (admin): chọn nhiều ảnh một lần (cả trăm ảnh).
+- Máy người dùng đọc **ngày chụp gốc** trong ảnh (EXIF `DateTimeOriginal`, thư viện `exifr`), nén còn ≤ 1600px cạnh dài bằng `lib/compressImage.ts` đã có, rồi mới tải lên.
+- **Tự xếp buổi:** ảnh chụp đúng ngày có buổi của lớp → vào buổi đó. Ngày chưa có buổi → **tự tạo buổi** ngày đó (KP9). Ảnh không đọc được ngày chụp → vào mục **"Chưa xếp buổi"**, HLV kéo thả hoặc chọn buổi.
+- HLV ẩn được từng ảnh (ảnh mờ, nhắm mắt…) trước khi phụ huynh thấy.
+- **Ai thấy ảnh (KP-D8):** bản đầu, **mọi gia đình trong lớp thấy toàn bộ ảnh của buổi** con mình học, không cần gắn tên từng bạn. Gia đình nào tắt đồng ý `class_photo` thì HLV được nhắc ẩn các ảnh có bạn đó. Gắn tên từng bạn và lọc "ảnh có con" làm bản sau.
+- Lưu ý cho người tải: **tải ảnh gốc từ iPhone** (AirDrop sang máy tính, hoặc chọn trực tiếp từ thư viện ảnh trên điện thoại). Ảnh đã gửi qua Zalo hoặc Messenger **mất ngày chụp**.
+
+### KP9. Nhập lại các buổi học cũ
+
+- Admin / HLV lớp có nút **"Thêm buổi cũ"**: ngày, số buổi, chủ đề (chọn từ giáo án `class_live.topics`). Buổi cũ không có điểm danh, không cộng điểm.
+- Buổi tự tạo từ ảnh (KP8) đánh số theo thứ tự ngày, chủ đề tự gợi ý theo số buổi; HLV sửa lại được.
+- Có thể thêm **nhận xét lớp** cho từng buổi cũ (1–2 dòng) để phụ huynh đọc.
+- Không đụng tới điểm trong ví: điểm khởi đầu đã nhập (spec 31) giữ nguyên.
+
+### KP10. "Hành trình học của con" trong hồ sơ phụ huynh
+
+Thêm vào màn Xem cùng con (KP6) và hồ sơ con một mục **"Hành trình học"**: dòng thời gian từ buổi đầu đến buổi gần nhất, mới nhất ở trên.
+
+- Mỗi buổi: ngày, **Buổi N · chủ đề**, nhận xét lớp, điểm hôm nay của con (nếu có), nhận xét riêng của HLV cho con (nếu có), **dải ảnh** chạm để xem to và lưu về máy.
+- Đầu mục: tổng số buổi đã học / tổng số buổi của khoá, tổng điểm.
+- Ngay dưới là các phần **đã có sẵn** trong hồ sơ con, chỉ cần đưa lên dễ thấy: sổ Golf Passport (level, giai đoạn), chứng nhận, **lộ trình học bổng** (`ScholarshipChecklist`).
+- Mở thông báo `class_summary` thì cuộn thẳng tới buổi đó.
+
+### Ưu tiên khi không kịp
+
+Cho 18/12 cần chắc chắn có: **KP1, KP4, KP6, KP8, KP9, KP10**. Được phép lùi sang buổi 25/12: **KP5, KP7, KP3** (hướng dẫn cài app có thể in trên giấy thay thế).
+
+Việc của anh Long cho phần này: chép **toàn bộ ảnh gốc các buổi** của lớp vào một album trên iPhone; ghi **danh sách ngày các buổi đã dạy** (và chủ đề nếu nhớ) để đối chiếu với buổi tự tạo từ ảnh.
+
+---
+
 ## 5. Kịch bản kiểm tra (chạy trên điện thoại thật trước 18/12)
 
 | # | Kịch bản | Kết quả đúng |
@@ -180,6 +220,8 @@ Dùng lại: `class_live_student_report`, `gift_catalog`, ví điểm (`reward_a
 | 10 | Kho quà trên màn trình chiếu | Thấy đủ quà, số lượng còn; chạm món thấy tên các bạn đủ điểm, không thấy điểm từng bạn |
 | 11 | Đổi quà từ Xem cùng con | Trừ điểm đổi quà, tổng tích luỹ giữ nguyên, số lượng quà giảm 1 |
 | 12 | In phiếu lớp 5 bạn | 2 tờ A4, QR quét được ra đúng `/c/<mã>` của từng bạn |
+| 14 | Tải 50 ảnh gốc của 3 buổi khác ngày | Ảnh tự vào đúng 3 buổi; buổi chưa có được tự tạo; ảnh gửi qua Zalo rơi vào "Chưa xếp buổi" |
+| 15 | Phụ huynh mở Hành trình học | Thấy đủ các buổi từ buổi đầu, ảnh từng buổi, nhận xét; lưu được ảnh về máy |
 | 13 | Ô đồng ý ảnh | Không tích sẵn; lưu đúng `class_photo` và `photo`; đổi lại được trong Tài khoản |
 
 Mỗi việc kèm migration riêng và kiểm thử SQL trong `supabase/tests/`, cùng cách làm với spec 31.
