@@ -11,7 +11,7 @@
 // Hành động:
 //   send     { purpose, phone?, email?, lang }        → { otp_id, channel, masked, resend_after, expires_in, mock }
 //   verify   { otp_id, code }                         → { ticket }
-//   complete { ticket, password?, full_name?, email?, lang? } → { ok, login }
+//   complete { ticket, password?, passwordless?, full_name?, email?, lang? } → { ok, login, password? }  (passwordless: spec 37)
 //   set_foreign_phone { phone } (đã đăng nhập)          → lưu SĐT nước ngoài chưa xác minh
 
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
@@ -52,6 +52,12 @@ function randomToken() {
 const pepper = () => Deno.env.get('OTP_PEPPER') ?? serviceKey
 const codeHash = (otpId: string, code: string) => sha256(`${otpId}:${code}:${pepper()}`)
 const ticketHash = (ticket: string) => sha256(`ticket:${ticket}:${pepper()}`)
+
+/** Mật khẩu ngẫu nhiên 32 ký tự cho tài khoản kích hoạt bằng mã trên phiếu (spec 37 KP-R1). */
+function randomPassword() {
+  const bytes = crypto.getRandomValues(new Uint8Array(24))
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
 
 function mask(target: string) {
   if (target.includes('@')) {
@@ -319,7 +325,11 @@ async function handleComplete(db: SupabaseClient, req: Request, body: Record<str
   if (!row || row.status !== 'verified' || row.used_at) return json({ error: 'ticket_invalid' }, 400)
   if (Date.parse(row.ticket_expires_at) < Date.now()) return json({ error: 'ticket_expired' }, 400)
   const s = await settings(db)
-  const password = body.password ? String(body.password) : ''
+  // Spec 37 KP-R1: kích hoạt bằng mã trên phiếu không bắt đặt mật khẩu. Máy chủ tự sinh mật khẩu ngẫu nhiên mạnh,
+  // chỉ trả lại cho chính trình duyệt vừa xác minh OTP để đăng nhập ngay; không hiện, không gửi cho ai.
+  // Lần sau đăng nhập bằng mã gửi qua email hoặc Google; muốn có mật khẩu thì đặt trong mục Tài khoản.
+  const passwordless = row.purpose === 'signup' && body.passwordless === true
+  const password = passwordless ? randomPassword() : body.password ? String(body.password) : ''
   const markUsed = () => db.from('otp_logs').update({ status: 'used', used_at: new Date().toISOString() }).eq('id', row.id)
 
   if (row.purpose === 'signup') {
@@ -352,7 +362,7 @@ async function handleComplete(db: SupabaseClient, req: Request, body: Record<str
     await attachGuardian(db, userId, { ...acc.attach, fullName, phone, email: email || undefined })
     await markUsed()
     await db.from('otp_logs').update({ user_id: userId }).eq('id', row.id)
-    return json({ ok: true, login: acc.login })
+    return json({ ok: true, login: acc.login, ...(passwordless ? { password } : {}) })
   }
 
   if (row.purpose === 'reset_password') {
