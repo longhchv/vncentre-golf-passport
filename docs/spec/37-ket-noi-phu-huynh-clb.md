@@ -176,6 +176,7 @@ Hiện trạng: `class_sessions` chỉ có dữ liệu từ 27/11/2026 (ngày b�
 - Màn **"Tải ảnh lên"** trên màn lớp học (HLV) và trang lớp (admin): chọn nhiều ảnh một lần (cả trăm ảnh).
 - Máy người dùng đọc **ngày chụp gốc** trong ảnh (EXIF `DateTimeOriginal`, thư viện `exifr`), nén còn ≤ 1600px cạnh dài bằng `lib/compressImage.ts` đã có, rồi mới tải lên.
 - **Tự xếp buổi:** ảnh chụp đúng ngày có buổi của lớp → vào buổi đó. Ngày chưa có buổi → **tự tạo buổi** ngày đó (KP9). Ảnh không đọc được ngày chụp → vào mục **"Chưa xếp buổi"**, HLV kéo thả hoặc chọn buổi.
+- **Tải theo buổi đã chọn (11/12/2026, anh Long):** anh Long tự xếp ảnh mỗi buổi vào một thư mục riêng. Màn tải ảnh vì vậy có thêm cách **chọn buổi trước rồi tải cả thư mục vào buổi đó**, không cần đọc ngày chụp. Đọc ngày chụp chỉ dùng khi tải lẫn nhiều buổi một lúc.
 - HLV ẩn được từng ảnh (ảnh mờ, nhắm mắt…) trước khi phụ huynh thấy.
 - **Ai thấy ảnh (KP-D8):** bản đầu, **mọi gia đình trong lớp thấy toàn bộ ảnh của buổi** con mình học, không cần gắn tên từng bạn. Gia đình nào tắt đồng ý `class_photo` thì HLV được nhắc ẩn các ảnh có bạn đó. Gắn tên từng bạn và lọc "ảnh có con" làm bản sau.
 - Lưu ý cho người tải: **tải ảnh gốc từ iPhone** (AirDrop sang máy tính, hoặc chọn trực tiếp từ thư viện ảnh trên điện thoại). Ảnh đã gửi qua Zalo hoặc Messenger **mất ngày chụp**.
