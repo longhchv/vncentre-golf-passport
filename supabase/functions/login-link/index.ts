@@ -4,7 +4,7 @@
 //        → { token_hash, type: 'magiclink', needs_email } — trình duyệt gọi supabase.auth.verifyOtp({ token_hash, type })
 //        | { error: 'invalid' | 'used' | 'expired' | ... }
 //   POST { action: 'sso_session', code, app? } → trang web khác tên miền đổi mã một lần từ /sso?app=<app> lấy phiên riêng
-//        app: 'hdcp' (mặc định, app Handicap hdcp.vncentre.net) | 'coach' (coach.vncentre.net, spec 35)
+//        app: 'hdcp' (mặc định, app Handicap hdcp.vncentre.net) | 'coach' (coach.vncentre.net, spec 35) | 'golftre' | 'cgi' (cgi.vncentre.net, spec 37)
 //        → { token_hash, type: 'magiclink' } | { error: 'invalid_code' | 'code_used' | 'code_expired' | 'invalid_app' }
 //
 // Mã /vao và mã đổi chỉ lưu dạng băm trong DB; hàm SQL login_link_* và sso_consume_user chỉ service_role gọi được.
@@ -69,7 +69,7 @@ async function redeem(db: SupabaseClient, token: string) {
 }
 
 // Các app được đổi mã lấy phiên từ trình duyệt. 'league' không có ở đây: app giải đổi mã qua league-bridge (máy chủ).
-const SESSION_APPS = new Set(['hdcp', 'coach', 'golftre'])
+const SESSION_APPS = new Set(['hdcp', 'coach', 'golftre', 'cgi'])
 
 async function ssoSession(db: SupabaseClient, code: string, app: string) {
   if (!SESSION_APPS.has(app)) return json({ error: 'invalid_app' }, 400)
