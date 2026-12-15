@@ -13,6 +13,8 @@ import { clearSso, rememberSso } from '@/features/auth/loginLink'
  * Spec 34 mục 2.4 · "Đăng nhập bằng VN Centre": /sso?app=<tên>&return=<địa chỉ>.
  * return phải là https và đúng tên miền của app trong cài đặt sso.apps (máy chủ kiểm tra: sso_check, sso_issue).
  * Chưa đăng nhập → trang đăng nhập rồi quay lại đây; đã đăng nhập → về return kèm ?code=<mã đổi một lần, 2 phút>.
+ * Thêm &prompt=login (bấm "Đăng nhập tài khoản khác" sau khi đăng xuất ở app vệ tinh): đăng xuất phiên app.vncentre.net
+ * trên máy này trước, rồi mới mở trang đăng nhập, để chọn được tài khoản khác thay vì tự vào lại tài khoản cũ.
  */
 export function SsoPage() {
   const { t } = useTranslation()
@@ -23,6 +25,19 @@ export function SsoPage() {
   const ret = params.get('return') ?? ''
   const [error, setError] = useState<string | null>(null)
   const started = useRef(false)
+  const promptLogin = params.get('prompt') === 'login'
+  const [cleared, setCleared] = useState(!promptLogin)
+  const nextNoPrompt = (() => {
+    const q = new URLSearchParams(location.search)
+    q.delete('prompt')
+    return location.pathname + (q.toString() ? `?${q.toString()}` : '')
+  })()
+
+  useEffect(() => {
+    if (cleared || loading) return
+    if (!session) return setCleared(true)
+    void supabase!.auth.signOut({ scope: 'local' }).finally(() => setCleared(true))
+  }, [cleared, loading, session])
 
   const allowed = useQuery({
     queryKey: ['sso_check', app, ret],
@@ -34,16 +49,16 @@ export function SsoPage() {
   })
 
   useEffect(() => {
-    if (!session || allowed.data !== true || started.current) return
+    if (!cleared || !session || allowed.data !== true || started.current) return
     started.current = true
     void supabase!.rpc('sso_issue', { p_app: app, p_return: ret }).then(({ data, error: err }) => {
       clearSso()
       if (err || !data?.redirect) return setError(t('sso.failed'))
       window.location.replace(data.redirect as string)
     })
-  }, [session, allowed.data, app, ret, t])
+  }, [cleared, session, allowed.data, app, ret, t])
 
-  if (loading || allowed.isPending) return <FullPageSpinner />
+  if (loading || allowed.isPending || !cleared) return <FullPageSpinner />
   if (allowed.isError || allowed.data === false) {
     clearSso()
     return (
@@ -57,8 +72,8 @@ export function SsoPage() {
     )
   }
   if (!session) {
-    rememberSso(location.pathname + location.search)
-    return <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+    rememberSso(nextNoPrompt)
+    return <Navigate to={`/login?next=${encodeURIComponent(nextNoPrompt)}`} replace />
   }
   if (error) return <p className="mx-auto max-w-md text-red-700">{error}</p>
   return <FullPageSpinner />
