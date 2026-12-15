@@ -1,5 +1,5 @@
 -- Suất miễn phí (FOC) cho các trường, khoá CGI 05: mỗi trường một mã, gắn số suất.
---   Mã dễ nhớ = tên trường viết liền không dấu (KIMLIENA, PHUONGMAI…); nhập kiểu nào cũng được (thường/hoa, có cách).
+--   Mã ngắn = chữ viết tắt tên trường + số suất (KLA10, PM3, VM5, KT5, KL5, TVD2); nhập thường/hoa, có cách đều được.
 --   Một link đăng ký chung; thầy cô nhập mã của trường khi đăng ký. Còn suất → "Miễn phí – đã xác nhận";
 --   hết suất → "Danh sách chờ" để quản trị duyệt. Quản trị xem mỗi mã đã dùng bao nhiêu suất.
 create table if not exists public.cgi_foc_codes (
@@ -18,12 +18,12 @@ alter table public.cgi_teacher_regs add column if not exists foc_code text refer
 alter table public.cgi_teacher_regs add column if not exists foc_status text check (foc_status in ('granted', 'waitlist', 'denied'));
 
 insert into public.cgi_foc_codes (code, course, school, seats, contact) values
-  ('KIMLIENA', 'cgi05', 'TH Kim Liên A', 10, 'Đầu mối Kim Liên A'),
-  ('PHUONGMAI', 'cgi05', 'TH Phương Mai', 3, 'Đầu mối Phương Mai'),
-  ('VANMIEU', 'cgi05', 'TH Văn Miếu – Quốc Tử Giám', 5, 'Đầu mối chung (Tô Vĩnh Diện)'),
-  ('KHUONGTHUONG', 'cgi05', 'TH Khương Thượng', 5, 'Đầu mối chung (Tô Vĩnh Diện)'),
-  ('KIMLIEN', 'cgi05', 'TH Kim Liên', 5, 'Đầu mối chung (Tô Vĩnh Diện)'),
-  ('TOVINHDIEN', 'cgi05', 'TH Tô Vĩnh Diện', 2, 'Đầu mối chung (Tô Vĩnh Diện)')
+  ('KLA10', 'cgi05', 'TH Kim Liên A', 10, 'Đầu mối Kim Liên A'),
+  ('PM3', 'cgi05', 'TH Phương Mai', 3, 'Đầu mối Phương Mai'),
+  ('VM5', 'cgi05', 'TH Văn Miếu – Quốc Tử Giám', 5, 'Đầu mối chung (Tô Vĩnh Diện)'),
+  ('KT5', 'cgi05', 'TH Khương Thượng', 5, 'Đầu mối chung (Tô Vĩnh Diện)'),
+  ('KL5', 'cgi05', 'TH Kim Liên', 5, 'Đầu mối chung (Tô Vĩnh Diện)'),
+  ('TVD2', 'cgi05', 'TH Tô Vĩnh Diện', 2, 'Đầu mối chung (Tô Vĩnh Diện)')
 on conflict (code) do nothing;
 
 -- Thầy cô nhập / đổi / bỏ mã suất miễn phí cho lần đăng ký của mình (khoá của mã phải trùng khoá đăng ký).
