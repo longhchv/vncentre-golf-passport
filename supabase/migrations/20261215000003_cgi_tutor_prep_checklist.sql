@@ -415,7 +415,7 @@ insert into public.app_settings (key, value, description_vi, description_en, is_
 ]',
    'cgi.vncentre.net: mẫu checklist chuẩn bị khoá CGI (sao cho mỗi khoá mới)',
    'cgi.vncentre.net: CGI course prep checklist template (copied for each new course)', false)
-on conflict (key) do nothing;
+on conflict do nothing;
 
 -------------------------------------------------------------------------------
 -- 1. Bảng
