@@ -11,16 +11,26 @@ import { Field, FormError, Input } from '@/components/ui/form'
 import { Mascot } from '@/components/Mascot'
 import { cn } from '@/lib/utils'
 import { useMyIdentity } from '@/features/auth/providers'
-import { safeNext } from '@/features/auth/loginLink'
+import { pendingSso, safeNext } from '@/features/auth/loginLink'
 import { SIGNUP_AS_KEY } from '@/pages/auth/SignupPage'
 
-/** Vừa đăng ký là người chơi → chọn sẵn "Người chơi / phụ huynh". */
-function initialKind(): 'student' | 'adult' | null {
+/** App dành cho người lớn (HLV, giáo viên khoá CGI) gửi sang đăng nhập: chọn sẵn "Người chơi / phụ huynh". */
+const ADULT_SSO_APPS = ['cgi', 'coach']
+function fromAdultApp(next: string | null): boolean {
+  const path = (next && next.startsWith('/sso?') ? next : null) ?? pendingSso()
+  if (!path) return false
+  const app = new URLSearchParams(path.slice(path.indexOf('?') + 1)).get('app') ?? ''
+  return ADULT_SSO_APPS.includes(app)
+}
+
+/** Vừa đăng ký là người chơi, hoặc đến từ trang CGI / HLV → chọn sẵn "Người chơi / phụ huynh". */
+function initialKind(next: string | null): 'student' | 'adult' | null {
   try {
-    return localStorage.getItem(SIGNUP_AS_KEY) === 'player' ? 'adult' : null
+    if (localStorage.getItem(SIGNUP_AS_KEY) === 'player') return 'adult'
   } catch {
-    return null
+    /* bỏ qua */
   }
+  return fromAdultApp(next) ? 'adult' : null
 }
 
 const ERRORS = ['name_required', 'birth_year_invalid', 'kind_invalid']
@@ -37,7 +47,9 @@ export function WelcomePage() {
   const identity = useMyIdentity(session?.user.id)
   const [name, setName] = useState(profile?.full_name ?? '')
   const [year, setYear] = useState('')
-  const [kind, setKind] = useState<'student' | 'adult' | null>(initialKind)
+  const [kind, setKind] = useState<'student' | 'adult' | null>(() =>
+    initialKind(new URLSearchParams(window.location.search).get('next')),
+  )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
