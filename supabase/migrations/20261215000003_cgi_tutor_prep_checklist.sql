@@ -255,12 +255,12 @@ insert into public.app_settings (key, value, description_vi, description_en, is_
  {
   "id": "i25",
   "group": "Dụng cụ thực hành",
-  "title": "Gậy tập (SNAG hoặc gậy nhẹ)",
-  "q16": 16,
-  "q32": 32,
-  "unit": "gậy",
+  "title": "Set dụng cụ (gậy, target, cone, các loại mục tiêu)",
+  "q16": 4,
+  "q32": 8,
+  "unit": "set",
   "days": 5,
-  "spec": "1 gậy/học viên; có vài gậy tay trái"
+  "spec": "Lớp 16: 4 set; lớp 32 nhân đôi"
  },
  {
   "id": "i26",
@@ -270,47 +270,7 @@ insert into public.app_settings (key, value, description_vi, description_en, is_
   "q32": 120,
   "unit": "quả",
   "days": 5,
-  "spec": ""
- },
- {
-  "id": "i27",
-  "group": "Dụng cụ thực hành",
-  "title": "Cọc đánh dấu (cone)",
-  "q16": 40,
-  "q32": 80,
-  "unit": "cái",
-  "days": 5,
-  "spec": ""
- },
- {
-  "id": "i28",
-  "group": "Dụng cụ thực hành",
-  "title": "Vòng mục tiêu (hula hoop)",
-  "q16": 8,
-  "q32": 16,
-  "unit": "cái",
-  "days": 5,
-  "spec": ""
- },
- {
-  "id": "i29",
-  "group": "Dụng cụ thực hành",
-  "title": "Cờ / cột mục tiêu",
-  "q16": 4,
-  "q32": 8,
-  "unit": "cái",
-  "days": 5,
-  "spec": ""
- },
- {
-  "id": "i30",
-  "group": "Dụng cụ thực hành",
-  "title": "Thảm hoặc hố putting di động",
-  "q16": 4,
-  "q32": 8,
-  "unit": "bộ",
-  "days": 5,
-  "spec": ""
+  "spec": "Nếu set chưa kèm bóng"
  },
  {
   "id": "i31",

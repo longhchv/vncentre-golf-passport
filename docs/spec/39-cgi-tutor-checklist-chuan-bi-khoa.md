@@ -4,7 +4,7 @@
 
 ## Dữ liệu
 - `app_settings 'cgi_tutor.codes'`: mã VNC được dùng (đợt đầu VNC-001492; thêm mã anh Khang, anh Ngọc khi có).
-- `app_settings 'cgi_tutor.prep_template'`: mẫu 44 hạng mục, 7 nhóm (nhận diện, trình chiếu, flipchart & VPP, tài liệu in, video, dụng cụ thực hành, hậu cần), số lượng cho lớp 16 và 32, số ngày chuẩn bị trước.
+- `app_settings 'cgi_tutor.prep_template'`: mẫu 40 hạng mục, 7 nhóm (nhận diện, trình chiếu, flipchart & VPP, tài liệu in, video, dụng cụ thực hành, hậu cần), số lượng cho lớp 16 và 32 (dụng cụ thực hành: lớp 16 dùng 4 set gậy kèm target, cone, các loại mục tiêu; lớp 32 nhân đôi), số ngày chuẩn bị trước.
 - `cgi_prep_courses` (khoá, nhãn, ngày khai giảng, số học viên) và `cgi_prep_items` (hạng mục của từng khoá: trạng thái todo/doing/done/skip, người phụ trách, ghi chú, người sửa cuối). Không mở đọc/ghi trực tiếp, chỉ qua hàm.
 
 ## Hàm (chỉ Tutor)
