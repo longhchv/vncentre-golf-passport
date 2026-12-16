@@ -22,6 +22,10 @@ on:
         description: 'Cập nhật mẫu email đăng nhập / mời / đặt lại mật khẩu'
         type: boolean
         default: true
+      cgi_report:
+        description: 'Chỉ đếm số đăng ký khoá CGI (số liệu tổng, không in tên hay số điện thoại)'
+        type: boolean
+        default: false
 
 concurrency:
   group: supabase-deploy
@@ -90,6 +94,15 @@ jobs:
       - name: Mẫu email Supabase Auth
         if: inputs.email_templates
         run: node scripts/auth-email-templates.mjs
+
+      - name: Đếm đăng ký CGI (chỉ số liệu tổng)
+        if: inputs.cgi_report
+        run: |
+          Q="select r.course, to_char(r.created_at at time zone 'Asia/Ho_Chi_Minh','YYYY-MM-DD') as ngay, r.status, coalesce(r.foc_code,'-') as ma, coalesce(r.foc_status,'-') as suat, count(*)::text as so_luong from public.cgi_teacher_regs r group by 1,2,3,4,5 union all select 'tai-khoan-moi', to_char(u.created_at at time zone 'Asia/Ho_Chi_Minh','YYYY-MM-DD'), '-', '-', '-', count(*)::text from auth.users u where u.created_at >= '2026-12-13' group by 2 order by 1,2"
+          jq -n --arg q "$Q" '{query:$q}' > q.json
+          curl -sS -X POST "https://api.supabase.com/v1/projects/$PROJECT_REF/database/query" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" -H "Content-Type: application/json" --data @q.json > out.json
+          jq -r 'if type=="array" then (.[] | [.course,.ngay,.status,.ma,.suat,.so_luong] | join(" | ")) else . end' out.json | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Kết quả
         if: always()
