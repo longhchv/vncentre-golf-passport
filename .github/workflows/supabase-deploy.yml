@@ -83,7 +83,7 @@ jobs:
         run: supabase db push ${{ steps.preview.outputs.remote }} --yes --password "$SUPABASE_DB_PASSWORD"
 
       - name: Triển khai Edge Function
-        if: inputs.functions != ''
+        if: inputs.functions != '' && !inputs.cgi_report
         run: |
           for f in ${{ inputs.functions }}; do
             if [ ! -d "supabase/functions/$f" ]; then echo "::error::Không có function $f"; exit 1; fi
