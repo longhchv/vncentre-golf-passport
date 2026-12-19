@@ -77,6 +77,7 @@ interface ChildConsents {
   photo_required: boolean
   leaderboard_name: { granted: boolean; at: string } | null
   photo: { granted: boolean; at: string } | null
+  class_photo?: { granted: boolean; at: string } | null
 }
 
 /** Tài khoản → Quản lý đồng ý (F18): phiên bản Điều khoản/Chính sách đã đồng ý; bật/tắt đồng ý tuỳ chọn cho từng con. */
@@ -94,7 +95,7 @@ export function ConsentsCard() {
     },
   })
   const set = useMutation({
-    mutationFn: async (v: { student: string; type: 'leaderboard_name' | 'photo'; granted: boolean }) => {
+    mutationFn: async (v: { student: string; type: 'leaderboard_name' | 'photo' | 'class_photo'; granted: boolean }) => {
       const { error } = await supabase!.rpc('set_consent', { p_student_id: v.student, p_type: v.type, p_granted: v.granted })
       if (error) throw error
     },
@@ -115,6 +116,10 @@ export function ConsentsCard() {
           <Checkbox label={t('activation.consent.leaderboard')} disabled={!c.can_manage || set.isPending} checked={Boolean(c.leaderboard_name?.granted)}
             onChange={(e) => set.mutate({ student: c.student_id, type: 'leaderboard_name', granted: e.target.checked })} />
           {c.leaderboard_name && <p className="-mt-2 pl-8 text-xs text-navy/50">{formatDateTime(c.leaderboard_name.at, i18n.language)}</p>}
+          {/* Spec 37 KP2: ảnh buổi học gửi riêng cho gia đình — luôn hiện */}
+          <Checkbox label={t('claimFlow.classPhoto')} disabled={!c.can_manage || set.isPending} checked={Boolean(c.class_photo?.granted)}
+            onChange={(e) => set.mutate({ student: c.student_id, type: 'class_photo', granted: e.target.checked })} />
+          {c.class_photo && <p className="-mt-2 pl-8 text-xs text-navy/50">{formatDateTime(c.class_photo.at, i18n.language)}</p>}
           {c.photo_required && (
             <>
               <Checkbox label={t('activation.consent.photo')} disabled={!c.can_manage || set.isPending} checked={Boolean(c.photo?.granted)}

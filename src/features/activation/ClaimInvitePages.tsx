@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Mascot } from '@/components/Mascot'
 import { activationErrorText, rpc } from './api'
 import { ActivationWizard } from './ActivationWizard'
+import { ClaimFlow } from './ClaimFlow'
 
 function Message({ title, body, children }: { title: string; body?: string; children?: React.ReactNode }) {
   return (
@@ -47,6 +48,7 @@ interface ClaimLookup {
   relation?: 'guardian' | 'none'
   student_id?: string | null
   retry_minutes?: number
+  has_dob?: boolean
 }
 
 /** /c/{mã} — kích hoạt bằng mã in trên chứng nhận giấy / phiếu kết quả (F4). */
@@ -56,8 +58,11 @@ export function ClaimPage() {
   const { session, loading } = useAuth()
   const check = checkCode(claimCode, 'claim')
   const q = useQuery({
-    queryKey: ['claim_lookup', check.code, session?.user.id ?? 'anon'],
+    // Không đổi khoá theo phiên: đăng nhập giữa chừng (spec 37 KP1) không được làm mất màn đang điền
+    queryKey: ['claim_lookup', check.code],
     enabled: check.ok && !loading,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
     queryFn: () => rpc<ClaimLookup>('claim_lookup', { p_code: check.code }),
   })
 
@@ -81,9 +86,10 @@ export function ClaimPage() {
       </Message>
     )
   }
-  const next = `/c/${check.code}`
-  if (!session) return <SignInPrompt title={t('activation.profileOf', { name: r.masked_name })} subtitle={r.school_name} next={next} />
-  return <ActivationWizard kind="claim" code={check.code} maskedName={r.masked_name} schoolName={r.school_name} />
+  // KP-R3: hồ sơ chưa có ngày sinh thì báo ngay, không để phụ huynh đăng ký rồi mới biết
+  if (r.has_dob === false) return <Message title={t('claimFlow.noDobTitle')} body={t('claimFlow.blocked.no_dob')} />
+  // Spec 37 KP1: kích hoạt rút gọn 4 màn (chưa đăng nhập cũng đi thẳng vào form, không qua màn chọn đăng ký / đăng nhập)
+  return <ClaimFlow code={check.code} maskedName={r.masked_name} schoolName={r.school_name} />
 }
 
 interface InviteLookup {

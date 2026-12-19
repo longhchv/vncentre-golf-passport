@@ -22,6 +22,7 @@ import { formatCode } from '@/lib/codes'
 import { Badge } from '@/components/ui/card'
 import { StaffRecordPanel } from '@/features/staff/StaffRecordPanel'
 import type { AdminUserRow, ClassRow, RosterRow, StudentSearchRow } from '@/lib/types'
+import { PrintClaimCardsButton } from '@/features/activation/PrintClaimCardsButton'
 
 const CLASS_STAFF_ROLES = ['coach', 'head_coach', 'assistant', 'pe_teacher'] as const
 
@@ -220,6 +221,7 @@ export function ClassDetailPage() {
             >
               <Download className="h-4 w-4" /> {t('claim.exportList')}
             </Button>
+            {activeCount > 0 && <PrintClaimCardsButton classId={c.id} className={c.name} schoolName={school?.short_name || school?.name} />}
             <Button size="sm" onClick={() => setAddStudentOpen(true)}>
               <Plus className="h-4 w-4" /> {t('classes.addStudents')}
             </Button>

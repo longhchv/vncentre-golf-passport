@@ -24,6 +24,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { PrintClaimCardsButton } from '@/features/activation/PrintClaimCardsButton'
 import { formatDate } from '@/lib/i18nField'
 import { compressImage } from '@/lib/compressImage'
 import { Button } from '@/components/ui/button'
@@ -328,6 +329,7 @@ export function LiveClassPage() {
             <p className="text-sm text-navy/60">{formatDate(view.date, i18n.language)}</p>
           </div>
           <SyncPill state={queue.state} pending={queue.ops.length} onRetry={() => void queue.flush()} />
+          <PrintClaimCardsButton compact classId={classId} className={view.class.name} schoolName={view.class.school} />
           <Link to={`/coach/live/${classId}/show`} aria-label={t('classLive.show.open')} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-navy/10">
             <MonitorPlay className="h-5 w-5 text-bronze" />
           </Link>
