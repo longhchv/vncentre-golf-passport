@@ -17,7 +17,7 @@ on:
         default: '5'
       functions:
         description: 'Edge Function cần triển khai (cách nhau bằng dấu cách; để trống = không triển khai)'
-        default: 'login-link league-bridge auth-otp cls-bridge admin-users'
+        default: ''  # GitHub thay ô trống bằng giá trị mặc định, nên mặc định phải trống thì mới bỏ qua được
       email_templates:
         description: 'Cập nhật mẫu email đăng nhập / mời / đặt lại mật khẩu'
         type: boolean
