@@ -201,6 +201,7 @@ export const router = createBrowserRouter([
     { path: 'children/:studentId/gifts', lazy: page(() => import('@/features/rewards/GiftPages'), (m) => m.GiftShopPage) },
     { path: 'notifications', lazy: page(() => import('@/features/profile/ProfilePages'), (m) => m.NotificationsPage) },
     { path: 'partners', lazy: page(() => import('@/features/partners/CustomerOffers'), (m) => m.PartnerOffersPage) },
+    { path: 'peers/:studentId', lazy: page(() => import('@/features/peers/PeersPage'), (m) => m.ParentPeersPage) },
     { path: 'scholarship/:studentId', lazy: page(() => import('@/features/compete/ScholarshipPage'), (m) => m.ParentScholarshipPage) },
     { path: 'compete/:studentId', lazy: page(() => import('@/features/compete/CompetePage'), (m) => m.ParentCompetePage) },
     { path: 'training', lazy: page(() => import('@/features/training/TrainingPages'), (m) => m.TrainingHomePage) },
@@ -241,6 +242,7 @@ export const router = createBrowserRouter([
   ]),
   workspaceRoute('student', '/me', STUDENT_NAV, [
     { index: true, lazy: page(() => import('@/features/profile/ProfilePages'), (m) => m.StudentMePage) },
+    { path: 'peers', lazy: page(() => import('@/features/peers/PeersPage'), (m) => m.StudentPeersPage) },
     { path: 'scholarship', lazy: page(() => import('@/features/compete/ScholarshipPage'), (m) => m.StudentScholarshipPage) },
     { path: 'compete', lazy: page(() => import('@/features/compete/CompetePage'), (m) => m.StudentCompetePage) },
     { path: 'training', lazy: page(() => import('@/features/training/JuniorTraining'), (m) => m.StudentTrainingPage) },
