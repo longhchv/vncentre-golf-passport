@@ -5336,6 +5336,7 @@
     "noGuardian": "Hồ sơ chưa có phụ huynh nào để gửi đường dẫn."
   },
   "peers": {
+    "starsGroup": "{{a}} tuổi ({{n}} mốc)",
     "avgWeight": "Trung bình ở tuổi này: khoảng {{n}} kg",
     "wGuess": "Khoảng thường gặp là {{a}}–{{b}} kg, tạm tính theo chiều cao trung bình của tuổi. Nhập chiều cao để có khoảng đúng với mình.",
     "starsNone": "Chưa tìm được mốc ở đúng tuổi này. Bấm bên dưới để xem các tuổi gần đó.",

@@ -42,7 +42,7 @@ describe('so với bạn cùng tuổi', () => {
     expect(longestDrive('male', 10)).toEqual({ from: 10, to: 11, yards: 250, year: 2021 })
     expect(longestDrive('male', 16)).toBeNull()
     expect(starsFor(10).same.map((x) => x.name)).toContain('Tiger Woods')
-    expect(starsFor(10).same.length + starsFor(10).others.length).toBe(STARS.length)
+    expect(starsFor(10).same.length + starsFor(10).others.reduce((n, g) => n + g.list.length, 0)).toBe(STARS.length)
     expect(starsFor(10).others[0].age).toBe(2)
     for (let a = 2; a <= 17; a++) expect(starsFor(a).same.length).toBeGreaterThan(0)
     expect(starsFor(18).same).toEqual([])

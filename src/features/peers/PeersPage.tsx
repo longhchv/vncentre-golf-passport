@@ -166,7 +166,14 @@ function Body({ data, studentId, trainingTo }: { data: PeersData; studentId: str
         {stars.same.length ? stars.same.map((s) => <StarRow key={s.name} s={s} d={d} u={u} />) : <p className="text-sm text-navy/70">{t('peers.starsNone')}</p>}
         <details className="border-t border-navy/10 pt-1">
           <summary className="min-h-11 cursor-pointer py-2 font-semibold text-bronze">{t('peers.starsOther')}</summary>
-          <div className="space-y-3">{stars.others.map((s) => <StarRow key={s.name + s.age} s={s} d={d} u={u} />)}</div>
+          <div className="divide-y divide-navy/10">
+            {stars.others.map((g) => (
+              <details key={g.age}>
+                <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">{t('peers.starsGroup', { a: g.age, n: g.list.length })}</summary>
+                <div className="space-y-3 pb-3">{g.list.map((s) => <StarRow key={s.name} s={s} d={d} u={u} />)}</div>
+              </details>
+            ))}
+          </div>
         </details>
         <p className="text-xs text-navy/55">{t('peers.starsNote')}</p>
       </Card>
