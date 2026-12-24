@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ageOn, ageYards, drillForLearner, forLearner } from './ageDistance'
+import { showDistances } from './units'
+import { ageOn, ageYards, drillForLearner, forLearner, withCarry } from './ageDistance'
 
 const TEE = [100, 100, 120, 130, 140, 150, 170, 180, 200, 230, 250]
 const APR = [50, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160]
@@ -41,5 +42,14 @@ describe('khoảng cách theo tuổi', () => {
     expect(kid.steps).toEqual(['10 bóng tới 75 y, 10 bóng tới 95 y, 10 bóng tới 110 y.', '15 bóng tiếp theo đổi mục tiêu.'])
     expect(drillForLearner(d, { date_of_birth: '1989-02-02' }, '2026-12-24')).toBe(d)
     expect(drillForLearner(d, null, '2026-12-24')).toBe(d)
+  })
+  it('tee shot ghi total và carry = total − 20 yard, theo cả yard và mét', () => {
+    const c = (area: string, label_vi: string) => ({ area, level_number: 17, parts: [{ label_vi, attempts: 5, target: 4 }] })
+    const who = { date_of_birth: '2016-08-04', gender: 'male' }
+    const label = withCarry(forLearner(c('tee', 'Đi xa từ 180 y'), who, '2026-12-24'), 'vi').parts[0].label_vi
+    expect(showDistances(label, 'yard', 'vi')).toBe('Đi xa từ 150 yard (total), carry khoảng 130 yard')
+    expect(showDistances(label, 'metre', 'vi')).toBe('Đi xa từ 135 m (total), carry khoảng 120 m')
+    expect(withCarry(c('tee', 'Carry 180 y or more'), 'en').parts[0].label_vi).toBe('Total 180 y or more, carry about 160 y')
+    expect(withCarry(c('approach', 'Từ 95 y trở lên'), 'vi').parts[0].label_vi).toBe('Từ 95 y trở lên')
   })
 })

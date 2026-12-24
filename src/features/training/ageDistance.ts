@@ -56,6 +56,20 @@ export function forLearner<C extends Pick<Challenge, 'area' | 'level_number' | '
   return base ? { ...c, parts, adjusted: { age, base } } : c
 }
 
+/** Anh Long chốt 24/12/2026: quãng trên thẻ tee shot là total (cả lăn), carry = total − 20 yard. Xét đạt theo total. */
+export const ROLL_YARDS = 20
+export function withCarry<C extends Pick<Challenge, 'area' | 'level_number' | 'parts'>>(c: C, lang: 'vi' | 'en'): C {
+  if (c.area !== 'tee' || c.level_number == null || c.level_number < 10) return c
+  return {
+    ...c,
+    parts: c.parts.map((p) => {
+      const m = YARDS.exec(p.label_vi)
+      const carry = m ? Number(m[0]) - ROLL_YARDS : 0
+      return carry > 0 ? { ...p, label_vi: lang === 'en' ? `Total ${m![0]} y or more, carry about ${carry} y` : `${p.label_vi} (total), carry khoảng ${carry} y` } : p
+    }),
+  }
+}
+
 /** Bài trong thư viện ghi khoảng cách cho người lớn: mã bài → các số cần đổi. */
 const DRILL_YARDS: Partial<Record<string, number[]>> = { routine: [100, 125, 150], green: [50, 125], pitch3: [30, 40, 50] }
 const DRILL_TEXT = ['title_vi', 'title_en', 'goal_vi', 'goal_en', 'steps', 'steps_en'] as const

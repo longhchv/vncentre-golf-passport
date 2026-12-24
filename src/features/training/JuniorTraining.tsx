@@ -22,7 +22,7 @@ import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useMe, useTrainingEnabled } from './api'
 import { CoachClassForm } from './ClassForm'
-import { drillForLearner, forLearner, type Learner } from './ageDistance'
+import { drillForLearner, forLearner, withCarry, type Learner } from './ageDistance'
 import { FeedbackButton } from './Feedback'
 import { vnToday } from './planner'
 import { ShotDots, ShotTracker } from './ShotTracker'
@@ -257,6 +257,7 @@ function JuniorHome({ studentId, base, libraryTo, guardian }: { studentId: strin
   const selfCap = useSelfPointsCap()
   const toast = useToast()
   const dist = useDistances()
+  const lang = useLang()
   const student = useStudent(studentId)
   const challenges = useChallenges()
   const results = useResults(studentId)
@@ -316,7 +317,7 @@ function JuniorHome({ studentId, base, libraryTo, guardian }: { studentId: strin
           <h2 className="text-lg font-bold">{t('training.jr.waiting')}</h2>
           {waiting.map((r) => {
             const raw = challengeById.get(r.challenge_id)
-            const c = raw && dist.item(forLearner(raw, s, vnToday()))
+            const c = raw && dist.item(withCarry(forLearner(raw, s, vnToday()), lang))
             return (
               <Card key={r.id} className="space-y-2 p-4">
                 <p className="font-semibold">{c?.title_vi}</p>
@@ -492,7 +493,8 @@ export function ChallengeEntry({ studentId, challengeId, back, guardian }: { stu
   const submit = useJrRpc<{ p_student_id: string; p_challenge_id: string; p_made: number[]; p_shots: (boolean[] | null)[]; p_video_url: string | null; p_watched: boolean }, { status: Result['status']; level: { proposed: boolean } | null }>('training_submit_shots')
   const raw = challenges.data?.find((x) => x.id === challengeId)
   const dist = useDistances()
-  const c = raw && dist.item(forLearner(raw, student.data, vnToday()))
+  const lang = useLang()
+  const c = raw && dist.item(withCarry(forLearner(raw, student.data, vnToday()), lang))
   const key = `gp-shots:${studentId}:${challengeId}`
   const [edited, setEdited] = useState<ShotDraft | null | undefined>(undefined)
   const [picked, setPicked] = useState<number | null>(null)
@@ -814,7 +816,7 @@ function CoachPending({ classId }: { classId: string }) {
     },
   })
   const dist = useDistances()
-  const partsOf = (r: PendingRow) => dist.item( forLearner({ area: AREA[r.challenge_code.split('-')[1]] ?? '', level_number: r.level, parts: r.parts }, born.data?.get(r.student_id), vnToday())).parts
+  const partsOf = (r: PendingRow) => dist.item(withCarry(forLearner({ area: AREA[r.challenge_code.split('-')[1]] ?? '', level_number: r.level, parts: r.parts }, born.data?.get(r.student_id), vnToday()), lang)).parts
   if (q.isPending) return <Loading />
   if (q.isError) return <p className="text-red-700">{t('errors.loadFailed')}</p>
   if (!q.data.length) return <p className="text-navy/60">{t('training.coach.noPending')}</p>
