@@ -1,4 +1,4 @@
--- Kiểm thử so với bạn cùng tuổi (migration 20261224000048).
+-- Kiểm thử so với bạn cùng tuổi (migration 20261224000048, 050).
 create or replace function pg_temp.act_as(u uuid) returns void language plpgsql as $f$
 begin
   execute 'reset role';
@@ -24,16 +24,17 @@ begin
   begin perform public.peers_set(a, null, null, '{"dr": "x"}'); exception when sqlstate '22023' then ok := ok + 1; end;
   begin perform public.peers_set(a, null, null, '{"zz": 100}'); exception when check_violation then ok := ok + 1; end;
   begin perform 1 from public.body_measurements; exception when insufficient_privilege then ok := ok + 1; end;
-  -- Tài khoản của chính bạn: thấy chiều cao và gậy, không thấy và không ghi được cân nặng
+  if (r ->> 'self_view')::boolean then raise exception 'FAIL: bố không phải self'; end if;
+  -- Tài khoản của chính bạn: từ migration 050 cũng thấy và ghi được cân nặng
   perform pg_temp.act_as(kid);
   r := public.peers_get(a);
-  if r ->> 'weight_kg' is not null or (r ->> 'see_weight')::boolean or (r ->> 'height_cm')::numeric <> 141 then raise exception 'FAIL: con đọc %', r; end if;
-  perform public.peers_set(a, 142, null, '{"pw": 70}');
-  begin perform public.peers_set(a, null, 33); exception when insufficient_privilege then ok := ok + 1; end;
+  if (r ->> 'weight_kg')::numeric <> 32 or not (r ->> 'see_weight')::boolean or not (r ->> 'self_view')::boolean or (r ->> 'height_cm')::numeric <> 141 then raise exception 'FAIL: con đọc %', r; end if;
+  perform public.peers_set(a, 142, 33, '{"pw": 70}');
+  if (public.peers_get(a) ->> 'weight_kg')::numeric <> 33 then raise exception 'FAIL: con ghi cân nặng'; end if;
   perform pg_temp.act_as(other);
   begin perform public.peers_get(a); exception when insufficient_privilege then ok := ok + 1; end;
   begin perform public.peers_set(a, 150); exception when insufficient_privilege then ok := ok + 1; end;
   execute 'reset role';
-  if ok <> 6 then raise exception 'FAIL: chặn %', ok; end if;
+  if ok <> 5 then raise exception 'FAIL: chặn %', ok; end if;
   raise exception 'ALL_OK';
 end $$;
