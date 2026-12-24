@@ -2148,6 +2148,30 @@
     "coursesTitle": "Khoá học & Level",
     "manageTitle": "Sổ Passport và thông tin"
   },
+  "externalResults": {
+    "title": "Thành tích giải ngoài",
+    "summary": "{{total}} giải · {{wins}} lần hạng nhất · {{top3}} lần top 3",
+    "empty": "Chưa có giải nào. Ghi các giải không do VN Centre tổ chức.",
+    "add": "Thêm giải",
+    "remove": "Xoá",
+    "removeTitle": "Xoá giải này khỏi hồ sơ?",
+    "rank": "Hạng {{n}}",
+    "joined": "Tham dự",
+    "strokes": "{{n}} gậy",
+    "international": "Quốc tế",
+    "f": {
+      "event_name": "Tên giải",
+      "played_on": "Ngày thi đấu",
+      "year": "Năm (nếu chưa rõ ngày)",
+      "division": "Bảng đấu",
+      "rank": "Thứ hạng",
+      "strokes": "Tổng gậy",
+      "award": "Danh hiệu khác",
+      "source_name": "Nguồn",
+      "source_url": "Link nguồn",
+      "is_international": "Giải quốc tế"
+    }
+  },
   "scholarship": {
     "title": "Hành trang học bổng",
     "intro": "Những việc cần chuẩn bị dần để sau này xin học bổng golf. Mục có nhãn Tự động do VN Centre cập nhật; các mục còn lại bố mẹ tự đánh dấu.",

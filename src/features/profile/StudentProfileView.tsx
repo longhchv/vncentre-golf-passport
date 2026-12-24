@@ -23,6 +23,7 @@ import { CertificateViewer } from '@/features/certificates/CertificateViewer'
 import { ReportLostButton } from '@/features/orders/ReportLost'
 import { DataDeletionRequest } from '@/features/consents/Consents'
 import { LeagueAchievements } from '@/features/league/LeagueAchievements'
+import { ExternalResults } from '@/features/profile/ExternalResults'
 import { AthleteAwards, AthleteCardView, useAthleteCard } from './AthleteCard'
 import { ScholarshipChecklist } from './ScholarshipChecklist'
 import { EventExperience } from '@/features/events/EventExperience'
@@ -117,6 +118,7 @@ export function AthleteProfileView({ profile }: { profile: StudentProfile }) {
     <div className="space-y-4">
       {card.data ? <AthleteCardView card={card.data} /> : <Header profile={profile} />}
       <LeagueAchievements studentId={profile.student.id} className="w-full" />
+      <ExternalResults studentId={profile.student.id} />
       {card.data && <AthleteAwards awards={card.data.awards} />}
 
       <section id="athlete-courses" className="scroll-mt-20 space-y-3">
