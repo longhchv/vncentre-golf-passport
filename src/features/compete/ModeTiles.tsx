@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Dumbbell, GraduationCap, Trophy } from 'lucide-react'
+import { ChevronRight, Dumbbell, GraduationCap, Ruler, Trophy } from 'lucide-react'
 import { useTrainingEnabled } from '@/features/training/api'
 import { daysBetween } from '@/features/training/boost'
 import { vnToday } from '@/features/training/planner'
@@ -53,6 +53,16 @@ export function ModeTiles({ studentId, competeTo, trainingTo, scholarshipTo, adu
       )}
     </div>
     {enabled.data && next.data && !adult && <TodayCard studentId={studentId} to={`${trainingTo}/boost`} />}
+    {!adult && (
+      <Link to={scholarshipTo.replace('/scholarship', '/peers')} className="flex min-h-11 items-center gap-3 rounded-2xl border border-navy/10 bg-white p-4 shadow-sm">
+        <Ruler className="h-6 w-6 shrink-0 text-bronze" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-bold">{t('peers.title')}</span>
+          <span className="block text-sm text-navy/70">{t('peers.entry')}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-navy/40" aria-hidden />
+      </Link>
+    )}
     {roadmap.data && (
       <Link to={scholarshipTo} className="flex items-center gap-3 rounded-2xl border border-navy/10 bg-white p-4 shadow-sm">
         <GraduationCap className="h-6 w-6 shrink-0 text-bronze" aria-hidden />
