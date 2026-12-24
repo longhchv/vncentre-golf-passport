@@ -5336,6 +5336,77 @@
     "noGuardian": "Hồ sơ chưa có phụ huynh nào để gửi đường dẫn."
   },
   "peers": {
+    "course": {
+      "title": "Đường ra sân: từ mới chơi đến 18 hố",
+      "intro": "Bắt đầu ở tuổi nào cũng đi từ bậc 1. Đạt bậc nào thì bấm vào bậc đó để đánh dấu.",
+      "now": "Đang ở bậc {{n}}",
+      "all": "Đã đi hết 7 bậc",
+      "done": "Đã đạt",
+      "mark": "Đã đạt bậc này",
+      "undo": "Bỏ đánh dấu bậc {{n}}",
+      "goal": "Mục tiêu",
+      "train": "Nên tập",
+      "learn": "Nên học",
+      "toTraining": "Mở bài tập",
+      "tee": "Sân vừa sức lúc này: khoảng {{a}} {{u}} cho 9 hố, {{b}} {{u}} cho 18 hố.",
+      "teeAge": "Sân thi đấu quốc tế của tuổi này: khoảng {{n}} {{u}} cho 18 hố.",
+      "teeNone": "Nhập quãng driver ở bảng từng gậy để biết nên đánh sân dài bao nhiêu.",
+      "note": "Bậc 1–3 theo chương trình Operation 36. Đánh 9 hố trước rồi mới 18 hố là lộ trình của PGA of America. Số gậy ở bậc 4–7 do VN Centre đặt.",
+      "s1": {
+        "t": "9 hố, mỗi hố cách cờ {{y}}",
+        "g": "36 gậy hoặc ít hơn",
+        "p": "Putt 1–3 m và chip sát green.",
+        "l": "An toàn khi vung gậy, ai đánh trước, đi lại trên green."
+      },
+      "s2": {
+        "t": "9 hố, mỗi hố cách cờ {{y}}",
+        "g": "36 gậy hoặc ít hơn",
+        "p": "Chip, pitch ngắn và putt dài cho sát lỗ.",
+        "l": "Sửa dấu bóng trên green, đánh dấu và nhặt bóng."
+      },
+      "s3": {
+        "t": "9 hố, mỗi hố cách cờ {{y}}",
+        "g": "36 gậy hoặc ít hơn",
+        "p": "Cú đánh đủ vòng với wedge và gậy sắt ngắn, chọn gậy theo khoảng cách.",
+        "l": "Bóng vào bẫy cát, bóng xuống nước, cách tính gậy phạt."
+      },
+      "s4": {
+        "t": "Chơi trọn 9 hố ở tee vừa sức",
+        "g": "Đi hết 9 hố trong khoảng 2 giờ 15 phút. Quá par 5 gậy thì nhặt bóng.",
+        "p": "Phát bóng đưa bóng vào cuộc bằng driver hoặc hybrid, sắt 7.",
+        "l": "Ghi điểm, giữ nhịp chơi, chuẩn bị túi gậy."
+      },
+      "s5": {
+        "t": "9 hố trong 54 gậy, ba lần",
+        "g": "Mỗi hố trung bình 6 gậy. Đạt ba lần là sẵn sàng cho 18 hố.",
+        "p": "Giảm số hố 3 putt và cú chip hỏng.",
+        "l": "Chọn đường đánh an toàn khi gặp nước, bẫy cát."
+      },
+      "s6": {
+        "t": "Vòng 18 hố đầu tiên ở tee vừa sức",
+        "g": "108 gậy hoặc ít hơn",
+        "p": "Giữ sức và tập trung cả vòng, cú thứ hai từ fairway.",
+        "l": "Ăn uống trên sân, thói quen trước mỗi cú đánh, bình tĩnh sau hố hỏng."
+      },
+      "s7": {
+        "t": "18 hố ở độ dài sân thi đấu của tuổi",
+        "g": "Dưới 100 gậy. Lúc này các con đi giải được, nên bắt đầu bằng giải 9 hố.",
+        "p": "Tập theo điểm yếu ở mục Nên tập gì trước.",
+        "l": "Luật thi đấu, ký bảng điểm, làm quen áp lực."
+      }
+    },
+    "focus": {
+      "title": "Nên tập gì trước?",
+      "club": "{{c}}: đang {{a}} {{u}}, các bạn đi thi đấu đánh từ {{b}} {{u}}",
+      "fir_pct": "Phát vào fairway: {{a}}%, mốc {{b}}%",
+      "gir_pct": "Lên green đúng số gậy: {{a}}%, mốc {{b}}%",
+      "scramble_pct": "Cứu par quanh green: {{a}}%, mốc {{b}}%",
+      "putts_per_18": "Putt mỗi 18 hố: {{a}}, mốc {{b}}",
+      "three_putt_pct": "Số hố 3 putt: {{a}}%, mốc {{b}}%",
+      "ok": "Các gậy đã nhập đều đạt mức trung bình của tuổi. Tập tiếp để lên bậc xa.",
+      "empty": "Nhập quãng các gậy ở bảng bên dưới, app sẽ chỉ ra chỗ cần tập trước.",
+      "rounds": "Bạn mới chơi cứ theo Đường ra sân bên dưới trước. Mốc fairway, green và putt tính theo handicap, vì chưa có số liệu đáng tin cho từng tuổi. Hiện khi hồ sơ có handicap và vòng đấu ghi từng hố."
+    },
     "title": "So với bạn cùng tuổi",
     "entry": "Chiều cao, driver và từng gậy so với các bạn trên thế giới",
     "age": "{{y}} tuổi {{m}} tháng",

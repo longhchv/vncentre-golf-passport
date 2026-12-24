@@ -15,6 +15,7 @@ import { vnToday } from '@/features/training/planner'
 import { errorMessage } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { CourseSteps, FocusCard } from './CourseSteps'
 import { ageFrom, clubRow, CLUBS, heightScale, longestDrive, starsFor, weightScale, type Club, type Reach, type Sex } from './peers'
 
 export interface PeersData {
@@ -54,14 +55,14 @@ function Page({ studentId, home }: { studentId: string; home: string }) {
       <h1 className="text-2xl font-bold">{t('peers.title')}</h1>
       {q.isPending ? <p className="text-navy/60">{t('common.loading')}</p>
         : q.isError ? <FormError message={errorMessage(q.error, t)} />
-          : <Body data={q.data} studentId={studentId} />}
+          : <Body data={q.data} studentId={studentId} trainingTo={home === '/me' ? '/me/training' : `/app/training/kid/${studentId}`} />}
     </div>
   )
 }
 
 const num = (s: string) => { const n = Number(s.replace(',', '.')); return s.trim() === '' ? null : Number.isFinite(n) ? n : NaN }
 
-function Body({ data, studentId }: { data: PeersData; studentId: string }) {
+function Body({ data, studentId, trainingTo }: { data: PeersData; studentId: string; trainingTo: string }) {
   const { t, i18n } = useTranslation()
   const unit = useUnit()
   const known = data.gender === 'male' || data.gender === 'female' ? data.gender : null
@@ -97,6 +98,9 @@ function Body({ data, studentId }: { data: PeersData; studentId: string }) {
           </div>
         )}
       </div>
+
+      <FocusCard studentId={studentId} sex={sex} age={a} clubs={data.clubs} trainingTo={trainingTo} />
+      {drv && <CourseSteps studentId={studentId} sex={sex} years={age.years} driver={mine} canEdit={data.can_edit} trainingTo={trainingTo} />}
 
       {h && (
         <Card className="space-y-3 p-4">
