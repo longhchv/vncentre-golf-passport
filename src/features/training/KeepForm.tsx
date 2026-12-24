@@ -19,6 +19,9 @@ import { errorMessage } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useTrainingEnabled } from './api'
+import { drillForLearner } from './ageDistance'
+import { UnitToggle } from './UnitToggle'
+import { useDistances } from './units'
 import { FeedbackButton } from './Feedback'
 import { shortDate } from './format'
 import { hits } from './junior'
@@ -44,7 +47,7 @@ function useKeepData(studentId: string) {
     enabled: Boolean(studentId),
     queryFn: async () => {
       const [st, lv, plan, split, drills, limits, done, checks, flags, coach, edit] = await Promise.all([
-        db().from('students').select('full_name, date_of_birth, birth_year').eq('id', studentId).single(),
+        db().from('students').select('full_name, date_of_birth, birth_year, gender').eq('id', studentId).single(),
         db().rpc('training_current_level', { p_student_id: studentId }),
         db().from('training_keep_plans').select('option, days, minutes_per_day, places, light_until, coach_week_hours, is_active').eq('student_id', studentId).maybeSingle(),
         db().from('training_keep_split').select('*').eq('is_active', true).order('sort_order'),
@@ -57,13 +60,13 @@ function useKeepData(studentId: string) {
         db().rpc('training_keep_can_edit', { p_student_id: studentId }),
       ])
       for (const r of [st, lv, plan, split, drills, limits, done, checks, flags]) if (r.error) throw r.error
-      const s = st.data as { full_name: string; date_of_birth: string | null; birth_year: number | null }
+      const s = st.data as { full_name: string; date_of_birth: string | null; birth_year: number | null; gender: string | null }
       const born = s.date_of_birth ? new Date(s.date_of_birth) : s.birth_year ? new Date(`${s.birth_year}-07-01`) : null
       const age = born ? Math.floor((Date.parse(today) - born.getTime()) / (365.25 * 864e5)) : null
       return {
         name: s.full_name, age, level: Number(lv.data ?? 1),
         plan: plan.data as KeepPlan | null,
-        split: split.data as KeepSplit[], drills: drills.data as KeepDrill[], limits: limits.data as AgeLimit[],
+        split: split.data as KeepSplit[], drills: (drills.data as KeepDrill[]).map((x) => drillForLearner(x, s, today)), limits: limits.data as AgeLimit[],
         done: new Set((done.data as { day: string; item_key: string }[]).map((d) => `${d.day}|${d.item_key}`)),
         checks: checks.data as KeepCheck[],
         overload: (flags.data ?? []).length > 0,
@@ -108,6 +111,7 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
   const challenges = useChallenges()
   const results = useResults(studentId)
   const d = q.data
+  const dist = useDistances()
   const loc = (o: object, f: string) => { const r = o as Record<string, unknown>; return String((lang === 'en' && r[`${f}_en`]) || r[`${f}_vi`] || '') }
 
   // Thiết lập
@@ -214,7 +218,7 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
 
   return (
     <div className="mx-auto max-w-lg space-y-5">
-      <Link to={base} className="inline-flex items-center gap-1 text-sm font-semibold text-bronze"><ChevronLeft className="h-4 w-4" /> {t('training.back')}</Link>
+      <div className="flex items-center justify-between gap-3"><Link to={base} className="inline-flex items-center gap-1 text-sm font-semibold text-bronze"><ChevronLeft className="h-4 w-4" /> {t('training.back')}</Link><UnitToggle /></div>
       <div>
         <h1 className="text-2xl font-bold">{t('training.keep.title')}</h1>
         <p className="text-sm text-navy/60">{t('training.keep.for', { name: d.name, level: d.level })}{d.age != null ? ` · ${t('training.keep.age', { n: d.age })}` : ''}</p>
@@ -288,7 +292,7 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
           {d.overload && <p className="rounded-lg bg-gold/15 p-2 text-sm">{t('training.keep.overloadOn')}</p>}
           {nextCard && (
             <Link to={`${base}/c/${nextCard.id}`} className="block rounded-lg border border-bronze/40 p-2 text-sm">
-              <span className="font-semibold">{t('training.keep.cardOfWeek')}</span> {loc(nextCard, 'title')}
+              <span className="font-semibold">{t('training.keep.cardOfWeek')}</span> {dist.text(loc(nextCard, 'title'))}
             </Link>
           )}
           {week.map((day) => {
@@ -312,7 +316,7 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
                         </button>
                         <div className="text-sm">
                           <p><span className="font-semibold">{areaName(it.area)}</span> · {it.minutes} {t('training.keep.min')}</p>
-                          {it.drill && <p className="text-navy/60">{loc(it.drill, 'title')}</p>}
+                          {it.drill && <p className="text-navy/60">{dist.text(loc(it.drill, 'title'), true)}</p>}
                         </div>
                       </li>
                     )
@@ -347,7 +351,7 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
             <div className="space-y-3 border-t border-navy/10 pt-3">
               {(['putt', 'chip', 'long'] as const).map((k) => (
                 <div key={k} className="space-y-2">
-                  <p className="font-semibold">{t(`training.test.${k}`)}</p>
+                  <p className="font-semibold">{dist.text(t(`training.test.${k}`))}</p>
                   <ShotTracker label={t(`training.test.${k}`)} shots={test[k]} attempts={5} onChange={(v) => setTest({ ...test, [k]: v })} />
                 </div>
               ))}
