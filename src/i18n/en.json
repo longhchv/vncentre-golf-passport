@@ -5336,6 +5336,7 @@
     "noGuardian": "This record has no parent to send a link to."
   },
   "peers": {
+    "starsGroup": "Age {{a}} ({{n}})",
     "avgWeight": "Average at this age: about {{n}} kg",
     "wGuess": "The usual range is {{a}}–{{b}} kg, based on average height for the age. Enter a height for your own range.",
     "starsNone": "No milestone found at exactly this age. Tap below for nearby ages.",
