@@ -5336,6 +5336,12 @@
     "noGuardian": "Hồ sơ chưa có phụ huynh nào để gửi đường dẫn."
   },
   "peers": {
+    "avgWeight": "Trung bình ở tuổi này: khoảng {{n}} kg",
+    "wGuess": "Khoảng thường gặp là {{a}}–{{b}} kg, tạm tính theo chiều cao trung bình của tuổi. Nhập chiều cao để có khoảng đúng với mình.",
+    "starsNone": "Chưa tìm được mốc ở đúng tuổi này. Bấm bên dưới để xem các tuổi gần đó.",
+    "starsOther": "Xem các tuổi khác",
+    "starTall": "cao {{n}} cm",
+    "starsNote": "Đây là những tài năng hiếm, để lấy cảm hứng chứ không phải mức phải đạt. Quãng đánh lấy theo báo đăng; chưa có nguồn nào công bố đủ từng gậy lúc nhỏ.",
     "course": {
       "title": "Đường ra sân: từ mới chơi đến 18 hố",
       "intro": "Bắt đầu ở tuổi nào cũng đi từ bậc 1. Đạt bậc nào thì bấm vào bậc đó để đánh dấu.",
@@ -5435,14 +5441,14 @@
     "taller": "Cao hơn khoảng {{n}} trong 100 bạn cùng tuổi",
     "grow": "Mỗi bạn lớn một nhịp khác nhau: có bạn cao sớm, có bạn cao muộn.",
     "wRange": "Với chiều cao {{h}} cm, khoảng thường gặp là {{a}}–{{b}} kg",
-    "wNeed": "Nhập chiều cao trước để xem khoảng cân nặng thường gặp.",
     "wBand": {
+      "withParents": "Ngoài khoảng thường gặp. Con xem cùng bố mẹ nhé.",
       "under": "Nhẹ hơn khoảng thường gặp",
       "ok": "Trong khoảng thường gặp",
       "over": "Nặng hơn khoảng thường gặp",
       "muchOver": "Nặng hơn nhiều so với khoảng thường gặp"
     },
-    "wPrivate": "Chỉ bố mẹ (người giám hộ) thấy mục cân nặng. Tài khoản của con và HLV không thấy.",
+    "wPrivate": "Bố mẹ và chính con xem được mục cân nặng. HLV không thấy.",
     "doctor": "Số này chỉ để tham khảo, không phải chẩn đoán. Nếu băn khoăn, gia đình nên hỏi bác sĩ nhi trước khi đổi chế độ ăn.",
     "driver": "Driver: mình ở bậc nào?",
     "avgDriver": "Trung bình khoảng {{n}} {{u}}.",
@@ -5470,8 +5476,7 @@
     "aw": "AW (52°)",
     "sw": "SW (56°)",
     "lw": "LW (60°)",
-    "stars": "Golfer nổi tiếng ở tuổi này",
-    "starsNext": "Golfer nổi tiếng năm {{n}} tuổi",
+    "stars": "Golfer nổi tiếng lúc {{n}} tuổi",
     "starAge": "{{n}} tuổi",
     "sources": "Số liệu lấy từ đâu?",
     "srcBody": "Chiều cao, cân nặng: chuẩn tăng trưởng WHO 2007 cho 5–19 tuổi (cân nặng xét theo BMI).",

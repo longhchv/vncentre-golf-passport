@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { ageFrom, averageDriver, clubRow, CLUBS, heightScale, longestDrive, starsFor, weightScale } from './peers'
+import { ageFrom, averageDriver, clubRow, CLUBS, heightScale, longestDrive, weightScale } from './peers'
+import { STARS, starsFor } from './stars'
 
 describe('so với bạn cùng tuổi', () => {
   it('tuổi theo năm và tháng; chỉ có năm sinh thì ước lượng', () => {
@@ -19,7 +20,8 @@ describe('so với bạn cùng tuổi', () => {
     expect(w).toMatchObject({ low: 27, mid: 32, high: 36, veryHigh: 42, band: 'ok' })
     expect(weightScale('male', 10, 140, 26)!.band).toBe('under')
     expect(weightScale('male', 10, 140, 39)!.band).toBe('over')
-    expect(weightScale('male', 10, null, 32)).toBeNull()
+    // WHO: cân nặng trung vị nam 10 tuổi 31,2 kg
+    expect(weightScale('male', 10, null, 32)).toMatchObject({ guess: true, average: 31, band: null })
   })
   it('driver: khớp mốc đã đo, tăng theo tuổi', () => {
     expect(Math.round(averageDriver('female', 10.5)!)).toBe(164)
@@ -39,8 +41,10 @@ describe('so với bạn cùng tuổi', () => {
   it('kỷ lục và mốc golfer nổi tiếng', () => {
     expect(longestDrive('male', 10)).toEqual({ from: 10, to: 11, yards: 250, year: 2021 })
     expect(longestDrive('male', 16)).toBeNull()
-    expect(starsFor(10)[0].vi).toContain('Tiger')
-    expect(starsFor(12).map((s) => s.age)).toEqual([14, 14])
-    expect(starsFor(16)).toEqual([])
+    expect(starsFor(10).same.map((x) => x.name)).toContain('Tiger Woods')
+    expect(starsFor(10).same.length + starsFor(10).others.length).toBe(STARS.length)
+    expect([9, 11]).toContain(starsFor(10).others[0].age)
+    expect(starsFor(6).same).toEqual([])
+    for (const x of STARS) expect(x.url).toMatch(/^https:/)
   })
 })
