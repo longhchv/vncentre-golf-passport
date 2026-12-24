@@ -22,8 +22,11 @@ import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useMe, useTrainingEnabled } from './api'
 import { CoachClassForm } from './ClassForm'
+import { forLearner, type Learner } from './ageDistance'
 import { FeedbackButton } from './Feedback'
-import { cardState, partsMet, type CardState, type Challenge, type Part, type Result } from './junior'
+import { vnToday } from './planner'
+import { ShotTracker } from './ShotTracker'
+import { cardState, hits, parseDraft, partsMet, SHOT_MAX, type ShotDraft, type CardState, type Challenge, type Part, type Result } from './junior'
 
 const db = () => supabase!
 
@@ -79,13 +82,13 @@ function useStudent(studentId: string) {
     enabled: Boolean(studentId),
     queryFn: async () => {
       const [s, lv, enter] = await Promise.all([
-        db().from('students').select('id, full_name, student_code').eq('id', studentId).single(),
+        db().from('students').select('id, full_name, student_code, date_of_birth, gender').eq('id', studentId).single(),
         db().rpc('training_current_level', { p_student_id: studentId }),
         db().rpc('training_can_enter', { p_student_id: studentId }),
       ])
       if (s.error) throw s.error
       if (lv.error) throw lv.error
-      return { ...(s.data as { id: string; full_name: string; student_code: string | null }), level: Number(lv.data ?? 1), canEnter: Boolean(enter.data) }
+      return { ...(s.data as { id: string; full_name: string; student_code: string | null; date_of_birth: string | null; gender: string | null }), level: Number(lv.data ?? 1), canEnter: Boolean(enter.data) }
     },
   })
 }
@@ -309,7 +312,8 @@ function JuniorHome({ studentId, base, libraryTo, guardian }: { studentId: strin
         <section className="space-y-2">
           <h2 className="text-lg font-bold">{t('training.jr.waiting')}</h2>
           {waiting.map((r) => {
-            const c = challengeById.get(r.challenge_id)
+            const raw = challengeById.get(r.challenge_id)
+            const c = raw && forLearner(raw, s, vnToday())
             return (
               <Card key={r.id} className="space-y-2 p-4">
                 <p className="font-semibold">{c?.title_vi}</p>
@@ -466,6 +470,14 @@ export function Stepper({ value, max, onChange, label }: { value: number; max: n
   )
 }
 
+/** Bộ nhớ trên máy có thể bị chặn: khi đó chỉ mất phần giữ bản ghi dở, vẫn ghi và lưu bình thường. */
+function readDraft(key: string, parts: Part[]) {
+  try { return parseDraft(localStorage.getItem(key), vnToday(), parts) } catch { return null }
+}
+function writeDraft(key: string, d: ShotDraft | null) {
+  try { if (d) localStorage.setItem(key, JSON.stringify(d)); else localStorage.removeItem(key) } catch { /* không có bộ nhớ */ }
+}
+
 const YT = /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//i
 
 export function ChallengeEntry({ studentId, challengeId, back, guardian }: { studentId: string; challengeId: string; back: string; guardian?: boolean }) {
@@ -475,15 +487,25 @@ export function ChallengeEntry({ studentId, challengeId, back, guardian }: { stu
   const challenges = useChallenges()
   const results = useResults(studentId)
   const submit = useJrRpc<{ p_student_id: string; p_challenge_id: string; p_made: number[]; p_video_url: string | null; p_watched: boolean }, { status: Result['status']; level: { proposed: boolean } | null }>('training_submit_result')
-  const c = challenges.data?.find((x) => x.id === challengeId)
-  const [made, setMade] = useState<number[] | null>(null)
+  const raw = challenges.data?.find((x) => x.id === challengeId)
+  const c = raw && forLearner(raw, student.data, vnToday())
+  const key = `gp-shots:${studentId}:${challengeId}`
+  const [edited, setEdited] = useState<ShotDraft | null | undefined>(undefined)
+  const [picked, setPicked] = useState<number | null>(null)
   const [video, setVideo] = useState('')
   const [watched, setWatched] = useState(false)
   const [err, setErr] = useState<string | null>(null)
 
   if (student.isPending || challenges.isPending || results.isPending) return <Loading />
   if (!c || !student.data) return <Page title={t('training.title')} back={back}><p className="text-navy/60">{t('errors.loadFailed')}</p></Page>
-  const values = made ?? c.parts.map(() => 0)
+  const empty: ShotDraft = { day: vnToday(), shots: c.parts.map(() => []), counts: c.parts.map(() => 0) }
+  const draft = (edited === undefined ? readDraft(key, c.parts) : edited) ?? empty
+  const update = (d: ShotDraft | null) => { setEdited(d); writeDraft(key, d) }
+  const byShot = (p: Part) => p.attempts <= SHOT_MAX
+  const values = c.parts.map((p, i) => (byShot(p) ? hits(draft.shots[i]) : draft.counts[i]))
+  const missing = c.parts.reduce((n, p, i) => n + (byShot(p) ? p.attempts - draft.shots[i].length : 0), 0)
+  const open = (i: number) => byShot(c.parts[i]) && draft.shots[i].length < c.parts[i].attempts
+  const active = picked != null && open(picked) ? picked : c.parts.findIndex((_, i) => open(i))
   const mine = (results.data ?? []).filter((r) => r.challenge_id === c.id)
   const state = cardState(mine)
   const met = partsMet(c.parts, values)
@@ -499,6 +521,7 @@ export function ChallengeEntry({ studentId, challengeId, back, guardian }: { stu
         {c.is_provisional && <Badge>{t('training.jr.provisional')}</Badge>}
       </div>
       {c.how_vi && <p className="whitespace-pre-line text-navy/80">{c.how_vi}</p>}
+      {c.adjusted && <p className="rounded-xl bg-gold/15 p-3 text-sm">{t('training.shot.ageNote', { age: c.adjusted.age, base: c.adjusted.base })}</p>}
       <p className="text-sm text-navy/60">{t('training.jr.pointsLine', { n: c.points_reward })}</p>
 
       {c.verify === 'coach' ? (
@@ -508,14 +531,20 @@ export function ChallengeEntry({ studentId, challengeId, back, guardian }: { stu
       ) : (
         <Card className="space-y-4 p-5">
           {c.parts.map((p, i) => (
-            <div key={i} className="space-y-1">
+            <div key={i} className={cn('space-y-2', i > 0 && 'border-t border-navy/10 pt-4')}>
               <p className="font-semibold">{p.label_vi}</p>
               <p className="text-sm text-navy/60">{t('training.jr.partGoal', { target: p.target, attempts: p.attempts })}{p.provisional && ` · ${t('training.jr.provisional')}`}</p>
-              <Stepper label={p.label_vi} value={values[i]} max={p.attempts} onChange={(n) => setMade(values.map((v, j) => (j === i ? n : v)))} />
+              {byShot(p) ? (
+                <ShotTracker label={p.label_vi} shots={draft.shots[i]} attempts={p.attempts} target={p.target} active={active === i}
+                  onActivate={() => setPicked(i)}
+                  onChange={(s) => { setPicked(i); update({ ...draft, shots: draft.shots.map((v, j) => (j === i ? s : v)) }) }} />
+              ) : (
+                <Stepper label={p.label_vi} value={values[i]} max={p.attempts} onChange={(n) => update({ ...draft, counts: draft.counts.map((v, j) => (j === i ? n : v)) })} />
+              )}
             </div>
           ))}
-          <p className={cn('text-sm font-semibold', met ? 'text-emerald-800' : 'text-navy/60')}>{met ? t('training.jr.metYes') : t('training.jr.metNo')}</p>
-          {c.verify === 'video_or_adult' && met && (
+          <p className={cn('text-sm font-semibold', met ? 'text-emerald-800' : 'text-navy/60')}>{missing > 0 ? t('training.shot.missing', { n: missing }) : met ? t('training.jr.metYes') : t('training.jr.metNo')}</p>
+          {c.verify === 'video_or_adult' && met && missing === 0 && (
             <>
               <Field label={t('training.jr.video')} error={badVideo ? t('training.jr.videoBad') : null}>
                 <Input type="url" inputMode="url" placeholder="https://youtu.be/…" value={video} onChange={(e) => setVideo(e.target.value)} />
@@ -527,7 +556,7 @@ export function ChallengeEntry({ studentId, challengeId, back, guardian }: { stu
           <FormError message={err} />
           <Button
             size="full"
-            disabled={submit.isPending || badVideo}
+            disabled={submit.isPending || badVideo || missing > 0}
             onClick={() => {
               setErr(null)
               submit.mutate(
@@ -536,7 +565,7 @@ export function ChallengeEntry({ studentId, challengeId, back, guardian }: { stu
                   onSuccess: (r) => {
                     toast(t(`training.jr.saved.${r.status}`))
                     if (r.level?.proposed) toast(t('training.jr.proposed'))
-                    setMade(null); setVideo(''); setWatched(false)
+                    update(null); setPicked(null); setVideo(''); setWatched(false)
                   },
                   onError: (e) => setErr(jrError(e, t)),
                 },
@@ -647,7 +676,7 @@ function Library({ back }: { back: string }) {
 // ---------------------------------------------------------------- HLV: tập luyện của lớp
 
 interface ProgressRow { student_id: string; full_name: string; student_code: string | null; level: number; total: number; done: number; pending: number; proposed: boolean }
-interface PendingRow { id: string; student_id: string; full_name: string; title_vi: string; level: number; parts: Part[]; made: number[]; video_url: string | null; submitted_as: Result['submitted_as']; created_at: string }
+interface PendingRow { id: string; student_id: string; full_name: string; challenge_code: string; title_vi: string; level: number; parts: Part[]; made: number[]; video_url: string | null; submitted_as: Result['submitted_as']; created_at: string }
 interface CoachAssignment { id: string; title_vi: string; body_vi: string | null; due_date: string | null; points: number; in_class: boolean; challenge_id: string | null; created_at: string; marks: { student_id: string; confirmed_at: string | null }[] }
 
 export function CoachClassTrainingPage() {
@@ -739,6 +768,9 @@ function CoachProgress({ classId }: { classId: string }) {
   )
 }
 
+/** Mã thẻ level 10–20 (L17-TEE…) → nhóm thẻ có khoảng cách theo tuổi. */
+const AREA: Partial<Record<string, string>> = { TEE: 'tee', APR: 'approach', PIT: 'pitch' }
+
 function CoachPending({ classId }: { classId: string }) {
   const { t } = useTranslation()
   const toast = useToast()
@@ -753,6 +785,17 @@ function CoachPending({ classId }: { classId: string }) {
   })
   const review = useJrRpc<{ p_result_id: string; p_approve: boolean; p_note: string | null }>('training_review_result')
   const [note, setNote] = useState<Record<string, string>>({})
+  const ids = [...new Set((q.data ?? []).map((r) => r.student_id))]
+  const born = useQuery({
+    queryKey: ['training_pending_born', ids.join()],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const { data, error } = await db().from('students').select('id, date_of_birth, gender').in('id', ids)
+      if (error) throw error
+      return new Map((data as ({ id: string } & Learner)[]).map((x) => [x.id, x]))
+    },
+  })
+  const partsOf = (r: PendingRow) => forLearner({ area: AREA[r.challenge_code.split('-')[1]] ?? '', level_number: r.level, parts: r.parts }, born.data?.get(r.student_id), vnToday()).parts
   if (q.isPending) return <Loading />
   if (q.isError) return <p className="text-red-700">{t('errors.loadFailed')}</p>
   if (!q.data.length) return <p className="text-navy/60">{t('training.coach.noPending')}</p>
@@ -765,7 +808,7 @@ function CoachPending({ classId }: { classId: string }) {
             <span className="text-sm text-navy/60">{t('training.jr.level', { n: r.level })} · {t(`training.jr.by.${r.submitted_as}`)}</span>
           </div>
           <p>{r.title_vi}</p>
-          <p className="text-sm text-navy/70">{r.parts.map((p, i) => `${p.label_vi}: ${r.made[i]}/${p.attempts} (${t('training.coach.need', { n: p.target })})`).join(' · ')}</p>
+          <p className="text-sm text-navy/70">{partsOf(r).map((p, i) => `${p.label_vi}: ${r.made[i]}/${p.attempts} (${t('training.coach.need', { n: p.target })})`).join(' · ')}</p>
           {r.video_url ? <VideoLink url={r.video_url} /> : <p className="text-sm text-navy/50">{t('training.coach.noVideo')}</p>}
           <Input placeholder={t('training.coach.note')} value={note[r.id] ?? ''} onChange={(e) => setNote({ ...note, [r.id]: e.target.value })} />
           <div className="flex gap-2">

@@ -21,7 +21,9 @@ import { cn } from '@/lib/utils'
 import { useTrainingEnabled } from './api'
 import { FeedbackButton } from './Feedback'
 import { shortDate } from './format'
-import { Stepper, useChallenges, useResults } from './JuniorTraining'
+import { hits } from './junior'
+import { useChallenges, useResults } from './JuniorTraining'
+import { ShotTracker } from './ShotTracker'
 import {
   OPTION_PRESET, PLACES, WEEK_ORDER, ageLimitFor, buildWeek, checkDue, dateOfWeekday, planWarnings, weekHoursLimit,
   type AgeLimit, type KeepDrill, type KeepOption, type KeepSplit, type Place,
@@ -148,12 +150,12 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
   })
 
   // Kiểm tra định kỳ
-  const [test, setTest] = useState({ putt: 0, chip: 0, long: 0, nine: '' })
+  const [test, setTest] = useState({ putt: [] as boolean[], chip: [] as boolean[], long: [] as boolean[], nine: '' })
   const [checkResult, setCheckResult] = useState<string | null>(null)
   const check = useMutation({
     mutationFn: async () => {
       const { data, error } = await db().rpc('training_keep_record_check', {
-        p_student_id: studentId, p_putt: test.putt, p_chip: test.chip, p_long: test.long,
+        p_student_id: studentId, p_putt: hits(test.putt), p_chip: hits(test.chip), p_long: hits(test.long),
         p_nine_to_par: test.nine.trim() === '' ? null : Number(test.nine),
       })
       if (error) throw error
@@ -343,14 +345,17 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
           )}
           {d.canEdit && (due || checkResult) && (
             <div className="space-y-3 border-t border-navy/10 pt-3">
-              <Field label={t('training.test.putt')}><Stepper label="putt" value={test.putt} max={5} onChange={(n) => setTest({ ...test, putt: n })} /></Field>
-              <Field label={t('training.test.chip')}><Stepper label="chip" value={test.chip} max={5} onChange={(n) => setTest({ ...test, chip: n })} /></Field>
-              <Field label={t('training.test.long')}><Stepper label="long" value={test.long} max={5} onChange={(n) => setTest({ ...test, long: n })} /></Field>
+              {(['putt', 'chip', 'long'] as const).map((k) => (
+                <div key={k} className="space-y-2">
+                  <p className="font-semibold">{t(`training.test.${k}`)}</p>
+                  <ShotTracker label={t(`training.test.${k}`)} shots={test[k]} attempts={5} onChange={(v) => setTest({ ...test, [k]: v })} />
+                </div>
+              ))}
               <Field label={t('training.keep.nineToPar')} className="max-w-48">
                 <Input inputMode="numeric" value={test.nine} onChange={(e) => setTest({ ...test, nine: e.target.value.replace(/[^\d-]/g, '') })} />
               </Field>
               {checkResult && <p className="font-semibold">{t(`training.keep.resultLine.${checkResult}`)}</p>}
-              <Button disabled={check.isPending} onClick={() => check.mutate()}>{t('training.keep.saveCheck')}</Button>
+              <Button disabled={check.isPending || test.putt.length + test.chip.length + test.long.length < 15} onClick={() => check.mutate()}>{t('training.keep.saveCheck')}</Button>
             </div>
           )}
         </Card>
