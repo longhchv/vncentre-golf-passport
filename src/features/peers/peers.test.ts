@@ -46,7 +46,11 @@ describe('so với bạn cùng tuổi', () => {
     expect(starsFor(10).others[0].age).toBe(2)
     for (let a = 2; a <= 17; a++) expect(starsFor(a).same.length).toBeGreaterThan(0)
     expect(starsFor(18).same).toEqual([])
-    expect(starsFor(5).same[0]).toMatchObject({ name: 'Vũ Khôi', videos: [[expect.stringContaining('youtube.com')], [expect.any(String)], [expect.any(String)]].map(([u]) => [u, expect.any(String), expect.any(String)]) })
+    expect(starsFor(5).same[0].name).toBe('Vũ Khôi')
+    for (const x of STARS) for (const [u, vi, en] of x.videos ?? []) {
+      expect(u).toMatch(/^https:\/\/www\.youtube\.com\/(watch\?v=|shorts\/)[\w-]{11}$/)
+      expect(vi && en).toBeTruthy()
+    }
     expect(new Set(STARS.map((x) => x.name + x.age)).size).toBe(STARS.length)
     expect(STARS.map((x) => x.age)).toEqual(STARS.map((x) => x.age).sort((a, b) => a - b))
     for (const x of STARS) expect(x.url).toMatch(/^https?:/)

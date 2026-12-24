@@ -169,7 +169,7 @@ function Body({ data, studentId, trainingTo }: { data: PeersData; studentId: str
           <div className="divide-y divide-navy/10">
             {stars.others.map((g) => (
               <details key={g.age}>
-                <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">{t('peers.starsGroup', { a: g.age, n: g.list.length })}</summary>
+                <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">{t('peers.starsGroup', { a: g.age, n: g.list.length })}{g.videos > 0 && <span className="ml-2 text-sm text-bronze">▶ {t('peers.starsVideos', { n: g.videos })}</span>}</summary>
                 <div className="space-y-3 pb-3">{g.list.map((s) => <StarRow key={s.name} s={s} d={d} u={u} />)}</div>
               </details>
             ))}
