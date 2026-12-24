@@ -6,6 +6,8 @@ export interface Star {
   age: number; name: string; vi: string; en: string
   hits?: { club: 'dr' | 'wedge'; yards: number; vi: string; en: string }[]
   cm?: number; url: string; source: string; more?: [string, string]
+  /** Video để các bạn cùng tuổi xem: [link, tên vi, tên en]. */
+  videos?: [string, string, string][]
 }
 const ST = { url: 'https://archive.seattletimes.com/archive/19900902/1090914/at-14-tiger-woods-is-tiger-with-capital-tee', source: 'Seattle Times' }
 export const STARS: Star[] = [
@@ -37,6 +39,12 @@ export const STARS: Star[] = [
   { age: 4, name: 'Philip Francis', vi: 'Thắng giải đầu tiên, ở nhóm 8 tuổi trở xuống.', en: 'Won his first event, in an 8-and-under field.', url: 'https://en.wikipedia.org/wiki/Philip_Francis_(golfer)', source: 'Wikipedia' },
   { age: 4, name: 'Corey Conners', vi: 'Lần đầu chơi golf.', en: 'Played golf for the first time.', url: 'https://www.golfmonthly.com/tour/corey-conners-golfer-facts-bio-wins-career-earnings', source: 'Golf Monthly' },
   { age: 4, name: 'Ruoning Yin', vi: 'Lần đầu theo bố mẹ ra sân golf. Hơn 10 tuổi mới tập thật.', en: 'First visited a golf course with her parents. Took it up properly after turning 10.', url: 'https://www.essentiallysports.com/golf-news-thats-why-i-really-started-pumped-with-confidence-lpga-tour-champ-ruoning-yin-narrates-how-her-inspiring-journey-into-golf-began/', source: 'EssentiallySports' },
+  // Anh Long (bố) yêu cầu thêm 24/12/2026; video do nhà sản xuất chương trình đăng công khai.
+  { age: 5, name: 'Vũ Khôi', vi: 'Golfer nhí Việt Nam vào Top 10 Siêu Tài Năng Nhí mùa 3: đánh bóng qua khe rộng 7 cm, bịt mắt phát bóng, đánh qua cánh quạt cối xay gió.', en: 'Vietnamese junior who reached the Top 10 of Super 10 season 3: hit through a 7 cm gap, played blindfolded and hit past turning windmill blades.', url: 'https://vietnamgolfmagazine.net/vi/vu-khoi-golfer-nhi-sieu-tai-nang-bit-mat-phat-bong', source: 'Vietnam Golf Magazine', more: ['https://thanhnien.vn/tran-thanh-bi-cau-be-5-tuoi-phan-nan-khi-lam-giam-khao-post1491898.html', 'Thanh Niên'], videos: [
+    ['https://www.youtube.com/watch?v=LiwVSgQZqz0', 'Hành trình vào Top 10 (36 phút)', 'The road to the Top 10 (36 min)'],
+    ['https://www.youtube.com/watch?v=1jM4X5xSOmE', 'Các cú đánh hay nhất (19 phút)', 'Best shots (19 min)'],
+    ['https://www.youtube.com/shorts/GYLxuBnVclU', 'Đánh qua cánh quạt (video ngắn)', 'Past the windmill (short)'],
+  ] },
   { age: 5, name: 'Arnold Palmer', vi: 'Đứng ở tee hố 6, nhận năm xu để phát bóng qua mương giúp người lớn.', en: 'Stood by the sixth tee and drove balls over a ditch for a nickel.', hits: [{ club: 'dr', yards: 120, vi: 'mương cách tee chừng này', en: 'distance to the ditch' }], url: 'https://fortune.com/2016/09/25/arnold-palmer-dies-obituary/', source: 'Fortune' },
   { age: 5, name: 'Lydia Ko', vi: 'Lần đầu cầm gậy: cô tặng một cây sắt 7 và một cây putter.', en: 'First picked up a club: her aunt gave her a 7-iron and a putter.', url: 'https://www.eyesonnewzealand.com/stories/lydia-ko-mnzm', source: 'Eyes on New Zealand' },
   { age: 5, name: 'Lexi Thompson', vi: 'Bắt đầu chơi golf.', en: 'Started playing golf.', url: 'https://www.amateurgolf.com/golf-tournament-news/31658/Lexi-Thompson-announces-retirement-from-golf', source: 'AmateurGolf.com' },

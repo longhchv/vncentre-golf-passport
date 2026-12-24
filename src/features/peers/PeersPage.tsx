@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ChevronLeft, ExternalLink, Star as StarIcon } from 'lucide-react'
+import { ChevronLeft, ExternalLink, Play, Star as StarIcon } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { Button } from '@/components/ui/button'
 import { Card, td, th } from '@/components/ui/card'
@@ -200,6 +200,17 @@ function StarRow({ s, d, u }: { s: Star; d: (y: number) => number; u: string }) 
         <p key={h.yards}><span className="rounded bg-gold/40 px-1.5 py-0.5 font-bold">{h.club === 'dr' ? 'Driver' : 'Wedge'} {d(h.yards)} {u}</span> {en ? h.en : h.vi}</p>
       ))}
       <p>{en ? s.en : s.vi} <A href={s.url}>{s.source}</A>{s.more && <>{' '}<A href={s.more[0]}>{s.more[1]}</A></>}</p>
+      {s.videos && (
+        <ul className="space-y-2 pt-1">
+          {s.videos.map(([href, vi, enName]) => (
+            <li key={href}>
+              <a href={href} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-2 rounded-xl border border-gold bg-gold/10 px-3 py-2 font-semibold">
+                <Play className="h-5 w-5 shrink-0 text-bronze" aria-hidden /> {en ? enName : vi}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   )
 }
