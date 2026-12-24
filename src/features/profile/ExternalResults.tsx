@@ -10,7 +10,7 @@ import { Badge, Card } from '@/components/ui/card'
 import { Dialog } from '@/components/ui/dialog'
 import { Checkbox, Field, FormError, Input } from '@/components/ui/form'
 import { useToast } from '@/components/ui/toast'
-import { summarize, type ExternalResult } from './externalResults'
+import { parseRounds, summarize, type ExternalResult } from './externalResults'
 
 /**
  * Mục "Thành tích giải ngoài": giải không do VN Centre tổ chức (VGA Junior Tour, HNGA, giải quốc tế…).
@@ -74,6 +74,15 @@ export function ExternalResults({ studentId, editable = false }: { studentId: st
                     r.strokes && r.rank != null && r.rank <= 10 ? t('externalResults.strokes', { n: r.strokes }) : null].filter(Boolean).join(' · ')}
                   {r.is_international && <Badge className="text-xs"><Globe className="mr-1 inline h-3 w-3" aria-hidden />{t('externalResults.international')}</Badge>}
                 </p>
+                {r.rounds && r.rounds.length > 0 && (
+                  <p className="flex flex-wrap gap-1.5 py-1">
+                    {r.rounds.map((g, i) => (
+                      <span key={i} className="rounded-lg bg-navy/5 px-2 py-0.5 text-sm">
+                        {t('externalResults.round', { n: i + 1 })} <b className="tabular-nums">{g}</b>
+                      </span>
+                    ))}
+                  </p>
+                )}
                 {r.source_name && (r.source_url ? (
                   <a href={r.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-xs text-bronze">
                     {r.source_name} <ExternalLink className="h-3 w-3" aria-hidden />
@@ -106,7 +115,7 @@ export function ExternalResults({ studentId, editable = false }: { studentId: st
   )
 }
 
-const EMPTY = { year: '', played_on: '', event_name: '', division: '', rank: '', award: '', strokes: '', source_name: '', source_url: '', is_international: false }
+const EMPTY = { year: '', played_on: '', event_name: '', division: '', rank: '', award: '', strokes: '', rounds: '', source_name: '', source_url: '', is_international: false }
 
 function AddDialog({ studentId, open, onClose, onSaved }: { studentId: string; open: boolean; onClose: () => void; onSaved: () => void }) {
   const { t } = useTranslation()
@@ -115,6 +124,8 @@ function AddDialog({ studentId, open, onClose, onSaved }: { studentId: string; o
   const save = useMutation({
     mutationFn: async () => {
       const s = (v: string) => v.trim() || null
+      const rounds = parseRounds(f.rounds)
+      if (rounds === undefined) throw new Error(t('externalResults.roundsInvalid'))
       const { error } = await supabase!.from('external_results').insert({
         student_id: studentId,
         year: f.played_on ? Number(f.played_on.slice(0, 4)) : Number(f.year),
@@ -123,7 +134,8 @@ function AddDialog({ studentId, open, onClose, onSaved }: { studentId: string; o
         division: s(f.division),
         rank: f.rank ? Number(f.rank) : null,
         award: s(f.award),
-        strokes: f.strokes ? Number(f.strokes) : null,
+        strokes: f.strokes ? Number(f.strokes) : (rounds?.reduce((a, x) => a + x, 0) ?? null),
+        rounds,
         source_name: s(f.source_name),
         source_url: s(f.source_url),
         is_international: f.is_international,
@@ -151,6 +163,7 @@ function AddDialog({ studentId, open, onClose, onSaved }: { studentId: string; o
           {field('year', 'number', !f.played_on)}
           {field('division')}
           {field('rank', 'number')}
+          {field('rounds')}
           {field('strokes', 'number')}
           {field('award')}
           {field('source_name')}

@@ -86,12 +86,10 @@ function useOpenGroups(studentId: string) {
   return [open, toggle] as const
 }
 
-export function ScholarshipChecklist({ studentId }: { studentId: string }) {
-  const { t } = useTranslation()
-  const [open, toggle] = useOpenGroups(studentId)
-  const [pickTracks, setPickTracks] = useState(false)
-  const q = useQuery({
+export function useScholarshipRoadmap(studentId: string, enabled = true) {
+  return useQuery({
     queryKey: ['scholarship_roadmap', studentId],
+    enabled: enabled && Boolean(studentId),
     retry: false,
     queryFn: async () => {
       const { data, error } = await supabase!.rpc('scholarship_roadmap', { p_student_id: studentId })
@@ -99,6 +97,13 @@ export function ScholarshipChecklist({ studentId }: { studentId: string }) {
       return data as Roadmap | null
     },
   })
+}
+
+export function ScholarshipChecklist({ studentId }: { studentId: string }) {
+  const { t } = useTranslation()
+  const [open, toggle] = useOpenGroups(studentId)
+  const [pickTracks, setPickTracks] = useState(false)
+  const q = useScholarshipRoadmap(studentId)
   if (!q.data) return null
   const rm = q.data
 

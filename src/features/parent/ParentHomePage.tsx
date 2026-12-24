@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils'
 import { visibleEmail } from '@/features/auth/loginLink'
 import QRCode from 'qrcode'
 import { useGuardianClaims } from '@/features/findchild/ClaimChildrenPage'
+import { ModeTiles } from '@/features/compete/ModeTiles'
 import { MyGolferHome, useGolferHome } from '@/features/golfer/MyGolferHome'
 
 export interface ChildCardData {
@@ -182,7 +183,7 @@ export function ParentHomePage() {
       ) : (
         <ul className="space-y-3">
           {kids?.map((c) => (
-            <li key={c.student_id}>
+            <li key={c.student_id} className="space-y-3">
               <Link to={`/app/children/${c.student_id}`} className="block">
               <Card className="space-y-3 p-4 hover:border-bronze">
                 <div className="flex items-center gap-3">
@@ -234,6 +235,9 @@ export function ParentHomePage() {
                 </p>
               </Card>
               </Link>
+              {c.link_status === 'active' && !c.is_event_guest && (
+                <ModeTiles studentId={c.student_id} competeTo={`/app/compete/${c.student_id}`} trainingTo={`/app/training/kid/${c.student_id}`} scholarshipTo={`/app/scholarship/${c.student_id}`} />
+              )}
             </li>
           ))}
         </ul>
