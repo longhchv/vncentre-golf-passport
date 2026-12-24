@@ -236,7 +236,7 @@ export function ParentHomePage() {
               </Card>
               </Link>
               {c.link_status === 'active' && !c.is_event_guest && (
-                <ModeTiles studentId={c.student_id} competeTo={`/app/compete/${c.student_id}`} trainingTo={`/app/training/kid/${c.student_id}`} />
+                <ModeTiles studentId={c.student_id} competeTo={`/app/compete/${c.student_id}`} trainingTo={`/app/training/kid/${c.student_id}`} scholarshipTo={`/app/scholarship/${c.student_id}`} />
               )}
             </li>
           ))}

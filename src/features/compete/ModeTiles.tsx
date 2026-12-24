@@ -1,23 +1,30 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Dumbbell, Trophy } from 'lucide-react'
+import { ChevronRight, Dumbbell, GraduationCap, Trophy } from 'lucide-react'
 import { useTrainingEnabled } from '@/features/training/api'
 import { daysBetween } from '@/features/training/boost'
 import { vnToday } from '@/features/training/planner'
 import { useLocalized } from '@/lib/i18nField'
 import { summarize } from '@/features/profile/externalResults'
+import { useScholarshipRoadmap } from '@/features/profile/ScholarshipChecklist'
 import { RankStrip } from './Rankings'
-import { useExternalResults, useNextEvent, useTrainingBrief } from './api'
+import { TodayCard } from './TodayCard'
+import { useExternalResults, useNextEvent, useSchedule, useTrainingBrief } from './api'
 
 /** Hai ô "Thi đấu" và "Tập luyện" ở màn hình đầu sau khi đăng nhập (anh Long, 24/12/2026). */
-export function ModeTiles({ studentId, competeTo, trainingTo, adult = false }: { studentId: string; competeTo: string; trainingTo: string; adult?: boolean }) {
+export function ModeTiles({ studentId, competeTo, trainingTo, scholarshipTo, adult = false }: { studentId: string; competeTo: string; trainingTo: string; scholarshipTo: string; adult?: boolean }) {
   const { t } = useTranslation()
   const loc = useLocalized()
   const enabled = useTrainingEnabled()
   const next = useNextEvent(studentId)
   const results = useExternalResults(studentId)
   const brief = useTrainingBrief(studentId, Boolean(enabled.data) && !adult)
+  const roadmap = useScholarshipRoadmap(studentId, !adult)
+  const tracks = roadmap.data?.tracks ?? []
+  const todo = roadmap.data?.items.filter((i) => i.bucket === 'now').length ?? 0
   const sum = summarize(results.data ?? [])
+  const planned = useSchedule(studentId).data ?? []
+  const first = planned.at(0)
   const left = next.data ? daysBetween(vnToday(), next.data.event_date) : null
   const tile = 'flex min-h-32 flex-col rounded-2xl p-4 text-left shadow-sm'
   return (
@@ -29,6 +36,7 @@ export function ModeTiles({ studentId, competeTo, trainingTo, adult = false }: {
         <span className="pt-2 text-lg font-bold">{t('compete.title')}</span>
         <span className="text-sm text-white/75">
           {next.data ? t('compete.tileNext', { name: next.data.event_name, n: left })
+            : first ? t('compete.tileNext', { name: first.event_name, n: daysBetween(vnToday(), first.event_date) })
             : sum.total ? t('compete.tileResults', { total: sum.total, top3: sum.top3 }) : t('compete.tileEmpty')}
         </span>
       </Link>
@@ -44,6 +52,21 @@ export function ModeTiles({ studentId, competeTo, trainingTo, adult = false }: {
         </Link>
       )}
     </div>
+    {enabled.data && next.data && !adult && <TodayCard studentId={studentId} to={`${trainingTo}/boost`} />}
+    {roadmap.data && (
+      <Link to={scholarshipTo} className="flex items-center gap-3 rounded-2xl border border-navy/10 bg-white p-4 shadow-sm">
+        <GraduationCap className="h-6 w-6 shrink-0 text-bronze" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-bold">{t('compete.scholarship')}</span>
+          <span className="block text-sm text-navy/70">
+            {tracks.length
+              ? [tracks.map((x) => t(`scholarship.track.${x}.name`)).join(', '), todo ? t('compete.scholarshipTodo', { n: todo }) : null].filter(Boolean).join(' · ')
+              : t('compete.scholarshipPick')}
+          </span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-navy/40" aria-hidden />
+      </Link>
+    )}
     </div>
   )
 }

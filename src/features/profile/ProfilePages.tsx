@@ -107,7 +107,7 @@ export function StudentMePage() {
   if (q.isError) return <p className="text-red-700">{t('errors.loadFailed')}</p>
   return (
     <div className="mx-auto max-w-2xl space-y-4">
-      {q.data.student.verification_status !== 'event_guest' && <ModeTiles studentId={q.data.student.id} competeTo="/me/compete" trainingTo="/me/training" />}
+      {q.data.student.verification_status !== 'event_guest' && <ModeTiles studentId={q.data.student.id} competeTo="/me/compete" trainingTo="/me/training" scholarshipTo="/me/scholarship" />}
       <ProfileBody profile={q.data} />
     </div>
   )

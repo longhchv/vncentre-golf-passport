@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { CalendarDays, ChevronLeft, ExternalLink, Flag, MapPin, Target } from 'lucide-react'
+import { CalendarCheck, CalendarDays, ChevronLeft, ExternalLink, Flag, MapPin, Target } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { Button } from '@/components/ui/button'
 import { Badge, Card } from '@/components/ui/card'
+import { useToast } from '@/components/ui/toast'
+import { errorMessage } from '@/lib/db'
 import { cn } from '@/lib/utils'
 import { formatDate } from '@/lib/i18nField'
 import { useTrainingEnabled } from '@/features/training/api'
@@ -14,7 +16,8 @@ import { ExternalResults } from '@/features/profile/ExternalResults'
 import { LeagueAchievements } from '@/features/league/LeagueAchievements'
 import { RankStrip } from './Rankings'
 import { DIVISIONS, divisionFor, splitByFit, type Division, type UpcomingEvent } from './events'
-import { useCompeteStudent, useNextEvent, useUpcomingEvents } from './api'
+import { useCompeteStudent, useNextEvent, useSchedule, useScheduleActions, useUpcomingEvents } from './api'
+import { Schedule } from './Schedule'
 
 /** Thi đấu (anh Long, 24/12/2026): 1 Giải sắp tới · 2 Chuẩn bị (Tăng tốc trước giải) · 3 Kết quả từng vòng. */
 export function ParentCompetePage() {
@@ -45,8 +48,13 @@ function Compete({ studentId, home, boost }: { studentId: string; home: string; 
       <RankStrip studentId={studentId} />
 
       <section className="space-y-3">
+        <h2 className="flex items-center gap-2 text-lg font-bold"><CalendarCheck className="h-5 w-5 text-bronze" aria-hidden /> {t('compete.schedule')}</h2>
+        <Schedule studentId={studentId} boost={enabled.data ? boost : null} preparing={next.data?.event_name ?? null} />
+      </section>
+
+      <section className="space-y-3">
         <h2 className="flex items-center gap-2 text-lg font-bold"><CalendarDays className="h-5 w-5 text-bronze" aria-hidden /> {t('compete.upcoming')}</h2>
-        {!student.isPending && <Upcoming birthYear={student.data?.birthYear ?? null} boost={enabled.data ? boost : null} preparing={next.data?.event_name ?? null} />}
+        {!student.isPending && <Upcoming studentId={studentId} birthYear={student.data?.birthYear ?? null} boost={enabled.data ? boost : null} preparing={next.data?.event_name ?? null} />}
       </section>
 
       {enabled.data && (
@@ -85,9 +93,10 @@ function Compete({ studentId, home, boost }: { studentId: string; home: string; 
 
 const FIRST = 4
 
-export function Upcoming({ birthYear, boost, preparing }: { birthYear: number | null; boost: string | null; preparing: string | null }) {
+export function Upcoming({ studentId, birthYear, boost, preparing }: { studentId: string; birthYear: number | null; boost: string | null; preparing: string | null }) {
   const { t } = useTranslation()
   const q = useUpcomingEvents()
+  const planned = useSchedule(studentId).data ?? []
   const year = Number(vnToday().slice(0, 4))
   // Tháng 12: gần như mọi giải sắp tới đều ở năm sau nên lấy bảng tuổi của năm sau
   const mine = divisionFor(birthYear, vnToday().slice(5, 7) === '12' ? year + 1 : year)
@@ -106,7 +115,7 @@ export function Upcoming({ birthYear, boost, preparing }: { birthYear: number | 
       {label}
     </button>
   )
-  const row = (e: UpcomingEvent) => <EventRow key={`${e.name}|${e.date}`} e={e} boost={boost} preparing={preparing === e.name} />
+  const row = (e: UpcomingEvent) => <EventRow key={`${e.name}|${e.date}`} e={e} studentId={studentId} planned={planned.some((p) => p.event_name === e.name.trim().slice(0, 160) && p.event_date === e.date)} boost={boost} preparing={preparing === e.name} />
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2" role="group" aria-label={t('compete.ageGroup')}>
@@ -129,8 +138,10 @@ export function Upcoming({ birthYear, boost, preparing }: { birthYear: number | 
   )
 }
 
-function EventRow({ e, boost, preparing }: { e: UpcomingEvent; boost: string | null; preparing: boolean }) {
+function EventRow({ e, studentId, planned, boost, preparing }: { e: UpcomingEvent; studentId: string; planned: boolean; boost: string | null; preparing: boolean }) {
   const { t } = useTranslation()
+  const toast = useToast()
+  const { set } = useScheduleActions(studentId)
   const left = e.date ? daysBetween(vnToday(), e.date) : null
   return (
     <div className="space-y-1 py-3">
@@ -145,6 +156,11 @@ function EventRow({ e, boost, preparing }: { e: UpcomingEvent; boost: string | n
       </p>
       <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-sm font-semibold text-bronze">
         {e.link && <a href={e.link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-9 items-center gap-1">{t('compete.details')} <ExternalLink className="h-3.5 w-3.5" aria-hidden /></a>}
+        {e.date && left! >= 0 && (planned
+          ? <span className="inline-flex min-h-9 items-center text-emerald-700">{t('compete.scheduled')}</span>
+          : <button type="button" className="min-h-9" disabled={set.isPending} onClick={() => set.mutate(
+              { event_name: e.name, event_date: e.date!, place: e.place ?? null, goal_score: null, goal_rank: null, goal_note: null },
+              { onSuccess: () => toast(t('common.saved')), onError: (x) => toast(errorMessage(x, t), 'error') })}>{t('compete.scheduleAdd')}</button>)}
         {boost && e.date && left! > 0 && (preparing
           ? <Link to={boost} className="inline-flex min-h-9 items-center">{t('compete.preparing')}</Link>
           : <Link to={`${boost}?${new URLSearchParams({ event: e.name, date: e.date })}`} className="inline-flex min-h-9 items-center">{t('compete.prepareThis')}</Link>)}

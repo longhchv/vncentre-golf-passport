@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import { cardState, type Result } from '@/features/training/junior'
 import { vnToday } from '@/features/training/planner'
@@ -88,4 +88,40 @@ export function useTrainingBrief(studentId: string, enabled: boolean) {
       }
     },
   })
+}
+
+export interface ScheduleEntry { id: string; event_name: string; event_date: string; place: string | null; goal_score: number | null; goal_rank: number | null; goal_note: string | null }
+/** Lịch thi đấu riêng của bạn: các giải gia đình đã chọn, kèm mục tiêu. */
+export function useSchedule(studentId: string) {
+  return useQuery({
+    queryKey: ['compete_schedule', studentId],
+    enabled: Boolean(studentId),
+    retry: false,
+    queryFn: async () => {
+      const { data, error } = await db().from('compete_schedule').select('id, event_name, event_date, place, goal_score, goal_rank, goal_note')
+        .eq('student_id', studentId).gte('event_date', vnToday()).order('event_date')
+      if (error) throw error
+      return data as ScheduleEntry[]
+    },
+  })
+}
+export type ScheduleInput = Omit<ScheduleEntry, 'id'>
+export function useScheduleActions(studentId: string) {
+  const qc = useQueryClient()
+  const onSuccess = () => qc.invalidateQueries({ queryKey: ['compete_schedule', studentId] })
+  const set = useMutation({
+    mutationFn: async (v: ScheduleInput) => {
+      const { error } = await db().rpc('compete_schedule_set', {
+        p_student_id: studentId, p_event_name: v.event_name.slice(0, 160), p_event_date: v.event_date, p_place: v.place,
+        p_goal_score: v.goal_score, p_goal_rank: v.goal_rank, p_goal_note: v.goal_note,
+      })
+      if (error) throw error
+    },
+    onSuccess,
+  })
+  const remove = useMutation({
+    mutationFn: async (id: string) => { const { error } = await db().rpc('compete_schedule_remove', { p_id: id }); if (error) throw error },
+    onSuccess,
+  })
+  return { set, remove }
 }

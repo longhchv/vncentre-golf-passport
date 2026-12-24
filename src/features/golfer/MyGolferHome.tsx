@@ -132,7 +132,7 @@ export function MyGolferHome({ home }: { home: GolferHome }) {
         </a>
       </Card>
 
-      <ModeTiles studentId={me.student_id} competeTo={`/app/compete/${me.student_id}`} trainingTo={trainingTo} adult={!junior} />
+      <ModeTiles studentId={me.student_id} competeTo={`/app/compete/${me.student_id}`} trainingTo={trainingTo} scholarshipTo={`/app/scholarship/${me.student_id}`} adult={!junior} />
 
       <Card className="space-y-2 p-4">
         <h2 className="font-bold">{t('golfer.recent')}</h2>
