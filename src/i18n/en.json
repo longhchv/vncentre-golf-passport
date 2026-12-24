@@ -2148,6 +2148,30 @@
     "coursesTitle": "Courses & Level",
     "manageTitle": "Passport and details"
   },
+  "externalResults": {
+    "title": "Results in external events",
+    "summary": "{{total}} events · {{wins}} wins · {{top3}} top-3 finishes",
+    "empty": "No events yet. Add events not run by VN Centre.",
+    "add": "Add event",
+    "remove": "Remove",
+    "removeTitle": "Remove this event from the profile?",
+    "rank": "Rank {{n}}",
+    "joined": "Participated",
+    "strokes": "{{n}} strokes",
+    "international": "International",
+    "f": {
+      "event_name": "Event name",
+      "played_on": "Date played",
+      "year": "Year (if date unknown)",
+      "division": "Division",
+      "rank": "Rank",
+      "strokes": "Total strokes",
+      "award": "Other award",
+      "source_name": "Source",
+      "source_url": "Source link",
+      "is_international": "International event"
+    }
+  },
   "scholarship": {
     "title": "Scholarship checklist",
     "intro": "Things to prepare over time for a future golf scholarship. Items marked Automatic are updated by VN Centre; parents tick off the rest.",

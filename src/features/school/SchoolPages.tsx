@@ -15,6 +15,7 @@ import { downloadRowsAsXlsx } from '@/features/imports/excel'
 import { useStudentProfile } from '@/features/profile/useStudentProfile'
 import { StudentProfileView } from '@/features/profile/StudentProfileView'
 import { LeagueAchievements } from '@/features/league/LeagueAchievements'
+import { ExternalResults } from '@/features/profile/ExternalResults'
 import type { ClassRow, School } from '@/lib/types'
 import { GradeRoster } from './GradeRoster'
 
@@ -256,6 +257,7 @@ export function SchoolStudentPage() {
         <>
           <StudentProfileView profile={q.data} />
           <LeagueAchievements studentId={q.data.student.id} className="w-full" />
+          <ExternalResults studentId={q.data.student.id} />
           <ManualHistoryForm studentId={studentId} />
         </>
       )}

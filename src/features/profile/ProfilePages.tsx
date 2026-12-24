@@ -15,6 +15,7 @@ import { useStudentProfile } from './useStudentProfile'
 import { AthleteProfileView, StudentProfileView } from './StudentProfileView'
 import type { StudentProfile } from './useStudentProfile'
 import { LeagueAchievements } from '@/features/league/LeagueAchievements'
+import { ExternalResults } from '@/features/profile/ExternalResults'
 import { PartnerQrCard } from '@/features/partners/CustomerOffers'
 import { ClassReportCard } from '@/features/coach/live/ClassReportCard'
 import { RewardWallet } from '@/features/rewards/RewardWallet'
@@ -68,6 +69,7 @@ function ProfileBody({ profile, trainingTab }: { profile: StudentProfile; traini
     <>
       <StudentProfileView profile={profile} trainingTab={trainingTab} />
       {profile.viewer !== 'pending' && <LeagueAchievements studentId={profile.student.id} className="w-full" />}
+      {profile.viewer !== 'pending' && <ExternalResults studentId={profile.student.id} />}
     </>
   )
 }
