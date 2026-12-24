@@ -2876,6 +2876,7 @@
     "pickSchool": "Chọn trường…"
   },
   "training": {
+    "shot": {"ageNote": "Khoảng cách đã chỉnh theo {{age}} tuổi (mức gốc của level là {{base}} y). Các bạn lớn thêm thì khoảng cách tự tăng.", "hit": "Đạt", "miss": "Trượt", "edit": "Quả {{n}}: {{r}}. Bấm để đổi", "start": "Đánh xong quả nào bấm quả đó", "progress": "{{made}} đạt / {{n}} quả đã đánh", "result": "Kết quả: {{made}}/{{n}}", "ok": "Đủ chỉ tiêu", "notYet": "Chưa đủ chỉ tiêu", "undo": "Xoá quả cuối", "open": "Ghi bài này", "missing": "Còn {{n}} quả chưa ghi"},
     "title": "Tập luyện",
     "back": "Quay lại",
     "sourceNote": "Giáo án Break 90/80/70 thuộc bộ tài liệu tập luyện VN Centre đã mua bản quyền. Khoảng cách giữ đơn vị feet (ft) và yard (y).",

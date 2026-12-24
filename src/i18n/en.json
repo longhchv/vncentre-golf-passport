@@ -2876,6 +2876,7 @@
     "pickSchool": "Choose a school…"
   },
   "training": {
+    "shot": {"ageNote": "Distance adjusted for age {{age}} (the level's standard is {{base}} y). It grows with age.", "hit": "Made", "miss": "Missed", "edit": "Shot {{n}}: {{r}}. Tap to change", "start": "Tap after each shot", "progress": "{{made}} made of {{n}} so far", "result": "Result: {{made}}/{{n}}", "ok": "Target met", "notYet": "Target not met yet", "undo": "Undo last", "open": "Record this one", "missing": "{{n}} shots left to record"},
     "title": "Training",
     "back": "Back",
     "sourceNote": "Break 90/80/70 plans come from training material licensed by VN Centre. Distances are in feet (ft) and yards (yd).",

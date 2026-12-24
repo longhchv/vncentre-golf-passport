@@ -46,3 +46,22 @@ export function cardState(results: Result[]): CardState {
 export function partsMet(parts: Part[], made: number[]) {
   return made.length === parts.length && parts.every((p, i) => made[i] >= p.target && made[i] <= p.attempts)
 }
+
+/** Bài đến chừng này quả thì ghi từng quả; nhiều hơn thì nhập tổng số. */
+export const SHOT_MAX = 20
+export const hits = (shots: boolean[]) => shots.filter(Boolean).length
+
+/** Bản đang ghi dở (lưu trên máy trong ngày): bỏ nếu khác ngày hoặc không khớp cấu trúc thẻ. */
+export interface ShotDraft { day: string; shots: boolean[][]; counts: number[] }
+export function parseDraft(raw: string | null, day: string, parts: Part[]): ShotDraft | null {
+  if (!raw) return null
+  try {
+    const d = JSON.parse(raw) as ShotDraft
+    const ok = d.day === day && d.shots.length === parts.length && d.counts.length === parts.length
+      && parts.every((p, i) => d.shots[i].length <= p.attempts && d.shots[i].every((x) => typeof x === 'boolean')
+        && Number.isInteger(d.counts[i]) && d.counts[i] >= 0 && d.counts[i] <= p.attempts)
+    return ok ? d : null
+  } catch {
+    return null
+  }
+}
