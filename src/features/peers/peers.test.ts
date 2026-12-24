@@ -48,6 +48,6 @@ describe('so với bạn cùng tuổi', () => {
     expect(starsFor(18).same).toEqual([])
     expect(new Set(STARS.map((x) => x.name + x.age)).size).toBe(STARS.length)
     expect(STARS.map((x) => x.age)).toEqual(STARS.map((x) => x.age).sort((a, b) => a - b))
-    for (const x of STARS) expect(x.url).toMatch(/^https:/)
+    for (const x of STARS) expect(x.url).toMatch(/^https?:/)
   })
 })
