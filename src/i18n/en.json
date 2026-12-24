@@ -2876,10 +2876,11 @@
     "pickSchool": "Choose a school…"
   },
   "training": {
-    "shot": {"ageNote": "Distance adjusted for age {{age}} (the level's standard is {{base}} y). It grows with age.", "hit": "Made", "miss": "Missed", "edit": "Shot {{n}}: {{r}}. Tap to change", "start": "Tap after each shot", "progress": "{{made}} made of {{n}} so far", "result": "Result: {{made}}/{{n}}", "ok": "Target met", "notYet": "Target not met yet", "undo": "Undo last", "open": "Record this one", "missing": "{{n}} shots left to record"},
+    "unit": {"label": "Distance unit", "yard": "Yards", "metre": "Metres"},
+    "shot": {"ageNote": "Distance adjusted for age {{age}} (the level's standard is {{base}}). It grows with age.", "hit": "Made", "miss": "Missed", "edit": "Shot {{n}}: {{r}}. Tap to change", "start": "Tap after each shot", "progress": "{{made}} made of {{n}} so far", "result": "Result: {{made}}/{{n}}", "ok": "Target met", "notYet": "Target not met yet", "undo": "Undo last", "open": "Record this one", "missing": "{{n}} shots left to record"},
     "title": "Training",
     "back": "Back",
-    "sourceNote": "Break 90/80/70 plans come from training material licensed by VN Centre. Distances are in feet (ft) and yards (yd).",
+    "sourceNote": "Break 90/80/70 plans come from training material licensed by VN Centre. Distances default to yards, with feet around the hole; tap Metres at the top to switch.",
     "pendingProfile": "Being verified",
     "goalLine": "handicap {{from}} → {{to}} in {{months}} months",
     "progress": "{{n}}% done",
@@ -3068,8 +3069,8 @@
     },
     "clubs": {
       "club": "Club",
-      "carry": "Carry (yd)",
-      "total": "Total (yd)",
+      "carry": "Carry ({{u}})",
+      "total": "Total ({{u}})",
       "measured": "Measured",
       "hint": "Measure at the range or with a launch monitor. Every measurement is kept; the table shows the latest.",
       "save": "Save distance",

@@ -20,6 +20,8 @@ import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useTrainingEnabled } from './api'
 import { drillForLearner } from './ageDistance'
+import { UnitToggle } from './UnitToggle'
+import { useDistances } from './units'
 import { FeedbackButton } from './Feedback'
 import { shortDate } from './format'
 import { hits } from './junior'
@@ -109,6 +111,7 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
   const challenges = useChallenges()
   const results = useResults(studentId)
   const d = q.data
+  const dist = useDistances()
   const loc = (o: object, f: string) => { const r = o as Record<string, unknown>; return String((lang === 'en' && r[`${f}_en`]) || r[`${f}_vi`] || '') }
 
   // Thiết lập
@@ -215,7 +218,7 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
 
   return (
     <div className="mx-auto max-w-lg space-y-5">
-      <Link to={base} className="inline-flex items-center gap-1 text-sm font-semibold text-bronze"><ChevronLeft className="h-4 w-4" /> {t('training.back')}</Link>
+      <div className="flex items-center justify-between gap-3"><Link to={base} className="inline-flex items-center gap-1 text-sm font-semibold text-bronze"><ChevronLeft className="h-4 w-4" /> {t('training.back')}</Link><UnitToggle /></div>
       <div>
         <h1 className="text-2xl font-bold">{t('training.keep.title')}</h1>
         <p className="text-sm text-navy/60">{t('training.keep.for', { name: d.name, level: d.level })}{d.age != null ? ` · ${t('training.keep.age', { n: d.age })}` : ''}</p>
@@ -289,7 +292,7 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
           {d.overload && <p className="rounded-lg bg-gold/15 p-2 text-sm">{t('training.keep.overloadOn')}</p>}
           {nextCard && (
             <Link to={`${base}/c/${nextCard.id}`} className="block rounded-lg border border-bronze/40 p-2 text-sm">
-              <span className="font-semibold">{t('training.keep.cardOfWeek')}</span> {loc(nextCard, 'title')}
+              <span className="font-semibold">{t('training.keep.cardOfWeek')}</span> {dist.text(loc(nextCard, 'title'))}
             </Link>
           )}
           {week.map((day) => {
@@ -313,7 +316,7 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
                         </button>
                         <div className="text-sm">
                           <p><span className="font-semibold">{areaName(it.area)}</span> · {it.minutes} {t('training.keep.min')}</p>
-                          {it.drill && <p className="text-navy/60">{loc(it.drill, 'title')}</p>}
+                          {it.drill && <p className="text-navy/60">{dist.text(loc(it.drill, 'title'), true)}</p>}
                         </div>
                       </li>
                     )
@@ -348,7 +351,7 @@ export function KeepForm({ studentId, base }: { studentId: string; base: string 
             <div className="space-y-3 border-t border-navy/10 pt-3">
               {(['putt', 'chip', 'long'] as const).map((k) => (
                 <div key={k} className="space-y-2">
-                  <p className="font-semibold">{t(`training.test.${k}`)}</p>
+                  <p className="font-semibold">{dist.text(t(`training.test.${k}`))}</p>
                   <ShotTracker label={t(`training.test.${k}`)} shots={test[k]} attempts={5} onChange={(v) => setTest({ ...test, [k]: v })} />
                 </div>
               ))}

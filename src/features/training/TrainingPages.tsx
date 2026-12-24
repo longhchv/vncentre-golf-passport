@@ -11,6 +11,8 @@ import { ComingSoon } from '@/components/ComingSoon'
 import { Mascot } from '@/components/Mascot'
 import { errorMessage } from '@/lib/db'
 import { pickLang, useLang, useLocalized } from '@/lib/i18nField'
+import { UnitToggle } from './UnitToggle'
+import { useDistances } from './units'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import {
@@ -91,7 +93,7 @@ function Shell({ title, back, children }: { title: string; back?: string | false
   const { t } = useTranslation()
   return (
     <div className="mx-auto max-w-lg space-y-5">
-      {back !== false && <Back to={back || BASE} />}
+      <div className="flex items-center justify-between gap-3">{back !== false ? <Back to={back || BASE} /> : <span />}<UnitToggle /></div>
       <h1 className="text-2xl font-bold">{title}</h1>
       {children}
       <FeedbackButton />
@@ -206,6 +208,7 @@ export function TrainingHomePage() {
 }
 
 function Home({ me }: { me: Me }) {
+  const dist = useDistances()
   const { t } = useTranslation()
   const loc = useLocalized()
   const fmt = useFmt()
@@ -307,7 +310,7 @@ function Home({ me }: { me: Me }) {
               {plan.chunks.map((x, i) => (
                 <li key={i} className="flex items-center justify-between gap-2 text-navy/80">
                   <span>
-                    {loc(x.block, 'title')}
+                    {dist.text(loc(x.block, 'title'))}
                     {!x.whole && <span className="text-navy/50"> · {t('training.partial')}</span>}
                   </span>
                   {g.weak_area === x.block.area && <Badge tone="warn">{t('training.priority')}</Badge>}
@@ -542,6 +545,7 @@ export function TrainingTestPage() {
 }
 
 function IntakeTest({ me }: { me: Me }) {
+  const dist = useDistances()
   const { t } = useTranslation()
   const nav = useNavigate()
   const toast = useToast()
@@ -557,7 +561,7 @@ function IntakeTest({ me }: { me: Me }) {
       <p className="text-navy/70">{t('training.test.intro')}</p>
       {(['putt', 'chip', 'long'] as const).map((k) => (
         <Card key={k} className="space-y-3 p-4">
-          <p className="font-semibold">{t(`training.test.${k}`)}</p>
+          <p className="font-semibold">{dist.text(t(`training.test.${k}`))}</p>
           <Chips options={[0, 1, 2, 3, 4, 5]} value={v[k] == null ? [] : [v[k]!]} onToggle={(n) => setV({ ...v, [k]: n })} label={(n) => `${n}/5`} />
         </Card>
       ))}
@@ -605,6 +609,7 @@ export function TrainingSessionPage() {
 function ChunkCard({ chunk, weak, done, setDone, result, setResult }: {
   chunk: Chunk; weak: boolean; done: boolean; setDone: (v: boolean) => void; result: string; setResult: (v: string) => void
 }) {
+  const dist = useDistances()
   const { t, i18n } = useTranslation()
   const loc = useLocalized()
   const fmt = useFmt()
@@ -613,7 +618,7 @@ function ChunkCard({ chunk, weak, done, setDone, result, setResult }: {
     <Card className={cn('space-y-3 p-4', weak && 'border-bronze')}>
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 className="text-lg font-bold">{loc(chunk.block, 'title')}</h2>
+          <h2 className="text-lg font-bold">{dist.text(loc(chunk.block, 'title'))}</h2>
           <p className="text-sm text-navy/55">
             {t('training.weekDay', { w: chunk.week, d: chunk.day })} · {fmt(chunk.minutes)}
             {!chunk.whole && ` · ${t('training.partialHint')}`}
@@ -623,7 +628,7 @@ function ChunkCard({ chunk, weak, done, setDone, result, setResult }: {
       </div>
       <ul className="space-y-1.5">
         {chunk.block.lines.map((l, i) => {
-          const text = (i18n.language === 'en' && l.en) || l.vi
+          const text = dist.text((i18n.language === 'en' && l.en) || l.vi)
           const li = ex.indexOf(i)
           if (li >= 0) {
             const n = lineCoverage(chunk, li)
@@ -723,6 +728,7 @@ export function TrainingPlanPage() {
 }
 
 function Plan({ me }: { me: Me }) {
+  const dist = useDistances()
   const { t, i18n } = useTranslation()
   const fmt = useFmt()
   const loc = useLocalized()
@@ -755,7 +761,7 @@ function Plan({ me }: { me: Me }) {
                 : d.scheduled && d.date < today ? <span className="text-sm text-navy/50">{t('training.plan.past')}</span>
                 : <span className="text-sm text-navy/50">{t('training.plan.rest')}</span>}
             </div>
-            {d.chunks && <p className="text-sm text-navy/65">{d.chunks.map((c) => loc(c.block, 'title') + (c.whole ? '' : ` (${t('training.partial')})`)).join(' · ')}</p>}
+            {d.chunks && <p className="text-sm text-navy/65">{d.chunks.map((c) => dist.text(loc(c.block, 'title')) + (c.whole ? '' : ` (${t('training.partial')})`)).join(' · ')}</p>}
           </div>
         ))}
       </Card>
@@ -977,6 +983,7 @@ export function TrainingClubsPage() {
 }
 
 function Clubs({ me }: { me: Me }) {
+  const dist = useDistances()
   const { t } = useTranslation()
   const toast = useToast()
   const clubs = useClubs(me.id)
@@ -984,6 +991,10 @@ function Clubs({ me }: { me: Me }) {
   const [carry, setCarry] = useState('')
   const [total, setTotal] = useState('')
   const [busy, setBusy] = useState(false)
+  // Lưu luôn bằng yard; đang chọn mét thì đổi khi nhập và khi hiện
+  const yards = (v: string) => (v ? Math.max(1, Math.round(dist.unit === 'metre' ? Number(v) / 0.9144 : Number(v))) : null)
+  const shown = (y: number | null) => (y == null ? '–' : dist.unit === 'metre' ? Math.round(y * 0.9144) : y)
+  const unitName = t(`training.unit.${dist.unit}`).toLowerCase()
   const latest = CLUBS.map((c) => ({ c, row: clubs.data?.find((r) => r.club_code === c) })).filter((x) => x.row)
 
   return (
@@ -995,8 +1006,8 @@ function Clubs({ me }: { me: Me }) {
           </Select>
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label={t('training.clubs.carry')}><Input type="number" inputMode="numeric" min={1} max={400} value={carry} onChange={(e) => setCarry(e.target.value)} /></Field>
-          <Field label={t('training.clubs.total')}><Input type="number" inputMode="numeric" min={1} max={450} value={total} onChange={(e) => setTotal(e.target.value)} /></Field>
+          <Field label={t('training.clubs.carry', { u: unitName })}><Input type="number" inputMode="numeric" min={1} max={400} value={carry} onChange={(e) => setCarry(e.target.value)} /></Field>
+          <Field label={t('training.clubs.total', { u: unitName })}><Input type="number" inputMode="numeric" min={1} max={450} value={total} onChange={(e) => setTotal(e.target.value)} /></Field>
         </div>
         <p className="text-sm text-navy/60">{t('training.clubs.hint')}</p>
         <Button
@@ -1005,7 +1016,7 @@ function Clubs({ me }: { me: Me }) {
           onClick={async () => {
             setBusy(true)
             try {
-              await addClub({ student_id: me.id, club_code: club, carry_yards: carry ? Number(carry) : null, total_yards: total ? Number(total) : null })
+              await addClub({ student_id: me.id, club_code: club, carry_yards: yards(carry), total_yards: yards(total) })
               setCarry('')
               setTotal('')
               await clubs.refetch()
@@ -1023,13 +1034,13 @@ function Clubs({ me }: { me: Me }) {
       {latest.length > 0 ? (
         <TableWrap>
           <table className="w-full">
-            <thead><tr><th className={th}>{t('training.clubs.club')}</th><th className={th}>{t('training.clubs.carry')}</th><th className={th}>{t('training.clubs.total')}</th><th className={th}>{t('training.clubs.measured')}</th></tr></thead>
+            <thead><tr><th className={th}>{t('training.clubs.club')}</th><th className={th}>{t('training.clubs.carry', { u: unitName })}</th><th className={th}>{t('training.clubs.total', { u: unitName })}</th><th className={th}>{t('training.clubs.measured')}</th></tr></thead>
             <tbody>
               {latest.map(({ c, row }) => (
                 <tr key={c}>
                   <td className={td}>{t(`training.clubs.code.${c}`)}</td>
-                  <td className={td}>{row!.carry_yards ?? '–'}</td>
-                  <td className={td}>{row!.total_yards ?? '–'}</td>
+                  <td className={td}>{shown(row!.carry_yards)}</td>
+                  <td className={td}>{shown(row!.total_yards)}</td>
                   <td className={td}>{row!.measured_on.split('-').reverse().join('/')}</td>
                 </tr>
               ))}
@@ -1053,6 +1064,7 @@ export function TrainingChallengesPage() {
 }
 
 function AdultChallenges({ me }: { me: Me }) {
+  const dist = useDistances()
   const { t } = useTranslation()
   const goal = useGoal(me.id)
   const challenges = useChallenges()
@@ -1080,7 +1092,7 @@ function AdultChallenges({ me }: { me: Me }) {
         <Link key={c.id} to={`${BASE}/c/${c.id}`} className="block">
           <Card className="flex items-center justify-between gap-3 p-4 hover:border-bronze">
             <div>
-              <p className="font-semibold">{c.title_vi}</p>
+              <p className="font-semibold">{dist.text(c.title_vi)}</p>
               <p className="text-sm text-navy/60">{c.parts.map((x) => t('training.jr.partGoal', { target: x.target, attempts: x.attempts })).join(' · ')}</p>
             </div>
             <Badge tone={cardState(byId(c.id)) === 'done' ? 'good' : 'neutral'}>{t(`training.jr.state.${cardState(byId(c.id))}`)}</Badge>

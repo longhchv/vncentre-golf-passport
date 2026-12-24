@@ -26,6 +26,8 @@ import { drillForLearner, forLearner, type Learner } from './ageDistance'
 import { FeedbackButton } from './Feedback'
 import { vnToday } from './planner'
 import { ShotDots, ShotTracker } from './ShotTracker'
+import { UnitToggle } from './UnitToggle'
+import { useDistances } from './units'
 import { cardState, hits, parseDraft, partsMet, SHOT_MAX, type ShotDraft, type CardState, type Challenge, type Part, type Result } from './junior'
 
 const db = () => supabase!
@@ -179,7 +181,7 @@ function Back({ to, label }: { to: string; label?: string }) {
 function Page({ title, back, children, studentId }: { title: string; back?: string; children: ReactNode; studentId?: string }) {
   return (
     <div className="mx-auto max-w-lg space-y-5">
-      {back && <Back to={back} />}
+      <div className="flex items-center justify-between gap-3">{back ? <Back to={back} /> : <span />}<UnitToggle /></div>
       <h1 className="text-2xl font-bold">{title}</h1>
       {children}
       <FeedbackButton studentId={studentId} />
@@ -254,6 +256,7 @@ function JuniorHome({ studentId, base, libraryTo, guardian }: { studentId: strin
   const { t } = useTranslation()
   const selfCap = useSelfPointsCap()
   const toast = useToast()
+  const dist = useDistances()
   const student = useStudent(studentId)
   const challenges = useChallenges()
   const results = useResults(studentId)
@@ -313,7 +316,7 @@ function JuniorHome({ studentId, base, libraryTo, guardian }: { studentId: strin
           <h2 className="text-lg font-bold">{t('training.jr.waiting')}</h2>
           {waiting.map((r) => {
             const raw = challengeById.get(r.challenge_id)
-            const c = raw && forLearner(raw, s, vnToday())
+            const c = raw && dist.item(forLearner(raw, s, vnToday()))
             return (
               <Card key={r.id} className="space-y-2 p-4">
                 <p className="font-semibold">{c?.title_vi}</p>
@@ -488,7 +491,8 @@ export function ChallengeEntry({ studentId, challengeId, back, guardian }: { stu
   const results = useResults(studentId)
   const submit = useJrRpc<{ p_student_id: string; p_challenge_id: string; p_made: number[]; p_shots: (boolean[] | null)[]; p_video_url: string | null; p_watched: boolean }, { status: Result['status']; level: { proposed: boolean } | null }>('training_submit_shots')
   const raw = challenges.data?.find((x) => x.id === challengeId)
-  const c = raw && forLearner(raw, student.data, vnToday())
+  const dist = useDistances()
+  const c = raw && dist.item(forLearner(raw, student.data, vnToday()))
   const key = `gp-shots:${studentId}:${challengeId}`
   const [edited, setEdited] = useState<ShotDraft | null | undefined>(undefined)
   const [picked, setPicked] = useState<number | null>(null)
@@ -521,7 +525,7 @@ export function ChallengeEntry({ studentId, challengeId, back, guardian }: { stu
         {c.is_provisional && <Badge>{t('training.jr.provisional')}</Badge>}
       </div>
       {c.how_vi && <p className="whitespace-pre-line text-navy/80">{c.how_vi}</p>}
-      {c.adjusted && <p className="rounded-xl bg-gold/15 p-3 text-sm">{t('training.shot.ageNote', { age: c.adjusted.age, base: c.adjusted.base })}</p>}
+      {c.adjusted && <p className="rounded-xl bg-gold/15 p-3 text-sm">{t('training.shot.ageNote', { age: c.adjusted.age, base: dist.text(`${c.adjusted.base} y`) })}</p>}
       <p className="text-sm text-navy/60">{t('training.jr.pointsLine', { n: c.points_reward })}</p>
 
       {c.verify === 'coach' ? (
@@ -620,6 +624,7 @@ export function StudentLibraryPage() {
 
 function Library({ back, studentId }: { back: string; studentId: string }) {
   const learner = useStudent(studentId).data
+  const dist = useDistances()
   const { t } = useTranslation()
   const [skill, setSkill] = useState<string>('')
   const [homeOnly, setHomeOnly] = useState(false)
@@ -638,7 +643,7 @@ function Library({ back, studentId }: { back: string; studentId: string }) {
       return (data as Drill[]).map((d) => pickLang(d, lang, ['title', 'unit', 'goal', 'easier', 'harder', 'safety'], ['steps']))
     },
   })
-  const list = (q.data ?? []).map((d) => drillForLearner(d, learner, vnToday())).filter((d) => (!skill || d.skill === skill) && (!homeOnly || d.contexts.includes('home')))
+  const list = (q.data ?? []).map((d) => dist.item(drillForLearner(d, learner, vnToday()), true)).filter((d) => (!skill || d.skill === skill) && (!homeOnly || d.contexts.includes('home')))
   return (
     <Page title={t('training.jr.library')} back={back}>
       <div className="flex flex-wrap gap-2">
@@ -808,7 +813,8 @@ function CoachPending({ classId }: { classId: string }) {
       return new Map((data as ({ id: string } & Learner)[]).map((x) => [x.id, x]))
     },
   })
-  const partsOf = (r: PendingRow) => forLearner({ area: AREA[r.challenge_code.split('-')[1]] ?? '', level_number: r.level, parts: r.parts }, born.data?.get(r.student_id), vnToday()).parts
+  const dist = useDistances()
+  const partsOf = (r: PendingRow) => dist.item( forLearner({ area: AREA[r.challenge_code.split('-')[1]] ?? '', level_number: r.level, parts: r.parts }, born.data?.get(r.student_id), vnToday())).parts
   if (q.isPending) return <Loading />
   if (q.isError) return <p className="text-red-700">{t('errors.loadFailed')}</p>
   if (!q.data.length) return <p className="text-navy/60">{t('training.coach.noPending')}</p>
@@ -820,7 +826,7 @@ function CoachPending({ classId }: { classId: string }) {
             <p className="font-semibold">{r.full_name}</p>
             <span className="text-sm text-navy/60">{t('training.jr.level', { n: r.level })} · {t(`training.jr.by.${r.submitted_as}`)}</span>
           </div>
-          <p>{r.title_vi}</p>
+          <p>{dist.text(r.title_vi)}</p>
           <p className="text-sm text-navy/70">{partsOf(r).map((p, i) => `${p.label_vi}: ${r.made[i]}/${p.attempts} (${t('training.coach.need', { n: p.target })})`).join(' · ')}</p>
           {r.video_url ? <VideoLink url={r.video_url} /> : <p className="text-sm text-navy/50">{t('training.coach.noVideo')}</p>}
           <Input placeholder={t('training.coach.note')} value={note[r.id] ?? ''} onChange={(e) => setNote({ ...note, [r.id]: e.target.value })} />

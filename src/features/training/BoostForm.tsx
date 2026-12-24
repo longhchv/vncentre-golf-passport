@@ -18,6 +18,8 @@ import { errorMessage } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useTrainingEnabled } from './api'
+import { UnitToggle } from './UnitToggle'
+import { useDistances } from './units'
 import { FeedbackButton } from './Feedback'
 import { PLACES, WEEK_ORDER, ageLimitFor, planWarnings, type Place } from './keep'
 import { useBoostData } from './boostData'
@@ -62,6 +64,7 @@ export function BoostForm({ studentId, base }: { studentId: string; base: string
   const qc = useQueryClient()
   const q = useBoostData(studentId)
   const d = q.data
+  const dist = useDistances()
   const loc = (o: object, f: string) => { const r = o as Record<string, unknown>; return String((lang === 'en' && r[`${f}_en`]) || r[`${f}_vi`] || '') }
   const invalidate = () => qc.invalidateQueries({ queryKey: ['training_boost', studentId] })
 
@@ -151,7 +154,7 @@ export function BoostForm({ studentId, base }: { studentId: string; base: string
 
   return (
     <div className="mx-auto max-w-lg space-y-5">
-      <Link to={base} className="inline-flex items-center gap-1 text-sm font-semibold text-bronze"><ChevronLeft className="h-4 w-4" /> {t('training.back')}</Link>
+      <div className="flex items-center justify-between gap-3"><Link to={base} className="inline-flex items-center gap-1 text-sm font-semibold text-bronze"><ChevronLeft className="h-4 w-4" /> {t('training.back')}</Link><UnitToggle /></div>
       <div>
         <h1 className="text-2xl font-bold">{t('training.boost.title')}</h1>
         <p className="text-sm text-navy/60">{d.name} · level {d.level}{d.age != null ? ` · ${t('training.keep.age', { n: d.age })}` : ''}</p>
@@ -284,7 +287,7 @@ export function BoostForm({ studentId, base }: { studentId: string; base: string
                       </button>
                       <div className="text-sm">
                         <p><span className="font-semibold">{areaName(it.area)}</span> · {it.minutes} {t('training.keep.min')}</p>
-                        {it.drill && <p className="text-navy/60">{loc(it.drill, 'title')}</p>}
+                        {it.drill && <p className="text-navy/60">{dist.text(loc(it.drill, 'title'), true)}</p>}
                       </div>
                     </li>
                   )

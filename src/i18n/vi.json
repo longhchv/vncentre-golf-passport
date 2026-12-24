@@ -2876,10 +2876,11 @@
     "pickSchool": "Chọn trường…"
   },
   "training": {
-    "shot": {"ageNote": "Khoảng cách đã chỉnh theo {{age}} tuổi (mức gốc của level là {{base}} y). Các bạn lớn thêm thì khoảng cách tự tăng.", "hit": "Đạt", "miss": "Trượt", "edit": "Quả {{n}}: {{r}}. Bấm để đổi", "start": "Đánh xong quả nào bấm quả đó", "progress": "{{made}} đạt / {{n}} quả đã đánh", "result": "Kết quả: {{made}}/{{n}}", "ok": "Đủ chỉ tiêu", "notYet": "Chưa đủ chỉ tiêu", "undo": "Xoá quả cuối", "open": "Ghi bài này", "missing": "Còn {{n}} quả chưa ghi"},
+    "unit": {"label": "Đơn vị khoảng cách", "yard": "Yard", "metre": "Mét"},
+    "shot": {"ageNote": "Khoảng cách đã chỉnh theo {{age}} tuổi (mức gốc của level là {{base}}). Các bạn lớn thêm thì khoảng cách tự tăng.", "hit": "Đạt", "miss": "Trượt", "edit": "Quả {{n}}: {{r}}. Bấm để đổi", "start": "Đánh xong quả nào bấm quả đó", "progress": "{{made}} đạt / {{n}} quả đã đánh", "result": "Kết quả: {{made}}/{{n}}", "ok": "Đủ chỉ tiêu", "notYet": "Chưa đủ chỉ tiêu", "undo": "Xoá quả cuối", "open": "Ghi bài này", "missing": "Còn {{n}} quả chưa ghi"},
     "title": "Tập luyện",
     "back": "Quay lại",
-    "sourceNote": "Giáo án Break 90/80/70 thuộc bộ tài liệu tập luyện VN Centre đã mua bản quyền. Khoảng cách giữ đơn vị feet (ft) và yard (y).",
+    "sourceNote": "Giáo án Break 90/80/70 thuộc bộ tài liệu tập luyện VN Centre đã mua bản quyền. Khoảng cách mặc định là yard, cự ly quanh lỗ là feet; bấm Mét ở đầu trang để đổi.",
     "pendingProfile": "Đang xác minh",
     "goalLine": "handicap {{from}} → {{to}} trong {{months}} tháng",
     "progress": "Đã làm {{n}}%",
@@ -3068,8 +3069,8 @@
     },
     "clubs": {
       "club": "Gậy",
-      "carry": "Bay (y)",
-      "total": "Tổng (y)",
+      "carry": "Bay ({{u}})",
+      "total": "Tổng ({{u}})",
       "measured": "Ngày đo",
       "hint": "Đo trên sân tập hoặc máy đo. Mỗi lần đo được lưu lại; bảng hiện lần đo mới nhất.",
       "save": "Lưu khoảng cách",
