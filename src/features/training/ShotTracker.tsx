@@ -61,3 +61,17 @@ export function ShotTracker({ shots, attempts, target, onChange, label, active =
   )
 }
 
+
+/** Từng quả của một lượt đã lưu (chỉ xem). */
+export function ShotDots({ shots }: { shots: boolean[] }) {
+  const { t } = useTranslation()
+  return (
+    <span className="inline-flex flex-wrap gap-1" role="img" aria-label={shots.map((s) => t(s ? 'training.shot.hit' : 'training.shot.miss')).join(', ')}>
+      {shots.map((s, i) => (
+        <span key={i} className={cn('flex h-6 w-6 items-center justify-center rounded-full text-white', s ? 'bg-emerald-600' : 'bg-red-600')}>
+          {s ? <Check className="h-4 w-4" strokeWidth={3} aria-hidden /> : <X className="h-4 w-4" strokeWidth={3} aria-hidden />}
+        </span>
+      ))}
+    </span>
+  )
+}

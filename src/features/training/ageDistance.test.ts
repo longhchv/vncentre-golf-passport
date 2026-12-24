@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ageOn, ageYards, forLearner } from './ageDistance'
+import { ageOn, ageYards, drillForLearner, forLearner } from './ageDistance'
 
 const TEE = [100, 100, 120, 130, 140, 150, 170, 180, 200, 230, 250]
 const APR = [50, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160]
@@ -33,5 +33,13 @@ describe('khoảng cách theo tuổi', () => {
     expect(forLearner(c('tee', 'Đi xa từ 180 y'), who, '2026-12-24')).toMatchObject({ parts: [{ label_vi: 'Đi xa từ 150 y', target: 4 }], adjusted: { age: 10, base: 180 } })
     expect(forLearner(c('approach', 'From 130 y or more'), who, '2026-12-24').parts[0].label_vi).toBe('From 95 y or more')
     expect(forLearner(c('chip', 'Từ 10 y, dừng trong 3 ft'), who, '2026-12-24').parts[0].label_vi).toBe('Từ 10 y, dừng trong 3 ft')
+  })
+  it('bài trong thư viện: đổi khoảng cách, giữ số bóng; người lớn giữ nguyên', () => {
+    const d = { code: 'routine', title_vi: 'Bài range 100–125–150 y', steps: ['10 bóng tới 100 y, 10 bóng tới 125 y, 10 bóng tới 150 y.', '15 bóng tiếp theo đổi mục tiêu.'] }
+    const kid = drillForLearner(d, { date_of_birth: '2016-08-04', gender: 'male' }, '2026-12-24')
+    expect(kid.title_vi).toBe('Bài range 75–95–110 y')
+    expect(kid.steps).toEqual(['10 bóng tới 75 y, 10 bóng tới 95 y, 10 bóng tới 110 y.', '15 bóng tiếp theo đổi mục tiêu.'])
+    expect(drillForLearner(d, { date_of_birth: '1989-02-02' }, '2026-12-24')).toBe(d)
+    expect(drillForLearner(d, null, '2026-12-24')).toBe(d)
   })
 })

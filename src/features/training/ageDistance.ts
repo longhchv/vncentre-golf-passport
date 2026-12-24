@@ -55,3 +55,23 @@ export function forLearner<C extends Pick<Challenge, 'area' | 'level_number' | '
   })
   return base ? { ...c, parts, adjusted: { age, base } } : c
 }
+
+/** Bài trong thư viện ghi khoảng cách cho người lớn: mã bài → các số cần đổi. */
+const DRILL_YARDS: Partial<Record<string, number[]>> = { routine: [100, 125, 150], green: [50, 125], pitch3: [30, 40, 50] }
+const DRILL_TEXT = ['title_vi', 'title_en', 'goal_vi', 'goal_en', 'steps', 'steps_en'] as const
+
+/** Bài tập với khoảng cách theo tuổi: thu nhỏ theo tỉ lệ quãng driver của tuổi so với người lớn (250 y). */
+export function drillForLearner<D extends { code: string }>(d: D, who: Learner | null | undefined, today: string): D {
+  const list = DRILL_YARDS[d.code]
+  const age = ageOn(who?.date_of_birth, today)
+  if (!list || age == null || age >= 18) return d
+  const ratio = Math.min(1, topDriver(age, who?.gender) / 250)
+  const swap = (s: string) => s.replace(/\d+/g, (n) => (list.includes(Number(n)) ? String(round5(Number(n) * ratio)) : n))
+  const r = { ...d } as Record<string, unknown>
+  for (const f of DRILL_TEXT) {
+    const v = r[f]
+    if (typeof v === 'string') r[f] = swap(v)
+    else if (Array.isArray(v)) r[f] = v.map((x) => (typeof x === 'string' ? swap(x) : x))
+  }
+  return r as D
+}

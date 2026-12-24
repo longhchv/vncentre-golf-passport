@@ -19,6 +19,7 @@ import { errorMessage } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
 import { useTrainingEnabled } from './api'
+import { drillForLearner } from './ageDistance'
 import { FeedbackButton } from './Feedback'
 import { shortDate } from './format'
 import { hits } from './junior'
@@ -44,7 +45,7 @@ function useKeepData(studentId: string) {
     enabled: Boolean(studentId),
     queryFn: async () => {
       const [st, lv, plan, split, drills, limits, done, checks, flags, coach, edit] = await Promise.all([
-        db().from('students').select('full_name, date_of_birth, birth_year').eq('id', studentId).single(),
+        db().from('students').select('full_name, date_of_birth, birth_year, gender').eq('id', studentId).single(),
         db().rpc('training_current_level', { p_student_id: studentId }),
         db().from('training_keep_plans').select('option, days, minutes_per_day, places, light_until, coach_week_hours, is_active').eq('student_id', studentId).maybeSingle(),
         db().from('training_keep_split').select('*').eq('is_active', true).order('sort_order'),
@@ -57,13 +58,13 @@ function useKeepData(studentId: string) {
         db().rpc('training_keep_can_edit', { p_student_id: studentId }),
       ])
       for (const r of [st, lv, plan, split, drills, limits, done, checks, flags]) if (r.error) throw r.error
-      const s = st.data as { full_name: string; date_of_birth: string | null; birth_year: number | null }
+      const s = st.data as { full_name: string; date_of_birth: string | null; birth_year: number | null; gender: string | null }
       const born = s.date_of_birth ? new Date(s.date_of_birth) : s.birth_year ? new Date(`${s.birth_year}-07-01`) : null
       const age = born ? Math.floor((Date.parse(today) - born.getTime()) / (365.25 * 864e5)) : null
       return {
         name: s.full_name, age, level: Number(lv.data ?? 1),
         plan: plan.data as KeepPlan | null,
-        split: split.data as KeepSplit[], drills: drills.data as KeepDrill[], limits: limits.data as AgeLimit[],
+        split: split.data as KeepSplit[], drills: (drills.data as KeepDrill[]).map((x) => drillForLearner(x, s, today)), limits: limits.data as AgeLimit[],
         done: new Set((done.data as { day: string; item_key: string }[]).map((d) => `${d.day}|${d.item_key}`)),
         checks: checks.data as KeepCheck[],
         overload: (flags.data ?? []).length > 0,

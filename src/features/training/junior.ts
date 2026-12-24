@@ -28,6 +28,8 @@ export interface Result {
   id: string
   challenge_id: string
   made: number[]
+  /** Từng quả theo thứ tự đánh; null khi phần đó chỉ nhập tổng, hoặc lượt ghi trước 24/12/2026. */
+  shots?: (boolean[] | null)[] | null
   video_url: string | null
   status: 'passed' | 'below' | 'pending' | 'approved' | 'rejected'
   submitted_as: 'guardian' | 'student' | 'coach'
