@@ -5336,6 +5336,77 @@
     "noGuardian": "This record has no parent to send a link to."
   },
   "peers": {
+    "course": {
+      "title": "Path to the course: beginner to 18 holes",
+      "intro": "Whatever the age, everyone starts at step 1. Tap a step once it is achieved.",
+      "now": "On step {{n}}",
+      "all": "All 7 steps complete",
+      "done": "Done",
+      "mark": "Step achieved",
+      "undo": "Unmark step {{n}}",
+      "goal": "Goal",
+      "train": "Practise",
+      "learn": "Learn",
+      "toTraining": "Open practice",
+      "tee": "Right course length for now: about {{a}} {{u}} for 9 holes, {{b}} {{u}} for 18.",
+      "teeAge": "International tournament length at this age: about {{n}} {{u}} for 18 holes.",
+      "teeNone": "Enter a driver distance in the club table to see the right course length.",
+      "note": "Steps 1–3 follow Operation 36. Playing 9 holes before 18 is the PGA of America pathway. Scores in steps 4–7 are set by VN Centre.",
+      "s1": {
+        "t": "9 holes, each from {{y}}",
+        "g": "36 strokes or fewer",
+        "p": "Putts of 1–3 m and chips from beside the green.",
+        "l": "Swing safety, who plays first, walking on the green."
+      },
+      "s2": {
+        "t": "9 holes, each from {{y}}",
+        "g": "36 strokes or fewer",
+        "p": "Chips, short pitches and long putts to tap-in range.",
+        "l": "Repairing pitch marks, marking and lifting the ball."
+      },
+      "s3": {
+        "t": "9 holes, each from {{y}}",
+        "g": "36 strokes or fewer",
+        "p": "Full swings with wedges and short irons, picking the club for the distance.",
+        "l": "Bunkers, water and counting penalty strokes."
+      },
+      "s4": {
+        "t": "A full 9 holes from the right tee",
+        "g": "Finish 9 holes in about 2 hours 15 minutes. Pick up at 5 over par.",
+        "p": "Getting the tee shot in play with driver, hybrid or 7 iron.",
+        "l": "Keeping score, pace of play, packing the bag."
+      },
+      "s5": {
+        "t": "9 holes in 54 strokes, three times",
+        "g": "An average of 6 a hole. Three times means ready for 18.",
+        "p": "Fewer three-putts and missed chips.",
+        "l": "Choosing the safe line around water and bunkers."
+      },
+      "s6": {
+        "t": "First 18-hole round from the right tee",
+        "g": "108 strokes or fewer",
+        "p": "Energy and focus for a full round, second shots from the fairway.",
+        "l": "Eating and drinking on course, a pre-shot routine, staying calm after a bad hole."
+      },
+      "s7": {
+        "t": "18 holes at tournament length for the age",
+        "g": "Under 100 strokes. Ready for events, ideally starting with 9-hole ones.",
+        "p": "Work on the weak spots in What to practise first.",
+        "l": "Competition rules, signing scorecards, getting used to pressure."
+      }
+    },
+    "focus": {
+      "title": "What to practise first",
+      "club": "{{c}}: now {{a}} {{u}}, kids who compete hit from {{b}} {{u}}",
+      "fir_pct": "Fairways hit: {{a}}%, mark {{b}}%",
+      "gir_pct": "Greens in regulation: {{a}}%, mark {{b}}%",
+      "scramble_pct": "Up and down: {{a}}%, mark {{b}}%",
+      "putts_per_18": "Putts per 18 holes: {{a}}, mark {{b}}",
+      "three_putt_pct": "Three-putt holes: {{a}}%, mark {{b}}%",
+      "ok": "Every club entered is at the average for this age. Keep going for the next step.",
+      "empty": "Enter club distances in the table below and the app will show what to work on first.",
+      "rounds": "New players: follow the path to the course below first. Fairway, green and putting marks are by handicap, as there is no reliable data by age. They show once the profile has a handicap and hole-by-hole rounds."
+    },
     "title": "Compared with my age",
     "entry": "Height, driver and every club against kids around the world",
     "age": "{{y}} years {{m}} months",
