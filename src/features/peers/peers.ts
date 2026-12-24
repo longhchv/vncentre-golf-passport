@@ -50,16 +50,20 @@ export function heightScale(sex: Sex, age: number, cm: number | null): Scale | n
   return { marks: [-2, -1, 0, 1, 2].map((k) => Math.round(atZ(p, k))) as Scale['marks'], band: z == null ? null : bandOf(z), percent: z == null ? null : percentile(z), z }
 }
 
-/** Cân nặng hợp với chiều cao hiện tại: ngưỡng BMI của WHO (gầy < −2, thừa cân > +1, béo phì > +2) đổi ra kg. Cần có chiều cao. */
+/**
+ * Cân nặng hợp với chiều cao: ngưỡng BMI của WHO (gầy < −2, thừa cân > +1, béo phì > +2) đổi ra kg.
+ * `average`: mức ở chiều cao trung bình của tuổi. Chưa nhập chiều cao thì tạm tính theo chiều cao trung bình (`guess`).
+ */
 export type WeightBand = 'under' | 'ok' | 'over' | 'muchOver'
 export function weightScale(sex: Sex, age: number, cm: number | null, kg: number | null) {
   const p = lms('bmi', sex, age)
-  if (!p || !cm) return null
-  const m2 = (cm / 100) ** 2
+  const tall = lms('height', sex, age)
+  if (!p || !tall) return null
+  const m2 = ((cm ?? tall[1]) / 100) ** 2
   const at = (z: number) => Math.round(atZ(p, z) * m2 * 2) / 2
-  const z = kg ? zOf(p, kg / m2) : null
+  const z = kg && cm ? zOf(p, kg / m2) : null
   const band: WeightBand | null = z == null ? null : z < -2 ? 'under' : z <= 1 ? 'ok' : z <= 2 ? 'over' : 'muchOver'
-  return { low: at(-2), mid: at(0), high: at(1), veryHigh: at(2), band }
+  return { low: at(-2), mid: at(0), high: at(1), veryHigh: at(2), band, guess: !cm, average: Math.round(p[1] * (tall[1] / 100) ** 2) }
 }
 
 // ---------------------------------------------------------------- quãng từng gậy
@@ -105,21 +109,4 @@ const DCP: Record<Sex, [number, number, number, number][]> = {
 export function longestDrive(sex: Sex, years: number) {
   const r = DCP[sex].find(([a, b]) => years >= a && years <= b)
   return r ? { from: r[0], to: r[1], yards: Math.round(r[2]), year: r[3] } : null
-}
-
-export interface Star { age: number; vi: string; en: string; url: string; source: string }
-/** Vài mốc của golfer nổi tiếng khi còn nhỏ, chỉ lấy điều báo đã đăng. */
-export const STARS: Star[] = [
-  { age: 8, vi: 'Rory McIlroy là hội viên chính thức nhỏ tuổi nhất của Holywood Golf Club.', en: 'Rory McIlroy was the youngest full member of Holywood Golf Club.', url: 'https://www.irishamerica.com/2012/03/rory-mcilroy-becomes-number-one/', source: 'Irish America' },
-  { age: 10, vi: 'Tiger Woods cao khoảng 1,45 m, nặng 37 kg và đã hai lần vô địch Junior World nhóm 10 tuổi trở xuống.', en: 'Tiger Woods was about 1.45 m and 37 kg, and had won the Junior World 10-and-under title twice.', url: 'https://archive.seattletimes.com/archive/19900902/1090914/at-14-tiger-woods-is-tiger-with-capital-tee', source: 'Seattle Times' },
-  { age: 11, vi: 'Rory McIlroy đánh bằng par trên sân par 69 của câu lạc bộ mình.', en: 'Rory McIlroy was shooting level par on his club’s par-69 course.', url: 'https://www.irishamerica.com/2012/03/rory-mcilroy-becomes-number-one/', source: 'Irish America' },
-  { age: 14, vi: 'Tiger Woods phát bóng 310 yard trong một cuộc thi đánh xa.', en: 'Tiger Woods hit a 310-yard drive in a long-driving contest.', url: 'https://archive.seattletimes.com/archive/19900902/1090914/at-14-tiger-woods-is-tiger-with-capital-tee', source: 'Seattle Times' },
-  { age: 14, vi: 'Lydia Ko vô địch NSW Open ở Sydney, một giải chuyên nghiệp.', en: 'Lydia Ko won the NSW Open in Sydney, a professional event.', url: 'https://thegentlewoman.co.uk/library/lydia-ko', source: 'The Gentlewoman' },
-]
-/** Mốc cùng tuổi, không có thì mốc kế tiếp gần nhất. */
-export function starsFor(years: number): Star[] {
-  const same = STARS.filter((s) => s.age === years)
-  if (same.length) return same
-  const next = STARS.find((s) => s.age > years)
-  return next && next.age - years <= 3 ? STARS.filter((s) => s.age === next.age) : []
 }

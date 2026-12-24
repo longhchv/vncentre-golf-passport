@@ -15,12 +15,13 @@ import { vnToday } from '@/features/training/planner'
 import { errorMessage } from '@/lib/db'
 import { supabase } from '@/lib/supabase'
 import { cn } from '@/lib/utils'
+import { starsFor, type Star } from './stars'
 import { CourseSteps, FocusCard } from './CourseSteps'
-import { ageFrom, clubRow, CLUBS, heightScale, longestDrive, starsFor, weightScale, type Club, type Reach, type Sex } from './peers'
+import { ageFrom, clubRow, CLUBS, heightScale, longestDrive, weightScale, type Club, type Reach, type Sex } from './peers'
 
 export interface PeersData {
   name: string; date_of_birth: string | null; birth_year: number | null; gender: string | null
-  can_edit: boolean; see_weight: boolean; height_cm: number | null; height_on: string | null; weight_kg: number | null; clubs: Partial<Record<Club, number>>
+  can_edit: boolean; see_weight: boolean; self_view?: boolean; height_cm: number | null; height_on: string | null; weight_kg: number | null; clubs: Partial<Record<Club, number>>
 }
 const db = () => supabase!
 
@@ -117,14 +118,15 @@ function Body({ data, studentId, trainingTo }: { data: PeersData; studentId: str
           {data.see_weight && (
             <div className="space-y-3 border-t border-navy/10 pt-3">
               <h3 className="font-bold">{t('peers.weight')}</h3>
-              {w ? (
+              {w && (
                 <>
-                  <p className="text-sm text-navy/70">{t('peers.wRange', { h: n(cm!), a: n(w.low), b: n(w.high) })}</p>
+                  <p className="text-sm text-navy/70">{t('peers.avgWeight', { n: n(w.average) })}</p>
+                  <p className="text-sm text-navy/70">{w.guess ? t('peers.wGuess', { a: n(w.low), b: n(w.high) }) : t('peers.wRange', { h: n(cm!), a: n(w.low), b: n(w.high) })}</p>
                   <WeightBar w={w} kg={kg} label={kg ? t('peers.you', { n: n(kg), u: 'kg' }) : ''} n={n} />
-                  {w.band && <p className="font-semibold">{t(`peers.wBand.${w.band}`)}</p>}
+                  {w.band && <p className="font-semibold">{t(data.self_view && a < 18 && w.band !== 'ok' ? 'peers.wBand.withParents' : `peers.wBand.${w.band}`)}</p>}
                   <p className="text-sm text-navy/70">{t('peers.doctor')}</p>
                 </>
-              ) : <p className="text-sm text-navy/70">{t('peers.wNeed')}</p>}
+              )}
               {a < 18 && <p className="text-xs text-navy/55">{t('peers.wPrivate')}</p>}
             </div>
           )}
@@ -159,17 +161,15 @@ function Body({ data, studentId, trainingTo }: { data: PeersData; studentId: str
         </>
       ) : <Card className="p-4">{t('peers.tooYoung')}</Card>}
 
-      {stars.length > 0 && (
-        <Card className="space-y-3 p-4">
-          <h2 className="flex items-center gap-2 text-lg font-bold"><StarIcon className="h-5 w-5 text-bronze" aria-hidden /> {stars[0].age === age.years ? t('peers.stars') : t('peers.starsNext', { n: stars[0].age })}</h2>
-          {stars.map((s) => (
-            <p key={s.vi} className="text-sm">
-              <span className="font-semibold">{t('peers.starAge', { n: s.age })}:</span> {i18n.language === 'en' ? s.en : s.vi}{' '}
-              <A href={s.url}>{s.source}</A>
-            </p>
-          ))}
-        </Card>
-      )}
+      <Card className="space-y-3 p-4">
+        <h2 className="flex items-center gap-2 text-lg font-bold"><StarIcon className="h-5 w-5 text-bronze" aria-hidden /> {t('peers.stars', { n: age.years })}</h2>
+        {stars.same.length ? stars.same.map((s) => <StarRow key={s.name} s={s} d={d} u={u} />) : <p className="text-sm text-navy/70">{t('peers.starsNone')}</p>}
+        <details className="border-t border-navy/10 pt-1">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold text-bronze">{t('peers.starsOther')}</summary>
+          <div className="space-y-3">{stars.others.map((s) => <StarRow key={s.name + s.age} s={s} d={d} u={u} />)}</div>
+        </details>
+        <p className="text-xs text-navy/55">{t('peers.starsNote')}</p>
+      </Card>
 
       <details className="text-sm text-navy/70">
         <summary className="min-h-11 cursor-pointer py-2 font-semibold text-navy">{t('peers.sources')}</summary>
@@ -180,6 +180,20 @@ function Body({ data, studentId, trainingTo }: { data: PeersData; studentId: str
         </div>
       </details>
     </>
+  )
+}
+
+function StarRow({ s, d, u }: { s: Star; d: (y: number) => number; u: string }) {
+  const { t, i18n } = useTranslation()
+  const en = i18n.language === 'en'
+  return (
+    <div className="space-y-1 text-sm">
+      <p className="text-base font-semibold">{s.name}, {t('peers.starAge', { n: s.age })}{s.cm ? `, ${t('peers.starTall', { n: s.cm })}` : ''}</p>
+      {s.hits?.map((h) => (
+        <p key={h.yards}><span className="rounded bg-gold/40 px-1.5 py-0.5 font-bold">{h.club === 'dr' ? 'Driver' : 'Wedge'} {d(h.yards)} {u}</span> {en ? h.en : h.vi}</p>
+      ))}
+      <p>{en ? s.en : s.vi} <A href={s.url}>{s.source}</A>{s.more && <>{' '}<A href={s.more[0]}>{s.more[1]}</A></>}</p>
+    </div>
   )
 }
 

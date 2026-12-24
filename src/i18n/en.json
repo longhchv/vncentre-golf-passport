@@ -5336,6 +5336,12 @@
     "noGuardian": "This record has no parent to send a link to."
   },
   "peers": {
+    "avgWeight": "Average at this age: about {{n}} kg",
+    "wGuess": "The usual range is {{a}}–{{b}} kg, based on average height for the age. Enter a height for your own range.",
+    "starsNone": "No milestone found at exactly this age. Tap below for nearby ages.",
+    "starsOther": "See other ages",
+    "starTall": "{{n}} cm tall",
+    "starsNote": "These are rare talents, for inspiration and not a target. Distances are as reported in the press; no source lists every club at a young age.",
     "course": {
       "title": "Path to the course: beginner to 18 holes",
       "intro": "Whatever the age, everyone starts at step 1. Tap a step once it is achieved.",
@@ -5435,14 +5441,14 @@
     "taller": "Taller than about {{n}} in 100 kids this age",
     "grow": "Everyone grows at their own pace: some early, some late.",
     "wRange": "At {{h}} cm, the usual range is {{a}}–{{b}} kg",
-    "wNeed": "Enter a height first to see the usual weight range.",
     "wBand": {
+      "withParents": "Outside the usual range. Have a look together with your parents.",
       "under": "Lighter than the usual range",
       "ok": "Within the usual range",
       "over": "Heavier than the usual range",
       "muchOver": "Well above the usual range"
     },
-    "wPrivate": "Only parents (guardians) see weight. The child’s own account and coaches do not.",
+    "wPrivate": "Parents and the child can see weight. Coaches cannot.",
     "doctor": "For reference only, not a diagnosis. If you are concerned, ask a paediatrician before changing diet.",
     "driver": "Driver: which step am I on?",
     "avgDriver": "Average is about {{n}} {{u}}.",
@@ -5470,9 +5476,8 @@
     "aw": "AW (52°)",
     "sw": "SW (56°)",
     "lw": "LW (60°)",
-    "stars": "Famous golfers at this age",
-    "starsNext": "Famous golfers at {{n}}",
-    "starAge": "Age {{n}}",
+    "stars": "Famous golfers at {{n}}",
+    "starAge": "age {{n}}",
     "sources": "Where do the numbers come from?",
     "srcBody": "Height and weight: WHO growth reference 2007 for ages 5–19 (weight judged by BMI).",
     "srcDriver": "Average driver: estimated from U.S. Kids Golf course lengths by age and checked against measurements and estimates from international junior events. These are kids who compete; there is no good data for all children who play.",
