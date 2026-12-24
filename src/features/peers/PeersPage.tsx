@@ -192,7 +192,7 @@ function StarRow({ s, d, u }: { s: Star; d: (y: number) => number; u: string }) 
       {s.hits?.map((h) => (
         <p key={h.yards}><span className="rounded bg-gold/40 px-1.5 py-0.5 font-bold">{h.club === 'dr' ? 'Driver' : 'Wedge'} {d(h.yards)} {u}</span> {en ? h.en : h.vi}</p>
       ))}
-      <p>{en ? s.en : s.vi} <A href={s.url}>{s.source}</A></p>
+      <p>{en ? s.en : s.vi} <A href={s.url}>{s.source}</A>{s.more && <>{' '}<A href={s.more[0]}>{s.more[1]}</A></>}</p>
     </div>
   )
 }
