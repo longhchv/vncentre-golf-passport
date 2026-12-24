@@ -15,6 +15,7 @@ import { AdminSetLevel } from '@/features/review/AdminSetLevel'
 import { ManualHistoryForm } from '@/features/school/SchoolPages'
 import { ClaimCodeCard } from '@/features/activation/ClaimCodeCard'
 import { LeagueAchievements } from '@/features/league/LeagueAchievements'
+import { RankingsAdmin } from '@/features/compete/Rankings'
 import { ExternalResults } from '@/features/profile/ExternalResults'
 import { StudentProfileView } from '@/features/profile/StudentProfileView'
 import { useStudentProfile } from '@/features/profile/useStudentProfile'
@@ -227,6 +228,7 @@ function StudentDetail({ studentId }: { studentId: string }) {
 
       <LeagueAchievements studentId={st.id} className="w-full" />
       <ExternalResults studentId={st.id} editable={hasRole('admin')} />
+      {hasRole('admin') && <RankingsAdmin studentId={st.id} />}
 
       <Card className="space-y-2 p-4">
         <h2 className="font-bold">{t('students.guardians')}</h2>

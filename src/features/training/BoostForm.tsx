@@ -4,7 +4,7 @@
  * xếp việc từng ngày theo chặng: đo trình độ → tập phần yếu → mô phỏng thi đấu → giảm tải. Sổ sân ghi chiến thuật từng hố.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, Check, ChevronLeft, Flag, Trophy } from 'lucide-react'
@@ -106,6 +106,14 @@ export function BoostForm({ studentId, base }: { studentId: string; base: string
   const [editing, setEditing] = useState(false)
   const [f, setF] = useState({ name: '', date: '', course: '', holes: 18, days: [1, 2, 3, 4, 5, 6] as number[], minutes: 90, places: ['home', 'range'] as Place[], weak: ['putting', 'short_game'] as string[], pkg: '' })
   const [err, setErr] = useState<string | null>(null)
+  // Mở từ "Giải sắp tới" (Thi đấu): điền sẵn tên và ngày giải
+  const [params] = useSearchParams()
+  const fromEvent = params.get('event')
+  const fromDate = params.get('date')
+  useEffect(() => {
+    if (!d || d.plan || !fromEvent) return
+    setF((x) => ({ ...x, name: fromEvent.slice(0, 160), date: /^\d{4}-\d{2}-\d{2}$/.test(fromDate ?? '') ? fromDate! : x.date }))
+  }, [d, fromEvent, fromDate])
   useEffect(() => {
     if (!d) return
     const p = d.plan

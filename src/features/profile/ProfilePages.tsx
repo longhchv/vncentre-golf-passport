@@ -14,6 +14,7 @@ import { rpc, type PassportLookup } from '@/features/activation/api'
 import { useStudentProfile } from './useStudentProfile'
 import { AthleteProfileView, StudentProfileView } from './StudentProfileView'
 import type { StudentProfile } from './useStudentProfile'
+import { ModeTiles } from '@/features/compete/ModeTiles'
 import { LeagueAchievements } from '@/features/league/LeagueAchievements'
 import { ExternalResults } from '@/features/profile/ExternalResults'
 import { PartnerQrCard } from '@/features/partners/CustomerOffers'
@@ -105,7 +106,8 @@ export function StudentMePage() {
   if (q.isPending) return <p className="text-navy/60">{t('common.loading')}</p>
   if (q.isError) return <p className="text-red-700">{t('errors.loadFailed')}</p>
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-2xl space-y-4">
+      {q.data.student.verification_status !== 'event_guest' && <ModeTiles studentId={q.data.student.id} competeTo="/me/compete" trainingTo="/me/training" />}
       <ProfileBody profile={q.data} />
     </div>
   )

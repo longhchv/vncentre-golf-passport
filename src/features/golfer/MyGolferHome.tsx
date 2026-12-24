@@ -5,6 +5,9 @@ import { ChevronRight, Dumbbell, ExternalLink, Hash, Trophy } from 'lucide-react
 import { supabase } from '@/lib/supabase'
 import { Badge, Card } from '@/components/ui/card'
 import { Mascot } from '@/components/Mascot'
+import { ModeTiles } from '@/features/compete/ModeTiles'
+import { useTrainingSettings } from '@/features/training/api'
+import { vnToday } from '@/features/training/planner'
 import { formatDate, useLocalized } from '@/lib/i18nField'
 
 // Golfer người lớn — giai đoạn 1 (anh Long, 29/11/2026): trang "Của tôi" cho tài khoản có hồ sơ golfer của chính mình
@@ -83,6 +86,10 @@ export function MyGolferHome({ home }: { home: GolferHome }) {
   const { t, i18n } = useTranslation()
   const me = home.self!
   const hi = home.handicap?.handicap_index
+  // Các bạn nhỏ tự đứng tên tài khoản: mở phần tập theo level, không mở giáo án người lớn
+  const { minAge } = useTrainingSettings()
+  const junior = me.birth_year != null && Number(vnToday().slice(0, 4)) - me.birth_year < minAge
+  const trainingTo = junior ? `/app/training/kid/${me.student_id}` : '/app/training'
   return (
     <div className="space-y-4">
       <Card className="space-y-3 p-4">
@@ -125,6 +132,8 @@ export function MyGolferHome({ home }: { home: GolferHome }) {
         </a>
       </Card>
 
+      <ModeTiles studentId={me.student_id} competeTo={`/app/compete/${me.student_id}`} trainingTo={trainingTo} adult={!junior} />
+
       <Card className="space-y-2 p-4">
         <h2 className="font-bold">{t('golfer.recent')}</h2>
         {home.rounds.length === 0 ? (
@@ -150,7 +159,7 @@ export function MyGolferHome({ home }: { home: GolferHome }) {
         )}
       </Card>
 
-      {home.training && <TrainingCard t={home.training} />}
+      {home.training && <TrainingCard t={home.training} to={trainingTo} />}
       {home.competition && <CompetitionCard c={home.competition} />}
 
       <Link to={`/app/children/${me.student_id}`}>
@@ -164,7 +173,7 @@ export function MyGolferHome({ home }: { home: GolferHome }) {
 }
 
 /** Giai đoạn 2 · Tập luyện của chính mình: level, mục tiêu và tiến độ giáo án, số buổi, buổi gần đây, thẻ thử thách. */
-function TrainingCard({ t: tr }: { t: NonNullable<GolferHome['training']> }) {
+function TrainingCard({ t: tr, to }: { t: NonNullable<GolferHome['training']>; to: string }) {
   const { t, i18n } = useTranslation()
   const loc = useLocalized()
   const hasData = tr.goal || tr.sessions > 0 || tr.cards_passed > 0
@@ -219,7 +228,7 @@ function TrainingCard({ t: tr }: { t: NonNullable<GolferHome['training']> }) {
         </p>
       )}
       {tr.enabled && (
-        <Link to="/app/training" className="inline-flex items-center gap-1 text-sm font-semibold text-bronze">
+        <Link to={to} className="inline-flex items-center gap-1 text-sm font-semibold text-bronze">
           {t('golfer.training.open')} <ChevronRight className="h-4 w-4" />
         </Link>
       )}

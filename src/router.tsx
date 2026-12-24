@@ -118,6 +118,7 @@ const EVENT_NAV: NavItem[] = [{ to: '/event', labelKey: 'counter.myEvents', end:
 // Học viên (F7): chỉ xem hồ sơ của mình
 const STUDENT_NAV: NavItem[] = [
   { to: '/me', labelKey: 'studentAccount.myProfile', end: true },
+  { to: '/me/compete', labelKey: 'compete.title' },
   // Spec 24: thẻ thử thách, bài về nhà (xem mọi tuổi, tự nhập từ 11 tuổi)
   { to: '/me/training', labelKey: 'training.title', requireFeature: 'training' },
 ]
@@ -200,6 +201,7 @@ export const router = createBrowserRouter([
     { path: 'children/:studentId/gifts', lazy: page(() => import('@/features/rewards/GiftPages'), (m) => m.GiftShopPage) },
     { path: 'notifications', lazy: page(() => import('@/features/profile/ProfilePages'), (m) => m.NotificationsPage) },
     { path: 'partners', lazy: page(() => import('@/features/partners/CustomerOffers'), (m) => m.PartnerOffersPage) },
+    { path: 'compete/:studentId', lazy: page(() => import('@/features/compete/CompetePage'), (m) => m.ParentCompetePage) },
     { path: 'training', lazy: page(() => import('@/features/training/TrainingPages'), (m) => m.TrainingHomePage) },
     { path: 'training/goal', lazy: page(() => import('@/features/training/TrainingPages'), (m) => m.TrainingGoalPage) },
     { path: 'training/test', lazy: page(() => import('@/features/training/TrainingPages'), (m) => m.TrainingTestPage) },
@@ -238,6 +240,7 @@ export const router = createBrowserRouter([
   ]),
   workspaceRoute('student', '/me', STUDENT_NAV, [
     { index: true, lazy: page(() => import('@/features/profile/ProfilePages'), (m) => m.StudentMePage) },
+    { path: 'compete', lazy: page(() => import('@/features/compete/CompetePage'), (m) => m.StudentCompetePage) },
     { path: 'training', lazy: page(() => import('@/features/training/JuniorTraining'), (m) => m.StudentTrainingPage) },
     { path: 'training/c/:challengeId', lazy: page(() => import('@/features/training/JuniorTraining'), (m) => m.StudentChallengePage) },
     { path: 'training/library', lazy: page(() => import('@/features/training/JuniorTraining'), (m) => m.StudentLibraryPage) },
