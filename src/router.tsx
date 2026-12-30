@@ -168,6 +168,8 @@ export const router = createBrowserRouter([
       // Spec 34: đăng nhập không cần nhớ mã VNC
       { path: '/vao/:token', lazy: page(() => import('@/pages/auth/VaoPage'), (m) => m.VaoPage) },
       { path: '/sso', lazy: page(() => import('@/pages/auth/SsoPage'), (m) => m.SsoPage) },
+      // Spec 40: nối app VN Centre Golf Simulator với mã VNC (tự kiểm tra đăng nhập)
+      { path: '/noi-game', lazy: page(() => import('@/features/game/GameLinkPage'), (m) => m.GameLinkPage) },
       { path: '/claim-children', lazy: page(() => import('@/features/findchild/ClaimChildrenPage'), (m) => m.ClaimChildrenPage) },
       // Spec 12 mục 5–6: Mã VNC của tôi (mọi tài khoản đăng nhập)
       { path: '/vnc', lazy: page(() => import('@/features/vnc/VncPage'), (m) => m.VncPage) },
@@ -271,6 +273,7 @@ export const router = createBrowserRouter([
   workspaceRoute('coach', '/coach', COACH_NAV, [
     { index: true, lazy: page(() => import('@/features/coach/CoachPages'), (m) => m.CoachHomePage) },
     { path: 'classes/:classId', lazy: page(() => import('@/features/coach/CoachPages'), (m) => m.CoachClassPage) },
+    { path: 'classes/:classId/game', lazy: page(() => import('@/features/game/GameClassPage'), (m) => m.GameClassPage) },
     { path: 'classes/:classId/training', lazy: page(() => import('@/features/training/JuniorTraining'), (m) => m.CoachClassTrainingPage) },
     { path: 'students/:studentId', lazy: page(() => import('@/features/profile/ProfilePages'), (m) => m.CoachStudentPage) },
     { path: 'scan', lazy: page(() => import('@/features/profile/ProfilePages'), (m) => m.CoachScanPage) },

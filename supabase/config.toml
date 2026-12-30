@@ -440,3 +440,6 @@ verify_jwt = false
 # Spec 36: lịch tự động của golftre.vncentre.net gọi bằng header X-Golftre-Key (chỉ lưu mã băm), không dùng JWT
 [functions.golftre-bridge]
 verify_jwt = false
+
+[functions.game-bridge]
+verify_jwt = false
