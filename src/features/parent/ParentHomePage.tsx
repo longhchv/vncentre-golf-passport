@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Mail, Phone, QrCode, Search } from 'lucide-react'
+import { ChevronRight, Gamepad2, Mail, Phone, QrCode, Search } from 'lucide-react'
 import { useAuth } from '@/auth/AuthProvider'
 import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
@@ -241,6 +241,19 @@ export function ParentHomePage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {hasKids && (
+        <Link to="/noi-game" className="block">
+          <Card className="flex items-center gap-3 p-4 hover:border-bronze">
+            <Gamepad2 className="h-6 w-6 shrink-0 text-bronze" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t('gameLink.home')}</span>
+              <span className="block text-sm text-navy/65">{t('gameLink.homeHint')}</span>
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0 text-navy/40" />
+          </Card>
+        </Link>
       )}
 
       {addChild}

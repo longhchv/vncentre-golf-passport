@@ -1,0 +1,26 @@
+# 40 · Nối game VN Centre Golf Simulator và Hiệp sĩ Golf với mã VNC
+
+**Mục tiêu:** nhân vật, kỷ lục và số liệu tập trong game đi theo mã VNC của con sang mọi máy. Bố mẹ và thầy cô dạy lớp xem được. Mã game nằm ở kho `santap-ios` (`web-src/gp.js`).
+
+## Quy tắc
+1. Game không bao giờ hỏi mật khẩu. Máy chơi hiện mã 8 ký tự và QR, bố mẹ (hoặc học viên có tài khoản riêng) mở `/noi-game?ma=…`, đăng nhập, chọn con, bấm Đồng ý nối. Mã dùng một lần và có hạn.
+2. Mỗi máy nhận một khoá riêng, chỉ đọc và ghi dữ liệu game của đúng một học viên. Máy chủ chỉ lưu mã băm sha256. Bố mẹ ngắt từng máy ở `/noi-game`.
+3. Cấp độ và điểm trong game **không** ghi vào level, điểm thưởng hay hạng của Golf Passport.
+4. Bảng lớp xếp theo tên, không xếp hạng các con.
+5. Chơi nhiều bạn trên một máy thì không ghi số liệu cho riêng ai.
+6. Mã khoá phụ huynh trong game, nhật ký cú đánh chi tiết và ván đang dở chỉ nằm trên máy, không gửi lên.
+
+## Dữ liệu (migration `20261230000042_game_sync.sql`)
+`game_link_codes`, `game_devices`, `game_saves` (nhân vật `knight`, thú mầm non `pets`, có số bản `rev`), `game_records`, `game_days`, `game_profiles`. Bật RLS, không mở bảng nào, chỉ đi qua hàm.
+
+Hai máy cùng ghi: máy gửi kèm số bản đang có. Trùng thì lưu, lệch thì máy chủ trả bản mới, máy gộp (không mất vật phẩm, thú, sao, kinh nghiệm) rồi gửi lại. Số cú mỗi ngày lưu riêng từng máy rồi cộng, nên gửi lại không bị cộng đôi.
+
+## Cổng cho game
+Edge Function `game-bridge` (không cần JWT): `start`, `poll`, `sync`, `unlink`. Mô tả ở đầu file.
+
+## Trang
+- `/noi-game`: nối máy, xem số liệu 7 ngày, ngắt máy. Có lối vào ở trang chủ phụ huynh.
+- `/coach/classes/:classId/game`: số liệu cả lớp cho thầy cô dạy lớp và quản trị.
+
+## Kiểm thử
+`supabase/tests/080_game_sync.sql`, `src/features/game/gameCode.test.ts`, và `tools/test_app_dongbo.py` ở kho game (chạy cả hai game với hàm SQL thật).
