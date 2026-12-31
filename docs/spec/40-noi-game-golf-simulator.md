@@ -22,5 +22,11 @@ Edge Function `game-bridge` (không cần JWT): `start`, `poll`, `sync`, `unlink
 - `/noi-game`: nối máy, xem số liệu 7 ngày, ngắt máy. Có lối vào ở trang chủ phụ huynh.
 - `/coach/classes/:classId/game`: số liệu cả lớp cho thầy cô dạy lớp và quản trị.
 
+## Buổi tập Driving Range (migration `20261231000043_game_range.sql`)
+App tự tóm tắt mỗi buổi thành từng dòng: ngày, thiết bị đo, loại bóng, gậy, khoảng cách mục tiêu, số cú, số cú vào, carry, lệch, tốc độ, giờ bắt đầu và kết thúc. Gửi số cộng dồn của từng máy nên gửi lại không cộng đôi; xoá cú trong app thì dòng giảm theo. Không lưu từng cú, không lưu cú thử. Một cú là vào khi rơi cách mục tiêu không quá 8% khoảng cách, ít nhất 3 yd.
+
+- Edge Function: `sync` nhận thêm `range` và `pull`, trả `range.rows` là buổi tập ghi từ máy khác.
+- `/noi-game/buoi-tap/:studentId`: bố mẹ, học viên và thầy cô có quyền xem lớp của học viên. Lối vào ở `/noi-game` và bảng kết quả lớp.
+
 ## Kiểm thử
-`supabase/tests/080_game_sync.sql`, `src/features/game/gameCode.test.ts`, và `tools/test_app_dongbo.py` ở kho game (chạy cả hai game với hàm SQL thật).
+`supabase/tests/080_game_sync.sql`, `supabase/tests/089_game_range.sql`, `src/features/game/gameCode.test.ts`, và `tools/test_app_dongbo.py` ở kho game (chạy cả hai game với hàm SQL thật).

@@ -59,6 +59,12 @@ Deno.serve(async (req) => {
         ? await db.rpc('game_sync', { p_token_hash: hash, p: { saves: body.saves, records: body.records, days: body.days, prof: body.prof } })
         : await db.rpc('game_unlink', { p_token_hash: hash })
       if (error) throw error
+      // Buổi tập Driving Range: app bản mới gửi kèm range (các dòng đã đổi) và pull (xin buổi tập ghi từ máy khác)
+      if (body.action === 'sync' && data.ok && (Array.isArray(body.range) || body.pull)) {
+        const rg = await db.rpc('game_range_sync', { p_token_hash: hash, p_rows: body.range ?? [], p_pull: Boolean(body.pull) })
+        if (rg.error) throw rg.error
+        data.range = rg.data
+      }
       return json(data, data.error === 'unlinked' ? 401 : data.error === 'too_large' ? 413 : data.error ? 409 : 200)
     }
     return json({ error: 'unknown_action' }, 400)
