@@ -2876,8 +2876,25 @@
     "pickSchool": "Chọn trường…"
   },
   "training": {
-    "unit": {"label": "Đơn vị khoảng cách", "yard": "Yard", "metre": "Mét"},
-    "shot": {"ageNote": "Khoảng cách đã chỉnh theo {{age}} tuổi (mức gốc của level là {{base}}). Các bạn lớn thêm thì khoảng cách tự tăng.", "hit": "Đạt", "miss": "Trượt", "edit": "Quả {{n}}: {{r}}. Bấm để đổi", "start": "Đánh xong quả nào bấm quả đó", "progress": "{{made}} đạt / {{n}} quả đã đánh", "result": "Kết quả: {{made}}/{{n}}", "ok": "Đủ chỉ tiêu", "notYet": "Chưa đủ chỉ tiêu", "undo": "Xoá quả cuối", "open": "Ghi bài này", "missing": "Còn {{n}} quả chưa ghi"},
+    "unit": {
+      "label": "Đơn vị khoảng cách",
+      "yard": "Yard",
+      "metre": "Mét"
+    },
+    "shot": {
+      "ageNote": "Khoảng cách đã chỉnh theo {{age}} tuổi (mức gốc của level là {{base}}). Các bạn lớn thêm thì khoảng cách tự tăng.",
+      "hit": "Đạt",
+      "miss": "Trượt",
+      "edit": "Quả {{n}}: {{r}}. Bấm để đổi",
+      "start": "Đánh xong quả nào bấm quả đó",
+      "progress": "{{made}} đạt / {{n}} quả đã đánh",
+      "result": "Kết quả: {{made}}/{{n}}",
+      "ok": "Đủ chỉ tiêu",
+      "notYet": "Chưa đủ chỉ tiêu",
+      "undo": "Xoá quả cuối",
+      "open": "Ghi bài này",
+      "missing": "Còn {{n}} quả chưa ghi"
+    },
     "title": "Tập luyện",
     "back": "Quay lại",
     "sourceNote": "Giáo án Break 90/80/70 thuộc bộ tài liệu tập luyện VN Centre đã mua bản quyền. Khoảng cách mặc định là yard, cự ly quanh lỗ là feet; bấm Mét ở đầu trang để đổi.",
@@ -5542,8 +5559,18 @@
     "rangeTarget": "Mục tiêu {{d}} yd",
     "rangeCarry": "carry {{d}} yd",
     "rangeDay": "Cả buổi",
-    "rangeBall": {"snag": "bóng SNAG", "hand": "ném tay"},
-    "rangeSrc": {"mevo": "Mevo+", "cam": "Camera iPhone", "coach": "HLV chấm", "dev": "Thiết bị đo", "square": "Square Golf", "bravo": "Bravo Golf"},
+    "rangeBall": {
+      "snag": "bóng SNAG",
+      "hand": "ném tay"
+    },
+    "rangeSrc": {
+      "mevo": "Mevo+",
+      "cam": "Camera iPhone",
+      "coach": "HLV chấm",
+      "dev": "Thiết bị đo",
+      "square": "Square Golf",
+      "bravo": "Bravo Golf"
+    },
     "rangeBack": "Quay lại"
   },
   "sg": {
@@ -5688,7 +5715,44 @@
     "bestShots": "Cú hay nhất",
     "costShots": "Cú mất nhiều gậy nhất",
     "deleteRound": "Xoá vòng",
-    "deleteYes": "Xoá hẳn"
+    "deleteYes": "Xoá hẳn",
+    "shotN": "Cú {{n}}",
+    "club": "Gậy",
+    "clubFor": "Gậy của cú {{n}}",
+    "clubs": "Cự ly từng gậy",
+    "clubAvg": "Trung bình",
+    "clubMax": "Xa nhất",
+    "clubN": "Số cú",
+    "clubsHint": "Từ các cú đo bằng GPS, tính cả bóng lăn. Không tính cú bị phạt.",
+    "flew": "đi {{d}}",
+    "offline": "Chưa tải được dữ liệu, có thể do mất sóng. Vòng đang nhập dở vẫn còn trên máy này.",
+    "offlineSave": "Đang không có mạng. Vòng vẫn được giữ trên máy, khi có mạng thì bấm Lưu vòng lại.",
+    "gps": {
+      "title": "Đo từng cú bằng GPS",
+      "on": "Đang bật",
+      "turnOn": "Bật GPS",
+      "intro": "Bật lên rồi đứng ở bóng và bấm. App đo từng cú và tự điền số còn cách cờ.",
+      "marking": "Đang lấy vị trí, đứng yên một chút…",
+      "wait": "Đang tìm vị trí…",
+      "ready": "Đã có vị trí, sai số khoảng {{e}}.",
+      "live": "Cách điểm đánh vừa rồi",
+      "tee": "Chấm điểm phát bóng",
+      "teeAgain": "Chấm lại điểm phát bóng",
+      "pin": "Chấm cờ",
+      "pinAgain": "Chấm lại cờ",
+      "pinHint": "Đứng cạnh cờ rồi bấm Chấm cờ. App tự điền số còn cách cờ của các cú đã chấm.",
+      "whereNow": "Đứng ở chỗ bóng dừng sau cú {{n}}, bấm bóng đang nằm ở đâu",
+      "again": "Chấm lại",
+      "here": "Chấm vị trí",
+      "miss": "Chưa lấy được vị trí. Ra chỗ thoáng rồi chấm lại.",
+      "weak": "Có điểm sai số lớn. Nếu còn đứng ở đó thì nên chấm lại.",
+      "lenAuto": "Chiều dài hố này do GPS đo thẳng từ tee tới cờ. Hố gấp khúc thì sửa theo thẻ điểm.",
+      "err": {
+        "denied": "Điện thoại chưa cho phép dùng vị trí. Vào cài đặt của trình duyệt, cho phép Vị trí rồi bật lại.",
+        "none": "Chưa bắt được GPS. Ra chỗ thoáng và chờ vài giây.",
+        "off": "Máy này không có GPS cho trình duyệt."
+      }
+    }
   },
   "sgAdmin": {
     "title": "Phân tích thành tích",

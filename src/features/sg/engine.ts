@@ -4,8 +4,39 @@
  * Putt: số putt kỳ vọng theo cự ly, khớp các mốc cùng bài báo (8 ft = 1,50; 16 ft = 1,80; 33 ft = 2,00).
  */
 export type Lie = 'T' | 'F' | 'R' | 'S' | 'X'
-export interface Pos { lie: Lie; /** còn cách cờ, yard */ d: number | null; /** gậy phạt của cú đưa bóng tới đây */ pen?: number }
-export interface Hole { par: number; /** yard */ len: number | null; pos: Pos[]; /** null: chưa xong; false: vào lỗ từ ngoài green */ onGreen: boolean | null; /** putt đầu, feet */ fp: number | null; putts: number }
+/** Điểm GPS: y vĩ độ, x kinh độ, e sai số (mét) */
+export interface Pt { y: number; x: number; e: number }
+export interface Pos {
+  lie: Lie
+  /** còn cách cờ, yard */
+  d: number | null
+  /** gậy phạt của cú đưa bóng tới đây */
+  pen?: number
+  /** chỗ bóng nằm */
+  g?: Pt
+  /** gậy dùng cho cú đánh từ đây */
+  c?: string
+  /** 1 = d do GPS tự điền */
+  a?: 1
+}
+export interface Hole {
+  par: number
+  /** yard */
+  len: number | null
+  pos: Pos[]
+  /** null: chưa xong; false: vào lỗ từ ngoài green */
+  onGreen: boolean | null
+  /** putt đầu, feet */
+  fp: number | null
+  putts: number
+  /** điểm phát bóng, gậy phát bóng, chỗ bóng lên green, cờ */
+  g?: Pt
+  c?: string
+  gg?: Pt
+  pin?: Pt
+  /** 1 = chiều dài hố do GPS tự điền (đường thẳng tee tới cờ) */
+  lenA?: 1
+}
 export type Cat = 'tee' | 'app' | 'short' | 'putt'
 export type Area = 'long' | 'short' | 'putt'
 export type Key = Cat | 'long' | 'total'
