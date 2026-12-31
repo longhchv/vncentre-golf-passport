@@ -1,6 +1,9 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CrudTable } from '@/features/admin/CrudTable'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/form'
 import { useSaveRow, useTable } from '@/lib/db'
 import { formatVnd, useLocalized } from '@/lib/i18nField'
 import type { AppSetting, Product } from '@/lib/types'
@@ -12,6 +15,7 @@ export function SettingsPage() {
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-bold">{t('admin.nav.settings')}</h1>
+      <SgSwitch />
       <OtpChannelSwitch />
       <CrudTable<Product>
         table="products"
@@ -95,6 +99,41 @@ function OtpChannelSwitch() {
           </button>
         ))}
       </div>
+    </Card>
+  )
+}
+
+/** Công tắc Phân tích thành tích (anh Long, 31/12/2026): tắt / dùng thử theo mã VNC / mọi người. */
+function SgSwitch() {
+  const { t } = useTranslation()
+  const rows = useTable<AppSetting>('app_settings', { order: 'key' })
+  const save = useSaveRow('app_settings')
+  const row = rows.data?.find((r) => r.key === 'sg.visibility')
+  const codes = rows.data?.find((r) => r.key === 'sg.beta_codes')
+  const [text, setText] = useState<string | null>(null)
+  if (!row) return null
+  return (
+    <Card className="space-y-3 p-4">
+      <h2 className="text-lg font-bold">{t('sgAdmin.title')}</h2>
+      <p className="text-sm text-navy/70">{t('sgAdmin.hint')}</p>
+      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('sgAdmin.title')}>
+        {(['off', 'beta', 'all'] as const).map((v) => (
+          <button key={v} type="button" role="radio" aria-checked={row.value === v} disabled={save.isPending}
+            onClick={() => row.value !== v && save.mutate({ id: row.id, value: v })}
+            className={`min-h-10 rounded-full px-4 text-sm font-semibold ${row.value === v ? 'bg-navy text-white' : 'bg-white text-navy/70 ring-1 ring-navy/15'}`}>
+            {t(`sgAdmin.${v}`)}
+          </button>
+        ))}
+      </div>
+      {codes && (
+        <div className="flex items-end gap-2">
+          <label className="flex-1 text-sm font-semibold text-navy/80">
+            {t('sgAdmin.codes')}
+            <Input value={text ?? (Array.isArray(codes.value) ? codes.value.join(', ') : '')} onChange={(e) => setText(e.target.value)} />
+          </label>
+          <Button variant="outline" disabled={text == null || save.isPending} onClick={() => save.mutate({ id: codes.id, value: (text ?? '').match(/\d{1,6}/g) ?? [] }, { onSuccess: () => setText(null) })}>{t('common.save')}</Button>
+        </div>
+      )}
     </Card>
   )
 }
