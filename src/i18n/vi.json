@@ -5496,7 +5496,7 @@
     "deviceNoName": "Có một máy đang xin nối.",
     "chooseWho": "Máy này của ai?",
     "noPeople": "Tài khoản này chưa có hồ sơ nào được phép nối. Hãy thêm con ở trang chủ trước.",
-    "consent": "Bấm Đồng ý là cho phép game lưu lên Golf Passport: nhân vật và biệt danh, kỷ lục, số cú đánh và số câu trả lời mỗi ngày. Thầy cô dạy lớp của con xem được các số này. Cấp độ trong game không thay cho level Golf Passport.",
+    "consent": "Bấm Đồng ý là cho phép game lưu lên Golf Passport: nhân vật và biệt danh, kỷ lục, số cú đánh, số câu trả lời mỗi ngày và các buổi tập Driving Range. Thầy cô dạy lớp của con xem được các số này. Cấp độ trong game không thay cho level Golf Passport.",
     "approve": "Đồng ý nối",
     "approved": "Đã nối! Quay lại máy chơi, game tự nhận trong vài giây.",
     "another": "Nối máy khác",
@@ -5530,6 +5530,20 @@
     "colHits": "Trúng",
     "colAnswers": "Trả lời đúng",
     "colLast": "Lần cuối",
-    "backClass": "Về lớp"
+    "backClass": "Về lớp",
+    "rangeOpen": "Buổi tập Driving Range",
+    "rangeIntro": "Mỗi ngày tập có thiết bị đo, gậy, khoảng cách mục tiêu và tỉ lệ bóng vào mục tiêu. Bóng rơi cách mục tiêu không quá 8% khoảng cách (ít nhất 3 yd) là vào.",
+    "rangeNone": "Chưa có buổi tập nào được lưu. Vào Driving Range trên máy đã nối mã VNC, đánh bóng là app tự lưu.",
+    "rangeForbidden": "Tài khoản này không xem được buổi tập của học viên này.",
+    "rangeTotals": "{{days}} buổi, {{shots}} cú",
+    "rangeShots": "{{n}} cú",
+    "rangeIn": "Vào {{h}}/{{n}} cú",
+    "rangeNoTarget": "Không đặt mục tiêu",
+    "rangeTarget": "Mục tiêu {{d}} yd",
+    "rangeCarry": "carry {{d}} yd",
+    "rangeDay": "Cả buổi",
+    "rangeBall": {"snag": "bóng SNAG", "hand": "ném tay"},
+    "rangeSrc": {"mevo": "Mevo+", "cam": "Camera iPhone", "coach": "HLV chấm", "dev": "Thiết bị đo", "square": "Square Golf", "bravo": "Bravo Golf"},
+    "rangeBack": "Quay lại"
   }
 }

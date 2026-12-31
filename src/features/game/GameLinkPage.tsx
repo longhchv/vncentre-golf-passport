@@ -161,6 +161,7 @@ export function GameLinkPage() {
               <p className="text-sm text-navy/70">
                 {p.summary.last_day ? t('gameLink.week', { days: p.summary.days7, shots: p.summary.shots7, hits: p.summary.hits7, correct: p.summary.correct7, answers: p.summary.answers7 }) : t('gameLink.noPlay')}
               </p>
+              <Link to={`/noi-game/buoi-tap/${p.student_id}`} className="inline-flex min-h-11 items-center font-semibold text-bronze">{t('gameLink.rangeOpen')}</Link>
               {p.devices.length === 0 && <p className="text-sm text-navy/60">{t('gameLink.none')}</p>}
               {p.devices.map((d) => (
                 <div key={d.id} className="flex items-center justify-between gap-3 border-t border-navy/10 pt-2">

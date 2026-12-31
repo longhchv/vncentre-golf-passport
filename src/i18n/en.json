@@ -5496,7 +5496,7 @@
     "deviceNoName": "A device is asking to link.",
     "chooseWho": "Whose device is this?",
     "noPeople": "This account has no profile that can be linked yet. Add your child on the home page first.",
-    "consent": "By tapping Agree you let the game save to Golf Passport: character and nickname, records, and the number of shots and answers each day. Your child's class teachers can see these numbers. Game level does not replace Golf Passport level.",
+    "consent": "By tapping Agree you let the game save to Golf Passport: character and nickname, records, and the number of shots and answers each day. Your child's class teachers can see these numbers. Game level does not replace Golf Passport level. Driving Range sessions are saved too.",
     "approve": "Agree and link",
     "approved": "Linked! Go back to the game, it connects within a few seconds.",
     "another": "Link another device",
@@ -5530,6 +5530,20 @@
     "colHits": "On target",
     "colAnswers": "Answers right",
     "colLast": "Last played",
-    "backClass": "Back to class"
+    "backClass": "Back to class",
+    "rangeOpen": "Driving Range sessions",
+    "rangeIntro": "Each day shows the launch monitor, clubs, target distances and how often the ball found the target. A ball landing within 8% of the target distance (at least 3 yd) counts as on target.",
+    "rangeNone": "No sessions saved yet. Hit balls in Driving Range on a linked device and they are saved automatically.",
+    "rangeForbidden": "This account can't view this student's sessions.",
+    "rangeTotals": "{{days}} sessions, {{shots}} shots",
+    "rangeShots": "{{n}} shots",
+    "rangeIn": "On target {{h}}/{{n}}",
+    "rangeNoTarget": "No target",
+    "rangeTarget": "Target {{d}} yd",
+    "rangeCarry": "carry {{d}} yd",
+    "rangeDay": "Whole session",
+    "rangeBall": {"snag": "SNAG ball", "hand": "hand throw"},
+    "rangeSrc": {"mevo": "Mevo+", "cam": "iPhone camera", "coach": "Coach scored", "dev": "Launch monitor", "square": "Square Golf", "bravo": "Bravo Golf"},
+    "rangeBack": "Back"
   }
 }

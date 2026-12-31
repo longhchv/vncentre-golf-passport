@@ -54,6 +54,7 @@ export function GameClassPage() {
                     <td className="px-3 py-3">
                       <Link to={`/coach/students/${r.student_id}`} className="font-semibold">{r.full_name}</Link>
                       <span className="block text-navy/60">{r.student_code}</span>
+                      {(r.linked || r.summary.last_day) && <Link to={`/noi-game/buoi-tap/${r.student_id}`} className="inline-block py-1 font-semibold text-bronze">{t('gameLink.rangeOpen')}</Link>}
                     </td>
                     {!r.linked && !r.summary.last_day ? (
                       <td colSpan={6} className="px-3 py-3 text-navy/60">{t('gameLink.notLinked')}</td>

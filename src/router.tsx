@@ -170,6 +170,7 @@ export const router = createBrowserRouter([
       { path: '/sso', lazy: page(() => import('@/pages/auth/SsoPage'), (m) => m.SsoPage) },
       // Spec 40: nối app VN Centre Golf Simulator với mã VNC (tự kiểm tra đăng nhập)
       { path: '/noi-game', lazy: page(() => import('@/features/game/GameLinkPage'), (m) => m.GameLinkPage) },
+      { path: '/noi-game/buoi-tap/:studentId', lazy: page(() => import('@/features/game/RangeHistoryPage'), (m) => m.RangeHistoryPage) },
       { path: '/claim-children', lazy: page(() => import('@/features/findchild/ClaimChildrenPage'), (m) => m.ClaimChildrenPage) },
       // Spec 12 mục 5–6: Mã VNC của tôi (mọi tài khoản đăng nhập)
       { path: '/vnc', lazy: page(() => import('@/features/vnc/VncPage'), (m) => m.VncPage) },
