@@ -14,6 +14,7 @@ import { UnitToggle } from '@/features/training/UnitToggle'
 import { useSgActions, useSgHome, type SgHome, type SgRound } from './api'
 import { aggregate, calcRound, defaultTarget, insights, target, type RoundCalc } from './engine'
 import { editDraft, loadDraft, newDraft, RoundForm, storeDraft, type Draft } from './RoundForm'
+import { clubOf, clubStats, shotYards } from './gps'
 import { GapBars, HoleStrip, Ring, Scorecard, tone, Trend, useNum } from './parts'
 
 /** Phân tích thành tích (Strokes Gained) trong hồ sơ vận động viên. Bật / tắt ở Admin → Cấu hình. */
@@ -38,6 +39,11 @@ function Sg({ studentId, home }: { studentId: string; home: string }) {
   const rows = useMemo<Row[]>(() => (q.data?.rounds ?? []).map((r) => ({ r, c: calcRound(r.holes) })).filter((x) => x.c.played > 0), [q.data])
   const stored = draft ? null : loadDraft(studentId)
 
+  // Trên sân mất sóng: vòng đang nhập dở nằm trên máy nên vẫn mở lại được
+  if (!q.data && stored && (q.isError || q.fetchStatus === 'paused')) return <Card className="space-y-3 p-4"><p>{t('sg.offline')}</p><Button onClick={() => setDraft(stored)}>{t('sg.draftResume')}</Button></Card>
+  if (!q.data && draft && (q.isError || q.isPending)) return (
+    <div className="mx-auto max-w-2xl"><RoundForm studentId={studentId} start={draft} rounds={[]} onClose={() => setDraft(null)} onSave={async (r) => { await act.save.mutateAsync(r); toast(t('common.saved')); setDraft(null) }} /></div>
+  )
   if (q.isPending && studentId) return <p className="text-navy/60">{t('common.loading')}</p>
   if (q.isError) return <p className="text-red-700">{t('errors.loadFailed')}</p>
   if (!q.data) return <p className="text-navy/60">{t('sg.closed')}</p>
@@ -78,7 +84,7 @@ function Sg({ studentId, home }: { studentId: string; home: string }) {
 
 function Overview({ home, rows, edit, onOpen, onGoal }: { home: SgHome; rows: Row[]; edit: boolean; onOpen: (id: string) => void; onGoal: (n: number) => void }) {
   const { t, i18n } = useTranslation()
-  const { num, sgn } = useNum()
+  const { num, sgn, long, uLong } = useNum()
   const [kind, setKind] = useState<'all' | SgRound['kind']>('all')
   const [versus, setVersus] = useState<'goal' | 'self'>('goal')
   const both = new Set(rows.map((x) => x.r.kind)).size > 1
@@ -91,6 +97,7 @@ function Overview({ home, rows, edit, onOpen, onGoal }: { home: SgHome; rows: Ro
   const ref = self ? aggregate(list.slice(-6, -1).map((x) => x.c)).per18 : target(hcp)
   const ins = insights(agg, ref)
   const total = agg.per18.total - ref.total
+  const clubs = clubStats(list.flatMap((x) => x.r.holes))
   const chip = (on: boolean) => cn('min-h-10 rounded-full px-4 text-sm font-semibold', on ? 'bg-navy text-white' : 'bg-white text-navy/70 ring-1 ring-navy/15')
   const g = Number((goal ?? '').replace(',', '.'))
   const saveGoal = () => { if (goal?.trim() && g >= 0 && g <= 54) { onGoal(g); setGoal(null) } }
@@ -129,6 +136,16 @@ function Overview({ home, rows, edit, onOpen, onGoal }: { home: SgHome; rows: Ro
         <div className="grid grid-cols-3 gap-2"><Ring value={last5.fir} label={t('sg.fir')} /><Ring value={last5.gir} label={t('sg.gir')} /><Ring value={last5.scr} label={t('sg.scr')} /></div>
         <p className="text-center text-sm text-navy/70">{t('sg.classicLine', { p: num(last5.putts18), t: last5.threePutt ?? 0, x: num(last5.pens18) })}</p>
       </Card>
+      {clubs.length > 0 && (
+        <Card className="space-y-2 p-4">
+          <h2 className="font-bold">{t('sg.clubs')}</h2>
+          <table className="w-full text-sm tabular-nums">
+            <thead><tr className="text-left text-navy/60"><th className="font-semibold">{t('sg.club')}</th><th className="text-right font-semibold">{t('sg.clubAvg')}</th><th className="text-right font-semibold">{t('sg.clubMax')}</th><th className="text-right font-semibold">{t('sg.clubN')}</th></tr></thead>
+            <tbody className="divide-y divide-navy/10">{clubs.map((c) => <tr key={c.club}><td className="py-2 font-semibold">{c.club}</td><td className="text-right font-bold">{long(c.avg)} {uLong}</td><td className="text-right">{long(c.max)}</td><td className="text-right">{c.n}</td></tr>)}</tbody>
+          </table>
+          <p className="text-sm text-navy/60">{t('sg.clubsHint')}</p>
+        </Card>
+      )}
       <Card className="space-y-2 p-4">
         <h2 className="font-bold">{t('sg.trend')}</h2>
         <p className="text-sm text-navy/60">{t('sg.trendHint')}</p>
@@ -159,7 +176,8 @@ function Detail({ row: { r, c }, edit, onEdit, onDelete }: { row: Row; edit: boo
   const hole = c.holes[sel]!
   const all = c.holes.flatMap((x, i) => (x?.shots ?? []).map((s) => ({ i, s })))
   type Item = (typeof all)[number]
-  const say = ({ s }: Item) => (s.cat === 'putt' ? t('sg.puttsFrom', { n: s.putts, d: `${short(s.d)} ${uShort}` }) : `${t(`sg.cat.${s.cat}`)} · ${t(`sg.lieShort.${s.lie}`)} ${long(s.d)} ${uLong}${s.pen ? ` · ${t('sg.penShort', { n: s.pen })}` : ''}`)
+  const measured = (i: number, n: number) => { const y = shotYards(r.holes[i], n - 1); return [clubOf(r.holes[i], n - 1), y == null ? null : t('sg.flew', { d: `${long(y)} ${uLong}` })].filter(Boolean).map((x) => ` · ${x}`).join('') }
+  const say = ({ i, s }: Item) => (s.cat === 'putt' ? t('sg.puttsFrom', { n: s.putts, d: `${short(s.d)} ${uShort}` }) : `${t(`sg.cat.${s.cat}`)} · ${t(`sg.lieShort.${s.lie}`)} ${long(s.d)} ${uLong}${s.pen ? ` · ${t('sg.penShort', { n: s.pen })}` : ''}${measured(i, s.n)}`)
   const pick = (up: boolean) => all.filter(({ s }) => (up ? s.sg > 0.05 : s.sg < -0.05)).sort((a, b) => (up ? b.s.sg - a.s.sg : a.s.sg - b.s.sg)).slice(0, 3)
   const show = (i: number) => { setSel(i); document.getElementById('sg-card')?.scrollIntoView({ block: 'start' }) }
   return (

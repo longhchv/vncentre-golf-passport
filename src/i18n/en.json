@@ -2876,8 +2876,25 @@
     "pickSchool": "Choose a school…"
   },
   "training": {
-    "unit": {"label": "Distance unit", "yard": "Yards", "metre": "Metres"},
-    "shot": {"ageNote": "Distance adjusted for age {{age}} (the level's standard is {{base}}). It grows with age.", "hit": "Made", "miss": "Missed", "edit": "Shot {{n}}: {{r}}. Tap to change", "start": "Tap after each shot", "progress": "{{made}} made of {{n}} so far", "result": "Result: {{made}}/{{n}}", "ok": "Target met", "notYet": "Target not met yet", "undo": "Undo last", "open": "Record this one", "missing": "{{n}} shots left to record"},
+    "unit": {
+      "label": "Distance unit",
+      "yard": "Yards",
+      "metre": "Metres"
+    },
+    "shot": {
+      "ageNote": "Distance adjusted for age {{age}} (the level's standard is {{base}}). It grows with age.",
+      "hit": "Made",
+      "miss": "Missed",
+      "edit": "Shot {{n}}: {{r}}. Tap to change",
+      "start": "Tap after each shot",
+      "progress": "{{made}} made of {{n}} so far",
+      "result": "Result: {{made}}/{{n}}",
+      "ok": "Target met",
+      "notYet": "Target not met yet",
+      "undo": "Undo last",
+      "open": "Record this one",
+      "missing": "{{n}} shots left to record"
+    },
     "title": "Training",
     "back": "Back",
     "sourceNote": "Break 90/80/70 plans come from training material licensed by VN Centre. Distances default to yards, with feet around the hole; tap Metres at the top to switch.",
@@ -5542,8 +5559,18 @@
     "rangeTarget": "Target {{d}} yd",
     "rangeCarry": "carry {{d}} yd",
     "rangeDay": "Whole session",
-    "rangeBall": {"snag": "SNAG ball", "hand": "hand throw"},
-    "rangeSrc": {"mevo": "Mevo+", "cam": "iPhone camera", "coach": "Coach scored", "dev": "Launch monitor", "square": "Square Golf", "bravo": "Bravo Golf"},
+    "rangeBall": {
+      "snag": "SNAG ball",
+      "hand": "hand throw"
+    },
+    "rangeSrc": {
+      "mevo": "Mevo+",
+      "cam": "iPhone camera",
+      "coach": "Coach scored",
+      "dev": "Launch monitor",
+      "square": "Square Golf",
+      "bravo": "Bravo Golf"
+    },
     "rangeBack": "Back"
   },
   "sg": {
@@ -5688,7 +5715,44 @@
     "bestShots": "Best shots",
     "costShots": "Most costly shots",
     "deleteRound": "Delete round",
-    "deleteYes": "Delete it"
+    "deleteYes": "Delete it",
+    "shotN": "Shot {{n}}",
+    "club": "Club",
+    "clubFor": "Club for shot {{n}}",
+    "clubs": "Distance by club",
+    "clubAvg": "Average",
+    "clubMax": "Longest",
+    "clubN": "Shots",
+    "clubsHint": "From GPS-measured shots, roll included. Penalty shots are left out.",
+    "flew": "went {{d}}",
+    "offline": "Data could not be loaded, possibly no signal. Your unfinished round is still on this device.",
+    "offlineSave": "No connection. The round is kept on this device; tap Save round again when you are online.",
+    "gps": {
+      "title": "Measure shots with GPS",
+      "on": "On",
+      "turnOn": "Turn on GPS",
+      "intro": "Turn it on, stand at the ball and tap. The app measures each shot and fills in the distance to the pin.",
+      "marking": "Getting your position, stand still…",
+      "wait": "Finding your position…",
+      "ready": "Position found, accurate to about {{e}}.",
+      "live": "From the last shot",
+      "tee": "Mark tee shot",
+      "teeAgain": "Mark tee shot again",
+      "pin": "Mark the pin",
+      "pinAgain": "Mark the pin again",
+      "pinHint": "Stand at the pin and tap Mark the pin. The app fills in the distance to the pin for the marked shots.",
+      "whereNow": "Stand where shot {{n}} stopped and tap where the ball lies",
+      "again": "Mark again",
+      "here": "Mark position",
+      "miss": "No position yet. Move into the open and mark again.",
+      "weak": "One point is not accurate. Mark it again if you are still there.",
+      "lenAuto": "This length is a straight GPS line from tee to pin. For a dogleg, use the scorecard length.",
+      "err": {
+        "denied": "Location is not allowed. Allow Location in your browser settings, then turn this on again.",
+        "none": "No GPS yet. Move into the open and wait a few seconds.",
+        "off": "This device has no GPS for the browser."
+      }
+    }
   },
   "sgAdmin": {
     "title": "Performance analysis",
