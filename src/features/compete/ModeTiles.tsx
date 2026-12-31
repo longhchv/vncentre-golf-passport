@@ -1,12 +1,13 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Dumbbell, GraduationCap, Ruler, Trophy } from 'lucide-react'
+import { ChartNoAxesColumn, ChevronRight, Dumbbell, GraduationCap, Ruler, Trophy } from 'lucide-react'
 import { useTrainingEnabled } from '@/features/training/api'
 import { daysBetween } from '@/features/training/boost'
 import { vnToday } from '@/features/training/planner'
 import { useLocalized } from '@/lib/i18nField'
 import { summarize } from '@/features/profile/externalResults'
 import { useScholarshipRoadmap } from '@/features/profile/ScholarshipChecklist'
+import { useSgHome } from '@/features/sg/api'
 import { RankStrip } from './Rankings'
 import { TodayCard } from './TodayCard'
 import { useExternalResults, useNextEvent, useSchedule, useTrainingBrief } from './api'
@@ -26,6 +27,8 @@ export function ModeTiles({ studentId, competeTo, trainingTo, scholarshipTo, adu
   const planned = useSchedule(studentId).data ?? []
   const first = planned.at(0)
   const left = next.data ? daysBetween(vnToday(), next.data.event_date) : null
+  // Phân tích thành tích: null khi chưa bật cho hồ sơ này
+  const sg = useSgHome(studentId).data
   const tile = 'flex min-h-32 flex-col rounded-2xl p-4 text-left shadow-sm'
   return (
     <div className="space-y-3">
@@ -52,6 +55,16 @@ export function ModeTiles({ studentId, competeTo, trainingTo, scholarshipTo, adu
         </Link>
       )}
     </div>
+    {sg && (
+      <Link to={competeTo.replace('/compete', '/analysis')} className="flex items-center gap-3 rounded-2xl border border-navy/10 bg-white p-4 shadow-sm">
+        <ChartNoAxesColumn className="h-6 w-6 shrink-0 text-bronze" aria-hidden />
+        <span className="min-w-0 flex-1">
+          <span className="block text-lg font-bold">{t('sg.title')}</span>
+          <span className="block text-sm text-navy/70">{sg.rounds.length ? t('sg.tileRounds', { n: sg.rounds.length }) : t('sg.tile')}</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-navy/40" aria-hidden />
+      </Link>
+    )}
     {enabled.data && next.data && !adult && <TodayCard studentId={studentId} to={`${trainingTo}/boost`} />}
     {!adult && (
       <Link to={scholarshipTo.replace('/scholarship', '/peers')} className="flex min-h-11 items-center gap-3 rounded-2xl border border-navy/10 bg-white p-4 shadow-sm">
