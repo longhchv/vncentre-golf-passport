@@ -11,10 +11,12 @@ import { errorMessage } from '@/lib/db'
 import { formatDate } from '@/lib/i18nField'
 import { cn } from '@/lib/utils'
 import { UnitToggle } from '@/features/training/UnitToggle'
-import { useSgActions, useSgHome, type SgHome, type SgRound } from './api'
+import { useRangeRows, useSgActions, useSgHome, type SgHome, type SgRound } from './api'
 import { aggregate, calcRound, defaultTarget, insights, target, type RoundCalc } from './engine'
 import { editDraft, loadDraft, newDraft, RoundForm, storeDraft, type Draft } from './RoundForm'
-import { clubOf, clubStats, shotYards } from './gps'
+import { ClubTable, RangePlanCard } from './RangeCards'
+import type { RangeRow } from '@/features/game/rangeHistory'
+import { clubOf, shotYards } from './gps'
 import { GapBars, HoleStrip, Ring, Scorecard, tone, Trend, useNum } from './parts'
 
 /** Phân tích thành tích (Strokes Gained) trong hồ sơ vận động viên. Bật / tắt ở Admin → Cấu hình. */
@@ -34,6 +36,7 @@ function Sg({ studentId, home }: { studentId: string; home: string }) {
   const toast = useToast()
   const q = useSgHome(studentId)
   const act = useSgActions(studentId)
+  const range = useRangeRows(q.data ? studentId : '')
   const [draft, setDraft] = useState<Draft | null>(null)
   const [open, setOpen] = useState<string | null>(null)
   const rows = useMemo<Row[]>(() => (q.data?.rounds ?? []).map((r) => ({ r, c: calcRound(r.holes) })).filter((x) => x.c.played > 0), [q.data])
@@ -74,17 +77,22 @@ function Sg({ studentId, home }: { studentId: string; home: string }) {
               <div className="flex flex-wrap gap-2"><Button onClick={() => { setDraft(stored); top() }}>{t('sg.draftResume')}</Button><Button variant="ghost" onClick={() => { storeDraft(studentId, null); setDraft(newDraft()) }}>{t('sg.draftNew')}</Button></div>
             </Card>
           ) : <Button size="full" onClick={() => { setDraft(newDraft()); top() }}>{t('sg.enterRound')}</Button>)}
-          {rows.length ? <Overview home={q.data} rows={rows} edit={edit} onOpen={(id) => { setOpen(id); top() }} onGoal={(n) => act.goal.mutate(n, { onSuccess: () => toast(t('common.saved')), onError: (e) => toast(errorMessage(e, t), 'error') })} />
-            : <Card className="space-y-2 p-4"><h2 className="font-bold">{t('sg.emptyTitle')}</h2><p className="text-navy/70">{t('sg.emptyBody')}</p></Card>}
+          {rows.length ? <Overview studentId={studentId} range={range.data} home={q.data} rows={rows} edit={edit} onOpen={(id) => { setOpen(id); top() }} onGoal={(n) => act.goal.mutate(n, { onSuccess: () => toast(t('common.saved')), onError: (e) => toast(errorMessage(e, t), 'error') })} />
+            : (
+              <>
+                <Card className="space-y-2 p-4"><h2 className="font-bold">{t('sg.emptyTitle')}</h2><p className="text-navy/70">{t('sg.emptyBody')}</p></Card>
+                {range.data && <><RangePlanCard studentId={studentId} rows={range.data} focus={[]} /><ClubTable holes={[]} rows={range.data} /></>}
+              </>
+            )}
         </>
       )}
     </div>
   )
 }
 
-function Overview({ home, rows, edit, onOpen, onGoal }: { home: SgHome; rows: Row[]; edit: boolean; onOpen: (id: string) => void; onGoal: (n: number) => void }) {
+function Overview({ studentId, range, home, rows, edit, onOpen, onGoal }: { studentId: string; range: RangeRow[] | undefined; home: SgHome; rows: Row[]; edit: boolean; onOpen: (id: string) => void; onGoal: (n: number) => void }) {
   const { t, i18n } = useTranslation()
-  const { num, sgn, long, uLong } = useNum()
+  const { num, sgn } = useNum()
   const [kind, setKind] = useState<'all' | SgRound['kind']>('all')
   const [versus, setVersus] = useState<'goal' | 'self'>('goal')
   const both = new Set(rows.map((x) => x.r.kind)).size > 1
@@ -97,7 +105,8 @@ function Overview({ home, rows, edit, onOpen, onGoal }: { home: SgHome; rows: Ro
   const ref = self ? aggregate(list.slice(-6, -1).map((x) => x.c)).per18 : target(hcp)
   const ins = insights(agg, ref)
   const total = agg.per18.total - ref.total
-  const clubs = clubStats(list.flatMap((x) => x.r.holes))
+  // Bài tập luôn theo mốc mục tiêu và 5 vòng gần nhất, không đổi theo bộ lọc đang xem
+  const focus = insights(aggregate(rows.slice(-5).map((x) => x.c)), target(hcp)).focus
   const chip = (on: boolean) => cn('min-h-10 rounded-full px-4 text-sm font-semibold', on ? 'bg-navy text-white' : 'bg-white text-navy/70 ring-1 ring-navy/15')
   const g = Number((goal ?? '').replace(',', '.'))
   const saveGoal = () => { if (goal?.trim() && g >= 0 && g <= 54) { onGoal(g); setGoal(null) } }
@@ -136,16 +145,8 @@ function Overview({ home, rows, edit, onOpen, onGoal }: { home: SgHome; rows: Ro
         <div className="grid grid-cols-3 gap-2"><Ring value={last5.fir} label={t('sg.fir')} /><Ring value={last5.gir} label={t('sg.gir')} /><Ring value={last5.scr} label={t('sg.scr')} /></div>
         <p className="text-center text-sm text-navy/70">{t('sg.classicLine', { p: num(last5.putts18), t: last5.threePutt ?? 0, x: num(last5.pens18) })}</p>
       </Card>
-      {clubs.length > 0 && (
-        <Card className="space-y-2 p-4">
-          <h2 className="font-bold">{t('sg.clubs')}</h2>
-          <table className="w-full text-sm tabular-nums">
-            <thead><tr className="text-left text-navy/60"><th className="font-semibold">{t('sg.club')}</th><th className="text-right font-semibold">{t('sg.clubAvg')}</th><th className="text-right font-semibold">{t('sg.clubMax')}</th><th className="text-right font-semibold">{t('sg.clubN')}</th></tr></thead>
-            <tbody className="divide-y divide-navy/10">{clubs.map((c) => <tr key={c.club}><td className="py-2 font-semibold">{c.club}</td><td className="text-right font-bold">{long(c.avg)} {uLong}</td><td className="text-right">{long(c.max)}</td><td className="text-right">{c.n}</td></tr>)}</tbody>
-          </table>
-          <p className="text-sm text-navy/60">{t('sg.clubsHint')}</p>
-        </Card>
-      )}
+      {range && <RangePlanCard studentId={studentId} rows={range} focus={focus} />}
+      <ClubTable holes={rows.flatMap((x) => x.r.holes)} rows={range ?? []} />
       <Card className="space-y-2 p-4">
         <h2 className="font-bold">{t('sg.trend')}</h2>
         <p className="text-sm text-navy/60">{t('sg.trendHint')}</p>
