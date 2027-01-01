@@ -32,5 +32,7 @@ App tự tóm tắt mỗi buổi thành từng dòng: ngày, thiết bị đo, l
 
 - App gửi `plan: 1` khi `sync` thì nhận bài tập hôm nay (`plan`): hàm SQL `sg_plan_data` lấy 5 vòng gần nhất và buổi tập, `_shared/sg-plan.js` (dựng từ `src/features/sg/plan.ts` bằng `npm run sg-plan`) giao bài. Theo công tắc `sg.visibility`; chưa mở cho hồ sơ thì `plan` là null. App cất bài trên máy để xem khi mất mạng.
 
+- Thử thách tháng: mỗi tháng một bài 12 cú chung, điểm cao nhất ghi vào `game_records` (`rg`, `mYYYY-MM`). Khi app xin `plan` thì nhận thêm `board` từ hàm `sg_range_board` (migration `20270101000048`): mười bạn đầu cùng nhóm level, chỉ biệt danh và điểm. Theo cùng công tắc `sg.visibility`. Đây là bảng tự nguyện trong game, không thay quy tắc 4 về bảng lớp.
+
 ## Kiểm thử
-`supabase/tests/080_game_sync.sql`, `supabase/tests/089_game_range.sql`, `src/features/game/gameCode.test.ts`, và `tools/test_app_dongbo.py` ở kho game (chạy cả hai game với hàm SQL thật).
+`supabase/tests/080_game_sync.sql`, `supabase/tests/089_game_range.sql`, `supabase/tests/092_range_board.sql`, `src/features/game/gameCode.test.ts`, và `tools/test_app_dongbo.py` ở kho game (chạy cả hai game với hàm SQL thật).

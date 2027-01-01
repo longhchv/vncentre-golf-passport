@@ -71,6 +71,10 @@ Deno.serve(async (req) => {
         const sg = await db.rpc('sg_plan_data', { p_token_hash: hash })
         if (sg.error) console.error(sg.error)
         else try { data.plan = sg.data ? planFor(sg.data) : null } catch (e) { console.error(e) }
+        // Bảng vàng thử thách tháng: biệt danh và điểm; null là chưa mở cho hồ sơ này
+        const bd = await db.rpc('sg_range_board', { p_token_hash: hash })
+        if (bd.error) console.error(bd.error)
+        else data.board = bd.data
       }
       return json(data, data.error === 'unlinked' ? 401 : data.error === 'too_large' ? 413 : data.error ? 409 : 200)
     }
