@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 // @ts-expect-error file dựng sẵn cho Edge Function, không có kiểu
 import { planFor as built } from '../../../supabase/functions/_shared/sg-plan.js'
 import type { Hole } from './engine'
-import { planFor } from './plan'
+import { carries, planFor } from './plan'
 
 const read = (f: string) => readFileSync(f, 'utf8')
 const hole: Hole = { par: 4, len: 340, pos: [{ lie: 'F', d: 130 }, { lie: 'R', d: 60 }], onGreen: true, fp: 25, putts: 3 }
@@ -20,5 +20,9 @@ describe('Bài tập gửi vào Simulator', () => {
     expect(planFor(x)).toMatchObject({ mode: 'focus', day: '2027-01-01' })
     expect(built(x)).toEqual(planFor(x))
     expect(built({ ...x, rounds: [], rows: [] })).toMatchObject({ mode: 'measure' })
+  })
+  it('cú cố ý đánh nhẹ vào mục tiêu gần không kéo carry của gậy xuống', () => {
+    const rows = [row('sw', 80), { ...row('sw', 42), tg: 40 }, { ...row('sw', 76), tg: 75 }]
+    expect(carries(rows, '2027-01-01').get('sw')).toEqual({ n: 10, avg: 78 })
   })
 })

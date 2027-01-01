@@ -9,12 +9,18 @@ import { aggregate, calcRound, defaultTarget, insights, target, type Band, type 
 const real = (r: RangeRow) => r.src !== 'coach' && r.src !== 'try' && r.b === 'golf'
 const dayBefore = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 86400000).toISOString().slice(0, 10)
 
-/** Carry trung bình từng gậy trong 90 ngày, theo mã gậy của Simulator. */
+/**
+ * Carry trung bình từng gậy trong 90 ngày, theo mã gậy của Simulator.
+ * Dòng có mục tiêu mà bay ngắn hơn hẳn cú thường của chính gậy đó (dưới 85%) là cú cố ý đánh nhẹ, không tính.
+ */
 export function carries(rows: RangeRow[], today: string) {
   const from = dayBefore(today, 90)
   const m = new Map<string, { n: number; s: number }>()
-  for (const r of rows) {
-    if (!real(r) || r.ca == null || r.d < from) continue
+  const use = rows.filter((r) => real(r) && r.ca != null && r.d >= from)
+  const full = new Map<string, number>()
+  for (const r of use) if (r.n >= 3) full.set(r.c, Math.max(full.get(r.c) ?? 0, Number(r.ca)))
+  for (const r of use) {
+    if (Number(r.tg) > 0 && Number(r.ca) < 0.85 * (full.get(r.c) ?? 0)) continue
     const o = m.get(r.c) ?? { n: 0, s: 0 }
     m.set(r.c, { n: o.n + r.n, s: o.s + Number(r.ca) * r.n })
   }

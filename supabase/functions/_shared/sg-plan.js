@@ -1,4 +1,4 @@
-// TỰ DỰNG bằng "npm run sg-plan", đừng sửa tay. nguồn: 35f36e0cf8ee5634
+// TỰ DỰNG bằng "npm run sg-plan", đừng sửa tay. nguồn: 81b2e228c70421c4
 // src/features/sg/engine.ts
 const T = [
 	[
@@ -617,8 +617,11 @@ const dayBefore = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) - n * 864e
 function carries(rows, today) {
 	const from = dayBefore(today, 90);
 	const m = new Map();
-	for (const r of rows) {
-		if (!real(r) || r.ca == null || r.d < from) continue;
+	const use = rows.filter((r) => real(r) && r.ca != null && r.d >= from);
+	const full = new Map();
+	for (const r of use) if (r.n >= 3) full.set(r.c, Math.max(full.get(r.c) ?? 0, Number(r.ca)));
+	for (const r of use) {
+		if (Number(r.tg) > 0 && Number(r.ca) < .85 * (full.get(r.c) ?? 0)) continue;
 		const o = m.get(r.c) ?? {
 			n: 0,
 			s: 0
