@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { RangeRow } from '@/features/game/rangeHistory'
 import type { Hole } from './engine'
-import { clubLines, rangePlan } from './range'
+import { rangePlan } from './plan'
+import { clubLines } from './range'
 
 const day = '2027-01-01'
 const row = (c: string, ca: number, o: Partial<RangeRow> = {}): RangeRow => ({ d: '2026-12-30', src: 'mevo', b: 'golf', c, tg: 0, n: 5, h: 0, ca, t0: null, t1: null, dv: null, ...o })

@@ -7,6 +7,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders, json } from '../_shared/cors.ts'
+import { planFor } from '../_shared/sg-plan.js'
 
 const MAX_BODY = 1_500_000
 const ALPHA = '23456789ABCDEFGHJKMNPQRSTUVWXYZ' // bỏ 0, 1, I, L, O cho khỏi nhầm
@@ -64,6 +65,12 @@ Deno.serve(async (req) => {
         const rg = await db.rpc('game_range_sync', { p_token_hash: hash, p_rows: body.range ?? [], p_pull: Boolean(body.pull) })
         if (rg.error) throw rg.error
         data.range = rg.data
+      }
+      // Bài tập Driving Range theo Phân tích thành tích. Lỗi ở đây không được làm hỏng phần đồng bộ; plan = null là chưa mở cho hồ sơ này
+      if (body.action === 'sync' && data.ok && body.plan) {
+        const sg = await db.rpc('sg_plan_data', { p_token_hash: hash })
+        if (sg.error) console.error(sg.error)
+        else try { data.plan = sg.data ? planFor(sg.data) : null } catch (e) { console.error(e) }
       }
       return json(data, data.error === 'unlinked' ? 401 : data.error === 'too_large' ? 413 : data.error ? 409 : 200)
     }
