@@ -5720,10 +5720,7 @@
     "club": "Club",
     "clubFor": "Club for shot {{n}}",
     "clubs": "Distance by club",
-    "clubAvg": "Average",
     "clubMax": "Longest",
-    "clubN": "Shots",
-    "clubsHint": "From GPS-measured shots, roll included. Penalty shots are left out.",
     "flew": "went {{d}}",
     "offline": "Data could not be loaded, possibly no signal. Your unfinished round is still on this device.",
     "offlineSave": "No connection. The round is kept on this device; tap Save round again when you are online.",
@@ -5752,6 +5749,25 @@
         "none": "No GPS yet. Move into the open and wait a few seconds.",
         "off": "This device has no GPS for the browser."
       }
+    },
+    "range": {
+      "title": "Driving range practice today",
+      "measure": "Club distances are not known yet, so measure them first: 5 balls per club with a smooth swing. Skip clubs not in the bag.",
+      "aim": "Hit to targets that match the club distances measured in earlier sessions.",
+      "focus": "From the latest rounds, the shots that cost the most: {{b}}.",
+      "target": "Target {{d}}",
+      "noTarget": "No target needed",
+      "anyWedge": "Wedge",
+      "in": "{{p}}% on target",
+      "balls": "balls",
+      "done": "Practice complete for today.",
+      "how": "Open VN Centre Golf Simulator, go to Driving Range, pick the club and target, then hit. Afterwards reconnect to the internet with the app open and the results appear here.",
+      "history": "Past sessions",
+      "link": "Connect a Simulator device",
+      "colRange": "Range",
+      "colCourse": "Course",
+      "nShots": "{{n}} shots",
+      "clubsHint": "Range is the average measured carry over the last 90 days. Course is GPS distance with roll, penalty shots left out, so it is usually longer than carry."
     }
   },
   "sgAdmin": {

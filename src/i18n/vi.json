@@ -5720,10 +5720,7 @@
     "club": "Gậy",
     "clubFor": "Gậy của cú {{n}}",
     "clubs": "Cự ly từng gậy",
-    "clubAvg": "Trung bình",
     "clubMax": "Xa nhất",
-    "clubN": "Số cú",
-    "clubsHint": "Từ các cú đo bằng GPS, tính cả bóng lăn. Không tính cú bị phạt.",
     "flew": "đi {{d}}",
     "offline": "Chưa tải được dữ liệu, có thể do mất sóng. Vòng đang nhập dở vẫn còn trên máy này.",
     "offlineSave": "Đang không có mạng. Vòng vẫn được giữ trên máy, khi có mạng thì bấm Lưu vòng lại.",
@@ -5752,6 +5749,25 @@
         "none": "Chưa bắt được GPS. Ra chỗ thoáng và chờ vài giây.",
         "off": "Máy này không có GPS cho trình duyệt."
       }
+    },
+    "range": {
+      "title": "Bài tập ở Driving Range hôm nay",
+      "measure": "Chưa biết cự ly từng gậy, nên hôm nay đo trước: mỗi gậy 5 quả, đánh đều tay. Gậy nào không có trong túi thì bỏ qua.",
+      "aim": "Đánh vào mục tiêu đúng bằng cự ly của từng gậy đã đo ở các buổi trước.",
+      "focus": "Lấy từ các vòng gần nhất, nhóm cú đang mất nhiều gậy: {{b}}.",
+      "target": "Mục tiêu {{d}}",
+      "noTarget": "Không cần đặt mục tiêu",
+      "anyWedge": "Wedge",
+      "in": "{{p}}% vào",
+      "balls": "quả",
+      "done": "Đủ bài hôm nay.",
+      "how": "Mở VN Centre Golf Simulator, vào Driving Range, chọn đúng gậy và mục tiêu rồi đánh. Tập xong nối điện thoại lại mạng và mở app, kết quả tự về đây.",
+      "history": "Các buổi tập",
+      "link": "Nối máy Simulator",
+      "colRange": "Sân tập",
+      "colCourse": "Trên sân",
+      "nShots": "{{n}} cú",
+      "clubsHint": "Sân tập là carry trung bình do máy đo, 90 ngày gần nhất. Trên sân là cự ly GPS, tính cả bóng lăn, không tính cú bị phạt, nên thường xa hơn carry."
     }
   },
   "sgAdmin": {
