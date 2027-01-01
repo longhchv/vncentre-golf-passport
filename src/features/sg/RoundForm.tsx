@@ -11,6 +11,7 @@ import { useUnit } from '@/features/training/units'
 import { vnToday } from '@/features/training/planner'
 import type { SgRound } from './api'
 import { calcHole, holeDone, type Hole, type Lie, type Pt } from './engine'
+import { COURSE_CARDS } from './courses'
 import { CLUBS, clubOf, fillFromPin, shotYards, startPt, useGps, WEAK, yards } from './gps'
 import { DistInput, HoleStrip, tone, useNum } from './parts'
 
@@ -70,7 +71,12 @@ export function RoundForm({ studentId, start, rounds, onSave, onClose }: { stude
   const calc = holeDone(h) ? calcHole(h) : null
   // Sân đã chơi: lấy lại par và chiều dài từ vòng gần nhất cùng sân, cùng tee
   const courses = [...new Map(rounds.filter((r) => r.course).map((r) => [`${r.course} · ${r.tee}`, r])).entries()]
-  const fill = (r: SgRound) => set({ course: r.course, tee: r.tee, cur: 0, holes: r.holes.map((x, i) => ({ ...(d.holes[i] ?? blank()), par: x.par, len: x.len })) })
+  const fill = (course: string, tee: string, holes: Pick<Hole, 'par' | 'len'>[]) => { set({ course, tee, cur: 0, holes: holes.map((x, i) => ({ ...(d.holes[i] ?? blank()), par: x.par, len: x.len, lenA: undefined })) }); setTick((n) => n + 1) }
+  const pickCourse = (v: string) => {
+    const r = courses.find(([k]) => k === v)?.[1]
+    if (r) { fill(r.course, r.tee, r.holes); return }
+    for (const c of COURSE_CARDS) for (const x of c.tees) if (v === `card:${c.id}:${x.tee}`) fill(c.course, x.tee, x.len.map((len, i) => ({ par: c.par[i], len })))
+  }
   const move = (i: number) => { set({ cur: i }); document.getElementById('sg-hole')?.scrollIntoView({ block: 'start' }) }
   const id = `${unit}-${d.cur}-${d.course}-${d.holes.length}-${tick}`
   const from = startPt(h, h.pos.length)
@@ -115,11 +121,12 @@ export function RoundForm({ studentId, start, rounds, onSave, onClose }: { stude
             <span className="flex gap-2"><Button size="sm" onClick={() => { storeDraft(studentId, null); onClose() }}>{t('sg.discardYes')}</Button><Button size="sm" variant="outline" onClick={() => setDiscard(false)}>{t('sg.keep')}</Button></span>
           ) : <Button size="sm" variant="ghost" onClick={() => setDiscard(true)}>{t('sg.discard')}</Button>}
         </div>
-        {courses.length > 0 && !d.editing && (
+        {!d.editing && (
           <Field label={t('sg.savedCourse')}>
-            <Select value="" onChange={(e) => { const r = courses.find(([k]) => k === e.target.value)?.[1]; if (r) fill(r) }}>
+            <Select value="" onChange={(e) => pickCourse(e.target.value)}>
               <option value="">{t('sg.savedCoursePick')}</option>
-              {courses.map(([k, r]) => <option key={k} value={k}>{[r.course, r.tee].filter(Boolean).join(' · ')}</option>)}
+              {courses.length > 0 && <optgroup label={t('sg.playedCourses')}>{courses.map(([k, r]) => <option key={k} value={k}>{[r.course, r.tee].filter(Boolean).join(' · ')}</option>)}</optgroup>}
+              {COURSE_CARDS.map((c) => <optgroup key={c.id} label={`${c.event} · ${c.course}`}>{c.tees.map((x) => <option key={x.tee} value={`card:${c.id}:${x.tee}`}>{t('sg.cardTee', { tee: x.tee, d: long(x.len.reduce((m, n) => m + n, 0)), u: uLong })}</option>)}</optgroup>)}
             </Select>
           </Field>
         )}
