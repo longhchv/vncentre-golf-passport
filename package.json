@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "sg-plan": "node scripts/sg-plan.mjs",
     "dev": "vite",
     "dev:phone": "vite --host",
     "build": "tsc --noEmit && vite build",

@@ -30,5 +30,7 @@ App tự tóm tắt mỗi buổi thành từng dòng: ngày, thiết bị đo, l
 
 - Trang Phân tích thành tích đọc cùng dữ liệu này (`src/features/sg/range.ts`): bài tập hôm nay theo nhóm cú mất nhiều gậy, tự tích khi đủ số quả, và bảng carry sân tập cạnh cự ly GPS trên sân. Chỉ tính cú máy đo, bóng golf.
 
+- App gửi `plan: 1` khi `sync` thì nhận bài tập hôm nay (`plan`): hàm SQL `sg_plan_data` lấy 5 vòng gần nhất và buổi tập, `_shared/sg-plan.js` (dựng từ `src/features/sg/plan.ts` bằng `npm run sg-plan`) giao bài. Theo công tắc `sg.visibility`; chưa mở cho hồ sơ thì `plan` là null. App cất bài trên máy để xem khi mất mạng.
+
 ## Kiểm thử
 `supabase/tests/080_game_sync.sql`, `supabase/tests/089_game_range.sql`, `src/features/game/gameCode.test.ts`, và `tools/test_app_dongbo.py` ở kho game (chạy cả hai game với hàm SQL thật).

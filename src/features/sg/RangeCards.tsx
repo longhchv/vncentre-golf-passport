@@ -8,7 +8,8 @@ import { useLang } from '@/lib/i18nField'
 import { cn } from '@/lib/utils'
 import type { Focus, Hole } from './engine'
 import { useNum } from './parts'
-import { clubLines, rangePlan } from './range'
+import { rangePlan } from './plan'
+import { clubLines } from './range'
 
 /** Bài tập hôm nay cho Driving Range của VN Centre Golf Simulator; kết quả tự tích khi app gửi buổi tập lên. */
 export function RangePlanCard({ studentId, rows, focus }: { studentId: string; rows: RangeRow[]; focus: Focus[] }) {
