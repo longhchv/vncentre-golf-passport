@@ -441,5 +441,9 @@ verify_jwt = false
 [functions.golftre-bridge]
 verify_jwt = false
 
+# Trạm đọc live score cho màn LED giải trẻ: chỉ đọc trang công khai của Sgolf, không chạm CSDL, trình duyệt gọi không cần đăng nhập
+[functions.livescore-relay]
+verify_jwt = false
+
 [functions.game-bridge]
 verify_jwt = false
