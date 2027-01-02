@@ -7,7 +7,7 @@ import { parseBoard, type Player } from './parse.ts'
 const EVENTS: Record<string, string> = {
   vjc27: 'https://sgolf.vn/livescore/dataLiveStroke/347',
 }
-const TTL = 10_000
+const TTL = 20_000
 const MAX_BODY = 3 * 1024 * 1024
 const cache = new Map<string, { at: number; players: Player[] }>()
 const running = new Map<string, Promise<void>>()
