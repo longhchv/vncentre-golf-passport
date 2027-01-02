@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Flag, LocateFixed, Minus, Plus, X } from 'lucide-react'
+import { Flag, LocateFixed, Minus, Plus, Undo2, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Field, FormError, Input, Select, Textarea } from '@/components/ui/form'
@@ -10,14 +10,15 @@ import { UnitToggle } from '@/features/training/UnitToggle'
 import { useUnit } from '@/features/training/units'
 import { vnToday } from '@/features/training/planner'
 import type { SgRound } from './api'
-import { calcHole, holeDone, type Hole, type Lie, type Pt } from './engine'
+import { calcHole, holeDone, type Hole, type Lie, type Pos, type Pt } from './engine'
 import { COURSE_CARDS } from './courses'
 import { CLUBS, clubOf, fillFromPin, shotYards, startPt, useGps, WEAK, yards } from './gps'
 import { DistInput, HoleStrip, tone, useNum } from './parts'
 
 const LIES: Lie[] = ['F', 'R', 'S', 'X']
 const blank = (): Hole => ({ par: 4, len: null, pos: [], onGreen: null, fp: null, putts: 2 })
-export type Draft = SgRound & { cur: number; editing: boolean }
+/** gone: các cú vừa xoá (hố, vị trí, nội dung), giữ trên máy để khôi phục, không gửi lên máy chủ */
+export type Draft = SgRound & { cur: number; editing: boolean; gone?: { h: number; i: number; p: Pos }[] }
 export const newDraft = (): Draft => ({ id: crypto.randomUUID(), played_on: vnToday(), course: '', tee: '', kind: 'practice', holes: Array.from({ length: 18 }, blank), note: null, cur: 0, editing: false })
 export const editDraft = (r: SgRound): Draft => ({ ...structuredClone(r), cur: 0, editing: true })
 
@@ -45,6 +46,7 @@ export function RoundForm({ studentId, start, rounds, onSave, onClose }: { stude
   const [marking, setMarking] = useState(false)
   const [gpsMiss, setGpsMiss] = useState(false)
   const [tick, setTick] = useState(0)
+  const [adding, setAdding] = useState(false)
   const h = d.holes[d.cur]
   const set = (p: Partial<Draft>) => setD((x) => ({ ...x, ...p }))
   const setHole = (p: Partial<Hole>) => setD((x) => ({ ...x, holes: x.holes.map((y, i) => (i === x.cur ? { ...y, ...p } : y)) }))
@@ -64,7 +66,12 @@ export function RoundForm({ studentId, start, rounds, onSave, onClose }: { stude
     setTick((n) => n + 1)
   }
   const setClub = (i: number, c: string | undefined) => setHole(i === 0 ? { c } : { pos: h.pos.map((y, j) => (j === i - 1 ? { ...y, c } : y)) })
-  const removePos = (i: number) => { setHole({ pos: h.pos.filter((_, j) => j !== i) }); setTick((n) => n + 1) }
+  const removePos = (i: number) => { setD((x) => ({ ...x, gone: [...(x.gone ?? []), { h: x.cur, i, p: x.holes[x.cur].pos[i] }].slice(-20), holes: x.holes.map((y, j) => (j === x.cur ? { ...y, pos: y.pos.filter((_, k) => k !== i) } : y)) })); setTick((n) => n + 1) }
+  const putPos = (y: Hole, i: number, p: Pos): Hole => ({ ...y, pos: [...y.pos.slice(0, i), p, ...y.pos.slice(i)] })
+  // Cú xoá sau cùng của hố đang mở: bấm Hoàn tác là về đúng chỗ cũ, còn nguyên gậy, khoảng cách và điểm GPS
+  const last = (d.gone ?? []).filter((x) => x.h === d.cur).at(-1)
+  const undoPos = () => { if (!last) return; setD((x) => ({ ...x, gone: x.gone?.filter((y) => y !== last), holes: x.holes.map((y, j) => (j === last.h ? putPos(y, last.i, last.p) : y)) })); setTick((n) => n + 1) }
+  const insertPos = (i: number) => { setHole(putPos(h, i, { lie: 'F', d: null })); setAdding(false); setTick((n) => n + 1) }
   useEffect(() => storeDraft(studentId, d), [studentId, d])
 
   const done = d.holes.filter(holeDone).length
@@ -77,7 +84,7 @@ export function RoundForm({ studentId, start, rounds, onSave, onClose }: { stude
     if (r) { fill(r.course, r.tee, r.holes); return }
     for (const c of COURSE_CARDS) for (const x of c.tees) if (v === `card:${c.id}:${x.tee}`) fill(c.course, x.tee, x.len.map((len, i) => ({ par: c.par[i], len })))
   }
-  const move = (i: number) => { set({ cur: i }); document.getElementById('sg-hole')?.scrollIntoView({ block: 'start' }) }
+  const move = (i: number) => { setAdding(false); set({ cur: i }); document.getElementById('sg-hole')?.scrollIntoView({ block: 'start' }) }
   const id = `${unit}-${d.cur}-${d.course}-${d.holes.length}-${tick}`
   const from = startPt(h, h.pos.length)
   const err = (e: number) => (metre ? `${e} m` : `${Math.round(e / 0.9144)} yd`)
@@ -98,12 +105,14 @@ export function RoundForm({ studentId, start, rounds, onSave, onClose }: { stude
     )
   }
 
+  const insertHere = (i: number) => adding && <Button size="sm" variant="outline" className="w-full" onClick={() => insertPos(i)}><Plus className="h-4 w-4" /> {t('sg.insertHere', { n: i + 1 })}</Button>
+
   const submit = async () => {
     setError(null)
     if (!navigator.onLine) { setError(t('sg.offlineSave')); return }
     setBusy(true)
     try {
-      const { cur: _c, editing: _e, ...round } = d
+      const { cur: _c, editing: _e, gone: _g, ...round } = d
       await onSave(round)
       storeDraft(studentId, null)
     } catch (e) {
@@ -174,6 +183,7 @@ export function RoundForm({ studentId, start, rounds, onSave, onClose }: { stude
         {h.lenA && <p className="text-sm text-navy/65">{t('sg.gps.lenAuto')}</p>}
         {h.pos.map((p, i) => (
           <div key={`${id}-${h.pos.length}-${i}`} className="space-y-2 border-t border-navy/10 pt-3">
+            {insertHere(i)}
             {shotLine(i)}
             <div className="flex items-center gap-2">
               <span className="text-sm font-semibold whitespace-nowrap">{t('sg.afterShot', { n: i + 1 })}</span>
@@ -189,6 +199,14 @@ export function RoundForm({ studentId, start, rounds, onSave, onClose }: { stude
             </div>
           </div>
         ))}
+        {last && (
+          <div role="status" className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 p-3 ring-1 ring-amber-300">
+            <span className="text-sm font-semibold">{t('sg.removedShot', { n: last.i + 1 })}</span>
+            <Button size="sm" onClick={undoPos}><Undo2 className="h-4 w-4" /> {t('sg.undoRemove')}</Button>
+          </div>
+        )}
+        {insertHere(h.pos.length)}
+        {(h.pos.length > 0 || h.onGreen != null) && <Button size="sm" variant="outline" className="w-full" aria-pressed={adding} onClick={() => setAdding(!adding)}>{adding ? t('sg.insertStop') : <><Plus className="h-4 w-4" /> {t('sg.insertShot')}</>}</Button>}
         {h.onGreen == null ? (
           <div className="space-y-2 border-t border-navy/10 pt-3">
             {shotLine(h.pos.length)}
